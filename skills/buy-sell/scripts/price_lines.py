@@ -74,7 +74,7 @@ def ptbv(tbv, monthly, price, cyclical=False):
     last = tbv[-1]
     # 지난 해의 분기 값은 성장률에만 쓴다. 과거 배수는 연말 기준, 마지막 사업보고서 뒤로만 분기 값을 쓴다
     basis = [x for x in every if not x.get("quarter") or x["end"] > last["end"]]
-    ratios, adj = [], []
+    ratios, adj, series = [], [], []
     for d, c in monthly[-120:]:
         d = dt.date.fromisoformat(d)
         cur = [x for x in basis if avail(x) <= d]
@@ -83,6 +83,7 @@ def ptbv(tbv, monthly, price, cyclical=False):
             continue
         ratio = c / cur[-1]["tbvps"]
         ratios.append(ratio)
+        series.append([str(d)[:7], round(ratio, 3)])
         g5 = growth(annual, known[-1]["fy"], 5, avg)
         if g5 is not None and g5 > 0.02:
             adj.append(ratio / (g5 * 100))
@@ -99,7 +100,7 @@ def ptbv(tbv, monthly, price, cyclical=False):
     out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
            "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g},
-           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes}
+           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes, "series": series}
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
         out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 3차, 위는 중앙값에서 멈춤
@@ -221,6 +222,8 @@ if __name__ == "__main__":
         b.add_argument("--" + k, type=float, required=True)
     b.add_argument("--r", type=float, default=0.12); b.add_argument("--terminal", type=float, default=0.03)
     b.add_argument("--per-high", type=float); b.add_argument("--norm-eps", type=float)
+    for q in (a, b):
+        q.add_argument("--out", help="그래프 자료까지 담은 결과를 저장할 파일")
     sp.add_parser("self-test")
     x = ap.parse_args()
     if x.cmd == "self-test":
@@ -228,4 +231,6 @@ if __name__ == "__main__":
     else:
         o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
-        print(json.dumps(o, ensure_ascii=False, indent=2))
+        if x.out:
+            json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)
+        print(json.dumps({k: v for k, v in o.items() if k != "series"}, ensure_ascii=False, indent=2))

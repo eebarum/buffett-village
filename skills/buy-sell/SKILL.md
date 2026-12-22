@@ -74,7 +74,7 @@ description: "매수매도분석: 종목 하나를 한 장의 카드로 보여�
 - 매수선 아래라고 해서 사라는 뜻이 아니라는 점을 한 번 밝힌다.
 
 ## 7. 카드
-`python3 scripts/render_card.py card.json card.html --open`. 입력 형식은 스크립트 맨 위에 있다. 시가총액(`mcap`)은 우선주까지 더해 꼭 적고, 확인하지 못하면 "확인 불가"라고 적는다.
+`python3 scripts/render_card.py card.json card.html --open`. 입력 형식은 스크립트 맨 위에 있다. 먼저 `price_lines.py … --out lines.json`, `signals.py … --out signals.json`으로 저장하고 `card.json`에는 그 파일 이름만 적는다. 그래야 10년 그래프와 공포 막대가 그려진다. 카드 모양은 `assets/card_template.html`이 정하므로 새로 그리거나 고치지 않는다. 시가총액(`mcap`)은 우선주까지 더해 꼭 적고, 확인하지 못하면 "확인 불가"라고 적는다.
 - **Claude Code(터미널)**: 터미널은 그림을 보여 주지 못한다. 스크립트가 찍어 준 글 카드를 답변에 그대로 넣고, 그림 카드는 `--open`으로 브라우저에 띄운다. 브라우저가 열리지 않으면 파일 위치를 알려 준다.
 - **Claude 앱·웹**: `--open` 없이 만들어 HTML 파일을 대화에 보여 준다. 보여 줄 수 없으면 글 카드만 쓴다.
 

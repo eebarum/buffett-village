@@ -62,7 +62,10 @@ def analyze(daily, market, kind, buy_line, sell_line=None):
     out = {"date": daily[i][0], "close": c[i],
            "buy": {"s1": b1, "s2": two(i, False), "s2_recent": recent(False), "s3": recent(False) and calm,
                    "parts": parts(i, False)},
-           "sell": {"s1": s1}, "season": t[i].month in (11, 12, 1, 2, 3, 4)}
+           "sell": {"s1": s1}, "season": t[i].month in (11, 12, 1, 2, 3, 4),
+           "chart": {"dates": [daily[max(0, i - 59)][0], daily[i][0]], "close": c[-60:],
+                     "fear": [round(v, 2) for v in vf[-60:]],
+                     "line": [round(thr(vf, k), 2) for k in range(max(0, i - 59), i + 1)]}}
     if s1:  # 매도선 아래에서는 과열 신호를 보지 않는다
         out["sell"].update(s2=two(i, True), s2_recent=recent(True), s3=recent(True) and cool, parts=parts(i, True))
     return out
@@ -95,6 +98,7 @@ if __name__ == "__main__":
     ap.add_argument("daily", nargs="?"); ap.add_argument("market", nargs="?")
     ap.add_argument("--market", dest="kind", choices=("vix", "index"), default="vix")
     ap.add_argument("--buy-line", type=float); ap.add_argument("--sell-line", type=float)
+    ap.add_argument("--out", help="그래프 자료까지 담은 결과를 저장할 파일")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -102,5 +106,7 @@ if __name__ == "__main__":
     elif not (a.daily and a.market and a.buy_line):
         ap.error("daily.json, market.json, --buy-line이 필요합니다")
     else:
-        print(json.dumps(analyze(json.load(open(a.daily)), json.load(open(a.market)), a.kind, a.buy_line, a.sell_line),
-                         ensure_ascii=False, indent=2))
+        o = analyze(json.load(open(a.daily)), json.load(open(a.market)), a.kind, a.buy_line, a.sell_line)
+        if a.out:
+            json.dump(o, open(a.out, "w", encoding="utf-8"), ensure_ascii=False)
+        print(json.dumps({k: v for k, v in o.items() if k != "chart"}, ensure_ascii=False, indent=2))
