@@ -37,10 +37,12 @@ npx skills add eebarum/buffett-village
 
 ```
 /plugin marketplace add eebarum/buffett-village
-/plugin install buffett-village@buffett-village
+/plugin install buffett@buffett-village
 ```
 
-새 버전 받기: `/plugin marketplace update buffett-village` 다음에 `/plugin update buffett-village@buffett-village`
+새 버전 받기: `/plugin marketplace update buffett-village` 다음에 `/reload-plugins`
+
+0.2.x를 쓰던 분은 이름이 바뀌어 한 번 다시 설치해야 합니다: `/plugin uninstall buffett-village@buffett-village` → `/plugin marketplace update buffett-village` → `/plugin install buffett@buffett-village` → `/reload-plugins`
 
 </details>
 
@@ -65,7 +67,7 @@ buffett village 코카콜라 10% 전체분석
 
 10년 뒤부터 회사가 영원히 크는 속도는 3%로 봅니다. 바꾸려면 뒤에 `영구성장 2%`처럼 적으세요(0~4%).
 
-한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. Claude Code에서 `/`로 부를 때는 `/buffett-village 코카콜라`라고 치세요(명령어에는 띄어쓰기 대신 `-`를 씁니다).
+한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. Claude Code에서 `/`로 부를 때는 `/buffett:village 코카콜라`라고 치세요.
 
 - Claude Code에서는 요약 카드가 글로 나오고, 위 같은 그림 카드는 브라우저에 따로 열립니다. Claude 앱에서는 대화 안에 보입니다.
 - 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.
@@ -75,7 +77,7 @@ buffett village 코카콜라 10% 전체분석
 
 | 스킬 | 역할 |
 |---|---|
-| [`buffett-village`](skills/buffett-village/SKILL.md) | 다섯 질문을 순서대로 진행 |
+| [`village`](skills/village/SKILL.md) | 다섯 질문을 순서대로 진행 |
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | 질적분석. 어떤 회사이고, 강점이 오래 갈지, 경영진은 믿을 만한지 |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 얼마나 잘 벌고, 지금 가격이 비싼지 싼지, 싸다면 왜인지 |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
