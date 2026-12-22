@@ -78,7 +78,7 @@ def render(d):
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1="앞으로 벌 돈으로 계산")
-        notes.insert(0, "기존선 = 지금까지만큼 크면 되는 가격(사는 기준) · 물가선 = 물가만큼만 커도 되는 가격" + (" · 관심선 = 10년·5년 중 빨랐던 속도로 커야 하는 가격(사지 않고 지켜봄)" if L.get("watch_line") else ""))
+        notes.insert(0, "1차 = 평소 속도로 10년 크면 맞는 가격 · 2차 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 3차 = 물가(3%)만큼만 커도 맞는 가격")
         notes.insert(0, "위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도")
     else:
         ser = L.get("series") or []
