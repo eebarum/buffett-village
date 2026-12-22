@@ -41,7 +41,7 @@ description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝�
 |---|---|---|---|
 | 0 | 연 몇 %를 원하나 | — | 요구수익률 r |
 | 1 | 좋은 회사인가, 어떤 자로 잴까 | `qualitative-analysis` | 해자·경영진 판단, 임시 잣대 |
-| 2 | 싼가 | `quantitative-analysis` | 확정한 잣대, 버틸 힘, 가격 위치, C0(확정/잠정)·ROIC·실제로 남은 돈·TBV 기록 |
+| 2 | 싼가 | `quantitative-analysis` | 확정한 잣대, 버틸 힘, 가격 위치, C0·ROIC·TBV 기록 |
 | 3 | 왜 싼가 | `quantitative-analysis` 16-1 | 양호 / 일시적 부침 / 둔화 / 함정 / 해석 불가 |
 | 4 | 지금인가 | `buy-sell` | 카드 한 장 |
 
