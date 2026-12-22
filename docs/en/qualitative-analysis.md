@@ -1,0 +1,106 @@
+# Qualitative company analysis
+
+> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources.
+
+**Frontmatter description**: Qualitative stock analysis from company filings. Tests the business and its competition with Porter's 5 Forces, the VCPF value chain / profit pool / customer control frame, a custom list of 7 moats, Damodaran's corporate life cycle, and the alignment of management with ordinary shareholders.
+
+Investigates a company's **economics, bargaining power in its industry, the source and durability of its moat, its life-cycle stage, and how value reaches ordinary shareholders**. Never skip any of 5 Forces → VCPF → 7 Moats → CLC → management and minority shareholders.
+
+## Triggers
+- `qualitative analysis [company/ticker]`: all five modules. Start after confirming only step 0 below (can I understand it).
+- `qualitative analysis [company] vs competitors`: structural comparison with 2 to 4 meaningful rivals in the same sub-market.
+- `qualitative analysis [company] update`: track changes in facts and hypotheses when the text of the earlier analysis is available. If it isn't, don't invent past results.
+- `qualitative analysis [company] 7 moats only`: just the named module.
+- `qualitative + quantitative`: run both skills independently, show them separately, then match hypotheses with the numbers. Don't claim another skill ran or data was reached when it wasn't.
+
+## Limits of this skill
+- It **doesn't replace the calculation** of P/E, owner earnings, ROIC, ROIIC, P/TBV or DCF. Product sales, customer counts, market share and the like may be cited as evidence with source and period.
+- **A growing company is not the same as a higher return for its ordinary shareholders.**
+- No investment scores, ratings, price targets or buy/sell advice. Give only pressure levels for the 5 Forces (high / medium / low / withheld) with evidence, and levels of proof for the 7 moats: `confirmed / partly confirmed / not known yet / evidence against`.
+- Unclear information is `not known yet`. Say when filings or earlier reports can't be reached, or data is old.
+
+## Required order
+0. **Is this a business I can understand?** Before going deep, show three sentences: ① who pays ② why they buy from this company ③ what would make them stop. Then ask once, "Does this make sense so far? Shall I go on?", and stop if the answer is no. If the user already knows the company, or asking is impossible, write the three sentences and carry on. If even the filings don't allow these sentences, say it is `a business that is hard to understand` and stop.
+1. Confirm the legal entity, listing, ticker, scope of consolidation, publication date and as-of date. Separate product, customer, payer, user and decision maker.
+2. Latest final annual, half-year and quarterly reports, notes, governance, IR → exchanges, regulators, industry bodies → contracts, products, licenses → rivals' own documents → reliable independent sources. Give period and source for each number.
+3. How the core segments earn (sales, subscription, royalty, fee), who really pays, and their place in the value chain. Split broad industries into sub-markets.
+4. Separate direct rivals from substitutes and customers doing it themselves. Check **at least two rivals** with evidence where possible. Point out big differences in size.
+5. Porter's 5 Forces: pressure from existing rivals, new entrants, suppliers, buyers and substitutes, evidence on the other side, and what would change it in 3 to 5 years. `references/five-forces.md`.
+6. **VCPF**: the value chain, the industry profit pool, who controls the customer relationship, price, payment, customer data and distribution gates, and hypotheses on where profit will move. `references/vcpf.md`.
+7. Check the **custom 7 moats** **exactly as defined**: technology, network, lock-in, cost, brand, exclusive resources, process power. For each, are both a benefit and a barrier to copying present? Look for evidence against it from rivals, and how long it would take to erode. `references/seven-moat.md`.
+8. **CLC**: Damodaran's six stages (start-up, young growth, high growth, mature growth, mature stable, decline). Stage, evidence, early signs of change and capital allocation issues for the company and each segment. `references/clc.md`.
+9. **Management and minority shareholders**: real controlling owner, economic versus voting stake, pay and stock compensation, related companies, non-controlling interests, listed subsidiaries, and how buybacks, convertibles, share issues, dividends, spin-offs and M&A dilute or benefit minority holders. `references/shareholder-alignment.md`. Then complete the **seven management checks** and **major events**. `references/management-checklist.md`.
+10. For each strength find at least one piece of opposing evidence, rival response, way around it, or condition that breaks the moat. Customer numbers, patents or advanced technology alone don't confirm a moat.
+11. Conclude with `proven edge / still a hypothesis / three events that would break the edge / what to keep watching / numbers to verify`. Never judge attractiveness by a score.
+
+## Handing over the yardstick
+End with one line naming the yardstick for the next step, with the reason. **The yardstick set here is provisional.** `quantitative-analysis` checks whether the strength shows in the numbers and confirms it. Write it like "provisionally: compare with what it owns". A moat counts as "present" only if at least one row of the 7 moats table has both benefit and barrier at `confirmed` or `partly confirmed`.
+| Situation | Yardstick |
+|---|---|
+| Banks, insurers, brokers and other financials | P/TBV (even with a moat) |
+| Moat | Reverse DCF |
+| No moat, tangible assets produce the profit (shipping, steel, chemicals and so on) | P/TBV |
+| No moat, few tangible assets | None. Stop here and say why |
+| Moat, and book value also acts as a floor (much cash or assets) | Reverse DCF is the main one, P/TBV checks the floor |
+If the moat is `not known yet`, calculate both and say `yardstick not settled`.
+
+## Grades of evidence
+- **Confirmed fact**: cited directly from filings, contracts, official rules or checkable independent sources, with date and period.
+- **Company claim**: the company's own words on performance, retention, market leadership or contracts. If not checked directly, call it a company claim.
+- **Hypothesis**: reasoning about the economics. State what it depends on and what would disprove it. Use a different tone for claims and facts.
+- **Not known yet**: terms, customer cohorts, results of price rises, renewal rates and so on that couldn't be checked. Missing data is not proof that there is no edge.
+- Press and web sources count as confirmed only if the original and its date can be traced. `references/evidence-checks.md`.
+
+## Writing for a first-time reader
+Assume the reader has just started investing and is hearing of this company for the first time. Research deeply, write simply. Simple writing doesn't mean dropping evidence, sources, opposing evidence or `not known yet`.
+
+**Open with a one-minute summary.** No tables or jargon, one or two sentences each.
+1. What does it sell, to whom, and how does it make money? (the reader should picture the customer paying)
+2. Why don't customers go elsewhere?
+3. What could bring the company down?
+4. Can management be trusted?
+5. So which yardstick shall we use for now? (provisional until the numbers confirm it)
+
+**Headings are questions**, with the name of the framework small behind them.
+| Framework | Report heading |
+|---|---|
+| 5 Forces | Is this an easy market to make money in? |
+| VCPF | Who keeps the money in this industry? (value chain) |
+| 7 Moats | What can't rivals easily copy? |
+| CLC | How old is this business? |
+| Management and ordinary shareholders | Is management on my side? |
+| Final check | If I'm wrong, why? |
+
+**The value chain section must include**: ① one line of arrows from raw materials and equipment to the person who finally pays, with this company's place marked ② for each step, leading companies and what they keep out of every $100 of sales (same quarter, with source) ③ who sets the price and whose absence would stop everything ④ where the money may move in 3 to 5 years. Profit by segment within this company doesn't replace ① to ④.
+
+**How to write**
+- Answer in the first sentence of each part, then give reasons, then the table. Never leave a table by itself.
+- Explain jargon in brackets the first time and use plain words after that. Examples: moat (an edge rivals can't easily copy), lock-in (staying because changing is a hassle), switching cost (money and effort to change supplier), ROE (what $100 of shareholders' money earns in a year), cancelling bought-back shares (the company buys its own shares and removes them, so each remaining share owns more), related-party transactions (deals with the controlling family or its companies).
+- Give big numbers something to compare with: "a 20% operating margin means it keeps $20 of every $100 sold. Its rival keeps $8."
+- One idea per sentence. Don't stop at "strong bargaining power"; say who can do what: "One customer is 40% of sales, so it is hard to refuse when that customer asks for a lower price."
+- Use one comparison only for hard ideas, and never exaggerate facts.
+- Show the level of proof as `Confirmed / Partly confirmed / Not known yet / Evidence against`. The internal standard doesn't change.
+- Create the `rc-analysis-bridge/v1` block only when handing over to the quantitative analysis, and keep it at the very end, away from the text.
+
+**Before sending**: after reading only the one-minute summary, could the reader tell a friend how this company makes money? Fix any unexplained jargon or abbreviation. If the user wants an expert version, that request comes before these rules.
+
+## Output: short but complete
+1. **First screen**: one-minute summary → business map (segments, customers, payers, how value is captured) + 3 to 5 key structural facts.
+2. **5 Forces**: five-row table `pressure | current evidence | evidence against | what strengthens or weakens it`, then 2 to 4 paragraphs on the structure.
+3. **VCPF**: arrows of the actual value chain and its bottlenecks, control over customer contact, decision, payment and price, how much of the profit pool could be verified, scenarios for profit moving in 3 to 5 years.
+4. **7 Moats**: seven-row table `level of proof / benefit / barrier / durability and threats`, with key evidence for and against.
+5. **CLC**: stage and evidence for the company and segments, signs of the next stage, reinvestment, cash returns and conditions for failure.
+6. **Management and ordinary shareholders**: table of the seven checks `item | level of proof | evidence (period, source) | evidence against` + one line each on skill, whose side, words and actions + table of major events. Then incentives and actual outcomes in governance, stock compensation, subsidiaries, related-party deals, share issues, cancellations and dividends.
+7. **Final check**: confirmed facts, main hypotheses, three events that would break the edge, what to watch, and the `rc-analysis-bridge/v1` block (`references/bridge.md`).
+Don't repeat the same strength in five sections. Connect **cause of competition → the company's defense → what reaches shareholders**.
+
+## Common errors
+- **Hamilton Helmer's original 7 Powers and this list of 7 moats are different.** Counter-positioning isn't in this list.
+- A network effect requires that existing users gain when new users join. It isn't the same as data or scale.
+- A company with no contact with consumers, like ASML, can still control a key bottleneck. Contact with the final customer alone doesn't make the best business.
+- For cost advantage, separate saving money for the customer from the company's own lower cost against rivals.
+- Don't count one proven resource or process advantage again as another moat derived from it.
+- Don't normalize reported net income or estimate future ROIC to fit a life-cycle stage.
+
+## Working with the other skill
+If the quantitative skill is available, check KPIs, source data and formulas for the same **segment** behind each claim, without overwriting its results. See `references/bridge.md`. If it isn't, hand over a list of things to verify.

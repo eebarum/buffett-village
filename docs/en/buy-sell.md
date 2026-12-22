@@ -1,0 +1,96 @@
+# Buy/sell analysis
+
+> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources.
+
+**Frontmatter description**: Used to show one stock on one card: growth, price lines and where the price stands (P/TBV band or reverse DCF), the industry cycle, and Larry Williams style three-stage buy (fear) and sell (euphoria) signals.
+
+Shows where the price stands under the rules. Speak of it as **a check against the user's own rules**, not a recommendation to buy. Use plain words and explain each term the first time (TBV = tangible book value = equity minus goodwill and intangibles).
+
+- **`quantitative-analysis` decides what price is cheap. This card checks whether that price has arrived today.** If a `lines.json` was handed over, use it as is. If there is none, or a newer report has come out since, calculate the lines first with the rules in section 4.
+- There is one buy condition: **close ≤ buy line**. Cycles, news and fear signals never change it.
+- The card doesn't say how to split purchases.
+- Scripts only calculate. Missing data is written `not verified`, never invented.
+
+## 1. Required return and yardstick
+- The user sets the required return r. With no answer, use the example value 12% and say so.
+- Use the yardstick chosen by `qualitative-analysis`. If there is none, choose here.
+  - **P/TBV**: financial companies, or companies without a moat whose tangible assets produce the profit.
+  - **Reverse DCF**: companies with a moat, whose profit comes from outside the balance sheet (brand, patents, licenses, store network).
+  - With neither a moat nor tangible assets, draw no price lines and say why.
+- Don't use P/TBV if TBV per share has been zero or negative for several years.
+- If the two methods disagree widely, write "The two methods disagree. Main one: ___" on the card.
+
+## 2. First, why is it cheap?
+If the price is below the buy line, check the result of `quantitative-analysis` 16-1 (why is it cheap). If there is none, calculate it with `capital_allocation.py`. Without data, write "why it is cheap: not verified" on the card. For a `possible value trap`, put a warning at the top.
+
+## 3. Data
+- **Prices**: `python3 scripts/fetch_prices.py <symbol> --market <VIX or index symbol> --out data/` → `daily.json`, `monthly.json`, `market.json`. This is unofficial Yahoo data and can be blocked or wrong. Symbols: US `ABC`, KOSPI `000000.KS`, KOSDAQ `000000.KQ`.
+- **Market fear**: US `^VIX` (`--market vix`), Korea KODEX 200 `069500.KS`, China CSI 300 `000300.SS` (both `--market index`).
+- **US filings**: SEC companyfacts (`https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json`). The User-Agent header must carry the user's contact details.
+- **Korean filings**: DART annual reports. Get the free OpenAPI key (opendart.fss.or.kr) from the user and never leave it in a file or a reply.
+- **TBV per share** = (equity attributable to owners − goodwill − intangibles) ÷ (shares issued − treasury shares). For financial companies also subtract hybrid capital securities. Restate everything to today's share count for splits and bonus issues. Use 15 years if possible, otherwise what exists. Leave missing years empty; don't fill them in. Add the latest quarter with `quarter: true`. To measure growth on a trailing twelve-month basis, also add the same quarter of past years with the dividends of the twelve months before it.
+
+## 4. Price lines: `scripts/price_lines.py`
+### P/TBV
+- Reference points: Buy 1, 2, 3 = 10-year low P/TBV × 1.1, 1.0, 0.9. Sell 1, 2, 3 = 10-year high × 0.9, 1.0, 1.1. Multiply by the latest TBV per share.
+- **The growth-adjusted lines are the actual buy and sell lines.** The same multiple means different things for a fast grower and a slow one.
+  - Growth in a year = (year-end TBV per share + dividends per share that year) ÷ previous year-end TBV per share − 1. Buybacks are already inside TBV per share, so don't add them.
+  - The big number in part ① of the card is this growth including dividends. Small text splits it into asset growth and dividends. The bar chart draws TBV per share only.
+  - Compare the latest quarter with the same quarter of past years (trailing twelve months). Without that history, compare year-ends. Never mix different times of year, such as September and December.
+  - **Cyclical companies** (chips, banks, insurance, shipping, steel, chemicals, construction and so on) use 3-year averages at both ends (`--cyclical`). This keeps one boom year from lifting the buy line, though a boom lasting several years still raises the average. Most P/TBV companies belong here.
+  - Current growth g = average of the 10-year and 5-year growth rates, never higher than the 10-year rate.
+  - Growth-adjusted multiple = P/TBV ÷ the 5-year growth rate (%) public at that time. Months with growth of 2% or less are dropped.
+  - Buy line = lowest growth-adjusted multiple × g. It never goes below Buy 3 or above the middle of the band.
+  - Sell line = highest growth-adjusted multiple × g. It never goes below Sell 1 or above Sell 3.
+- If the share count fell more than 3% a year over five years, don't let the buy line drop below Buy 1 (expensive buybacks make TBV growth look low).
+- After a merger, split-off or accounting change, build a separate band from later data and show both.
+
+### Reverse DCF
+- C0 = Greenwald owner earnings per share. **Use the value handed over from `quantitative-analysis` 6-1.** If there is none, or a newer report has come out, calculate 6-1 and section 2 there first. If it is zero or negative, don't calculate.
+- The company's record growth = average of 10-year EPS growth (first 3-year average → last 3-year average) and 5-year growth, never higher than the 10-year rate. With losses or a short record, use sales growth and say so.
+- **Three lines**: the price that yields r if the company grows at the speed below for ten years and 3% forever after (or the user's value, `--terminal`). Reinvestment needed for growth (g ÷ ROIC) is subtracted.
+  | Name | Growth over ten years | Meaning |
+  |---|---|---|
+  | **Buy 1** | the company's own record | the actual buy line |
+  | Buy 2 | starts at the record and falls by equal steps to 3% in year 10 (the idea of the Fuller and Hsia H-model, 1984) | a price that allows fast growth to cool |
+  | Buy 3 | 3%. If the record is slower than 3%, all three are the same | a price that needs growth only at the pace of inflation |
+  If Buy 1 and Buy 2 are far apart, say in one line that the price leans heavily on fast growth. A company growing at 0% or less isn't a price-line problem: say it "should be screened out before valuing it".
+- Sell 1, 2, 3 = 10-year high of the P/E on normal earnings × 0.9, 1.0, 1.1 × current normal EPS. Normal EPS = that year's sales × 10-year average net margin ÷ shares. With fewer than five profitable years, draw no sell line.
+- **Is net income real money?** Growth is measured on net income, so also show how much of every 100 of net income was actually left. Cash left = operating cash flow − purchases of property and intangibles − lease principal − stock compensation. Put the 5-year total and the latest year in `cash` in `card.json`.
+  - The chart in part ① draws yearly **EPS** (split-adjusted), with **owner earnings per share** for the same years (`growth.oe_rows`) as bars on the same scale below it.
+  - Below that, `growth.compare` shows the yearly growth of both over 10 and 5 years (owner earnings per share = cash left ÷ that year's shares). Average both ends the same way as for record growth. If an end average is zero or negative, use null.
+  - With a null, render_card.py measures 10-year owner earnings again from the **median** of the three years at each end and says so on the card. It also shows how much of 100 of net income was left over all years, because one year of heavy spending hardly shows in a median. If the median is also zero or negative, it gives no growth rate and says no money was left.
+  - If there were loss years, start the chart where the unbroken profits begin.
+  - If owner earnings grow much more slowly than net income, say why in one line (capital spending, inventory, stock compensation).
+  - A 5-year figure under 50 gets a ⚠ (50 is just a chosen threshold). Money spent to grow is also subtracted, so a low number doesn't make a bad company. Write one line on whether that spending raised profit. The buy line doesn't change.
+  - Not used for P/TBV companies or financial companies. If total net income is zero or negative, write `can't be judged`.
+- If growth is at or above ROIC, the script refuses to calculate. Recheck the record or the ROIC.
+
+## 5. Industry cycle
+Only for companies that ride a cycle. Where there is no clear industry cycle (brands, games, store networks), leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. Look up fresh numbers each time, but never change what is looked at. For an industry not in the table, write a new row the same way and show it to the user first.
+
+## 6. Three stages to buy and sell: `scripts/signals.py`
+| | Buy | Sell (looked at only above the sell line) |
+|---|---|---|
+| Stage 1, price | close ≤ buy line | close ≥ sell line |
+| Stage 2, emotion | two of: fear in the stock, fear in the market, −20% from the 22-day high | two of: euphoria in the stock, euphoria in the market, +20% from the 22-day low |
+| Stage 3, turn | stage 2 occurred in the last 10 trading days and fear has begun to fade | stage 2 occurred in the last 10 trading days and euphoria has begun to cool |
+
+Stages 2 and 3 only show the current mood. Uptrends can last a long time, so euphoria signals are not looked at below the sell line. `null` means there wasn't enough market data to check. Never predict dates.
+
+## Writing for a first-time reader
+Assume the reader is new to this company and to investing terms. Keep the card's layout and calculations; make the words on and around it easy.
+- Write three sentences right before or after the card: ① is the price cheap under the rules ② why ③ what would change that view.
+- Explain terms the first time: P/TBV (how many times its assets minus debts you pay), reverse DCF (working backwards to how much profit must grow to justify today's price), buy line (the price the rules call cheap), sell line (the price the rules call expensive), cycle (how business swings between good and bad), one-dollar test (did each dollar kept create more than a dollar of value), incremental ROE (what newly kept money earned).
+- Don't use names like VIX Fix, Williams %R, g or C0 on the card or in the reply. Say what they mean: "are people scared", "how fast the company grows in a year".
+- Don't use bare stage numbers. Add the question: has the price arrived, are people scared, has it begun to calm.
+- Every cycle signal needs one line on why it matters to this company.
+- Write distance with a direction: "it would have to fall another 52% to reach the buy line".
+- Say once that being below the buy line doesn't mean "buy".
+
+## 7. Card
+`python3 scripts/render_card.py card.json card.html --open`. The input format is at the top of the script. Save `price_lines.py … --out lines.json` and `signals.py … --out signals.json` first, and put only those file names in `card.json`; the 10-year chart and the fear bars need them. For English, add `"lang": "en"` and write your own text in English. `assets/card_template.html` sets the design, so don't redraw or edit it. Always give market cap (`mcap`) including preferred shares, or "not verified".
+- **Claude Code (terminal)**: terminals can't show pictures. Paste the text card the script prints into the reply, and open the picture card in the browser with `--open`. If no browser opens, give the file location.
+- **Claude app or web**: build it without `--open` and show the HTML file in the chat. If that isn't possible, use the text card only.
+
+Up to three news items go outside the card: what happened, the key number, the effect on book value, earnings or shareholder returns, and a link. Leave it out if there is nothing.

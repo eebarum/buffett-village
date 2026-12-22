@@ -1,0 +1,74 @@
+# Buffett Village: one stock, step by step
+
+> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources.
+
+**Frontmatter description**: Used to analyze one stock from start to finish in value-investing order. Runs at once when the user types only a company after the name, as in `buffett village <company>`. Asks for the required return first, then which analysis to run: full, qualitative, quantitative or buy/sell. The full analysis goes required return → qualitative (is it a good company, which yardstick) → quantitative (is it cheap) → why is it cheap (rough patch or trap) → buy/sell (is now the time).
+
+## Start: ask one thing at a time
+If there is no company name, ask for it first. Then **ask only question 1 and wait. Ask question 2 after the answer arrives.** Never show both questions on one screen or in one reply, and don't announce what comes next. Do no research until both answers are in. If a question tool with clickable options exists (such as AskUserQuestion in Claude Code), call it twice with one question each. If not, ask in short text with numbered options, and accept a bare number as the answer.
+
+In English: question 1 is "What yearly return do you want?" (10% / 12% / 15% / other. "The higher you set it, the cheaper the price you wait for."). Question 2 is "What should we look at?" (Full analysis / Qualitative: what kind of company, will its edge last / Quantitative: how well it earns, is it cheap / Buy-sell card: has the price reached the rule's buy line).
+
+**Question 1. What yearly return do you want?** (required return)
+- 10% / 12% / 15% / type your own. Say in one line that a higher number means waiting for a cheaper price.
+
+**Question 2. What should we look at?**
+1. **Full analysis**: from "is it a good company" to today's price, in order. Takes the longest
+2. **Qualitative**: what kind of company it is and whether its edge will last
+3. **Quantitative**: how well it earns and whether it is cheap now
+4. **Buy/sell**: one card showing whether the price has reached the rule's cheap price
+
+Don't ask again for anything already said. `buffett village Coca-Cola 10%` needs only question 2, `buffett village Coca-Cola qualitative` needs only question 1, and `buffett village Coca-Cola 10% full analysis` starts at once. Where asking is impossible (a scheduled run, for example), go ahead with 12% (example value) and the full analysis, and say so.
+
+**Can be changed without being asked**: `terminal growth 2%` at the end sets the growth rate used forever from year 11 (default 3%, range 0 to 4%). Above 4%, explain that this means outgrowing the whole economy forever, and use 4%. It applies only to companies valued on future earnings. End the result with one line, "Assumptions used: required return _%, growth after year 10 _%, yardstick", and say how to change them. Don't ask about this on the first screen.
+
+| Choice | What runs |
+|---|---|
+| Full analysis | Steps 1 to 4 below, in order |
+| Qualitative | `qualitative-analysis` only. The required return isn't used, so just note it for the next analysis |
+| Quantitative | `quantitative-analysis` only, including "why is it cheap" (16-1) |
+| Buy/sell | `buy-sell` only. Earlier steps were skipped, so choose the yardstick by the `buy-sell` rules and write "Is it a good company: not checked" and "Why is it cheap: not checked" under "Checked first" on the card |
+
+If the user picks a single analysis, run that one and stop. Suggest in one line what could come next, but don't continue by yourself. If the user does continue, reuse the same required return without asking again.
+
+## Order of the full analysis
+Keep the order below. **Don't move on before the previous step has an answer.** This prevents finding something cheap first and then attaching reasons. Write in the user's language and in plain words, explaining each term the first time. Assume the reader has never heard of the company, and follow the "Writing for a first-time reader" section of each skill.
+
+| Step | Question | Skill | Handed to the next step |
+|---|---|---|---|
+| 0 | What yearly return do you want? | none | required return r |
+| 1 | Is it a good company, and which yardstick? | `qualitative-analysis` | view on moat and management, provisional yardstick |
+| 2 | Is it cheap? | `quantitative-analysis` | confirmed yardstick, buy and sell lines (`lines.json`), warnings |
+| 3 | Why is it cheap? | `quantitative-analysis` 16-1 | healthy / rough patch / weakening / trap / can't be judged |
+| 4 | Has the price arrived today? | `buy-sell` | one card |
+
+## 0. Required return
+This is the answer to question 1. Every later step uses the same r, and no skill asks for it again.
+
+## 1. Is it a good company?
+Run `qualitative-analysis`. Look at the moat, the seven management checks and major events, and set a **provisional** yardstick. First check that the business can be understood; if not, stop.
+- Financial company → P/TBV
+- Has a moat → reverse DCF
+- No moat, but tangible assets produce the profit → P/TBV
+- No moat and few tangible assets → **stop**. Say why, and continue only if the user wants to.
+
+If any management item is `evidence against`, don't stop, but carry the warning through to the final card.
+
+## 2. Is it cheap?
+The report has five parts: profitability, growth, safety, capital allocation and price. The buy and sell lines are set here. Run `quantitative-analysis` with the chosen yardstick, and test the `rc-analysis-bridge/v1` hypotheses from step 1 against reported numbers. If the numbers contradict the moat hypothesis (for example ROIC has stayed below r), go back to step 1 and choose the yardstick again. Go back only once. If they still disagree, call it `yardstick not settled` and show both methods.
+
+## 3. Why is it cheap?
+Run the calculation even if step 2 says it isn't cheap. The verdict comes from the one-dollar test and incremental ROE (table in `quantitative-analysis` 16-1).
+- `Possible value trap`: **stop**. Give the evidence, and continue only if the user wants to.
+- `Possible rough patch`: write what went wrong and what would end it, with evidence from filings. If there is none, write "no evidence found that this is temporary".
+
+## 4. Is now the time?
+Use `buy-sell` to build the card from the price lines of step 2, today's price, the industry cycle and the three-stage signals. Copy earlier warnings onto the card.
+
+## Final answer (full analysis)
+1. One sentence on who the company sells what to. Then one plain line for each of the five questions: `Is it a good company? / Which yardstick? / Is it cheap? / Why is it cheap? / Is now the time?` If a step stopped the run, write only up to there and say why. Detailed tables go below.
+2. The card, if step 4 was reached.
+3. Three reasons this view could be wrong, and the numbers to check next.
+4. "This is a check against fixed rules, not investment advice."
+
+Never recommend buying or selling. Numbers that couldn't be checked are written `not verified`, never invented. If another skill isn't installed, say which one is missing and don't make up its result. A run reads many filings, so do one company at a time.

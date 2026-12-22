@@ -1,0 +1,21 @@
+# The rules in English
+
+Claude runs the Korean files in [`skills`](../../skills). These are full English translations for people who want to read or change the rules. If the two differ, the Korean file is the one in use.
+
+| English | Korean file in use |
+|---|---|
+| [Buffett Village](village.md) | [`skills/village/SKILL.md`](../../skills/village/SKILL.md) |
+| [Qualitative analysis](qualitative-analysis.md) | [`skills/qualitative-analysis/SKILL.md`](../../skills/qualitative-analysis/SKILL.md) |
+| [Quantitative analysis](quantitative-analysis.md) | [`skills/quantitative-analysis/SKILL.md`](../../skills/quantitative-analysis/SKILL.md) |
+| [Buy/sell](buy-sell.md) | [`skills/buy-sell/SKILL.md`](../../skills/buy-sell/SKILL.md) |
+| [Industry cycles](buy-sell/cycles.md) | [`skills/buy-sell/references/cycles.md`](../../skills/buy-sell/references/cycles.md) |
+
+Paths such as `references/five-forces.md` inside the rules are in the folder of the same name here, for example [`qualitative-analysis/five-forces.md`](qualitative-analysis/five-forces.md). `references/language.md` is already in English and lives in each skill. Comments in the Python scripts are still in Korean.
+
+## Making a change
+1. Pull requests in English are fine. Edit the English file here, and the Korean one too if you can. If you can't, say so in the pull request.
+2. Script checks:
+   ```
+   python3 skills/quantitative-analysis/scripts/render_report.py --self-test
+   ```
+3. Don't change formulas or thresholds without saying why in the pull request.

@@ -80,9 +80,29 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
 
-The industry cycle uses a fixed table: [18 industries, one headline number each](skills/buy-sell/references/cycles.md). Yours is missing? Add a row and open a pull request.
+The industry cycle uses a fixed table: [18 industries, one headline number each](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
-Price lines and signals are calculated by Python scripts, not guessed by the model. There is nothing extra to install. The skill instructions themselves are written in Korean; Claude reads them and answers in your language.
+Price lines and signals are calculated by Python scripts, not guessed by the model. There is nothing extra to install. The skill instructions are written in Korean; Claude reads them and answers in your language.
+
+**For developers**: every rule is also in English in [`docs/en`](docs/en/README.md).
+
+## Ideas behind it
+
+The rules combine work by other people. The thresholds and the way it all fits together are my own.
+
+| Idea | From | Used for |
+|---|---|---|
+| Owner earnings, the one-dollar test | Warren Buffett, Berkshire Hathaway shareholder letters | Cash left for owners, and whether retained money created value |
+| Reading the growth built into a share price | Alfred Rappaport and Michael Mauboussin, *Expectations Investing* | Reverse DCF: how fast must profit grow to justify today's price? |
+| Normal earnings and maintenance spending | Bruce Greenwald, *Value Investing* | The starting profit in the reverse DCF |
+| H-model | Russell Fuller and Chi-Cheng Hsia, 1984 | Buy 2, where fast growth cools year by year |
+| Five Forces | Michael Porter | Is this an easy market to make money in? |
+| Sources of lasting advantage | Hamilton Helmer, *7 Powers* (this list differs from his) | The seven moats |
+| Corporate life cycle, industry averages | Aswath Damodaran | How old is the business, and is it better than its industry? |
+| Profitability, growth and safety as quality | Asness, Frazzini and Pedersen, *Quality Minus Junk* | The first three parts of the quantitative report |
+| Fear and turning-point signals | Larry Williams | The three stages on the card |
+
+None of these authors has reviewed or endorsed this project.
 
 ## Limits
 
