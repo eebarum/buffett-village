@@ -4,12 +4,12 @@
 글로 된 카드를 화면에 찍고 HTML 파일을 저장한다. --open이면 기본 브라우저로도 연다.
 
 card.json:
-{"name":"회사 이름", "currency":"원", "sources":"DART, Yahoo", "sample":false,
+{"name":"회사 이름", "currency":"원", "mcap":"1,186조 원", "sources":"DART, Yahoo", "sample":false,
  "steps":[["좋은 회사인가","..."],["어떤 자로","..."],["왜 싼가","일시적 부침 후보 · ..."]],
  "warning":"", "growth":{"label":"주당 순유형자산","rows":[[2016,100],...]},
  "lines":{price_lines.py 출력}, "signals":{signals.py 출력}, "daily":[["2026-01-02",고,저,종],...],
  "cycle":{"stage":"내리막","why":"...","signals":[["이름 · 값",true,"이유"]]}}
-growth, signals, daily, cycle은 없으면 칸을 만들지 않는다.
+mcap(시가총액, 단위까지 글로), growth, signals, daily, cycle은 없으면 칸을 만들지 않는다.
 cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나. 그래야 원 그림이 나온다.
 cycle.turn은 "살 때"나 "팔 때"에 해당할 때만 적는다(없으면 둘 다 회색).
 """
@@ -91,8 +91,9 @@ def bars(rows):
     return f'<svg viewBox="0 0 400 120" role="img" aria-label="연도별 성장">{"".join(o)}</svg>'
 
 
-def spark(daily, L):
+def spark(daily, L, cur):
     c = [r[3] for r in daily[-60:]]; lo, hi = min(c), max(c)
+    cap = f'<div class="s">최근 {len(c)}거래일 주가 · 가장 높았을 때 {E(money(hi, cur))} · 가장 낮았을 때 {E(money(lo, cur))}</div>'
     if lo * .8 <= L["buy_line"] <= hi * 1.2:
         lo, hi = min(lo, L["buy_line"]), max(hi, L["buy_line"])
     Y = lambda v: 10 + (hi - v) / ((hi - lo) or 1) * 80
@@ -100,7 +101,7 @@ def spark(daily, L):
     o = '<polyline fill="none" stroke="var(--tx)" stroke-width="2" points="' + " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(c)) + '"/>'
     if lo <= L["buy_line"] <= hi:
         o += f'<line x1="14" x2="386" y1="{Y(L["buy_line"]):.1f}" y2="{Y(L["buy_line"]):.1f}" stroke="var(--buy)" stroke-dasharray="4 4"/>'
-    return f'<svg viewBox="0 0 400 100" role="img" aria-label="최근 60거래일 종가">{o}<circle cx="386" cy="{Y(c[-1]):.1f}" r="4" fill="var(--tx)"/></svg>'
+    return f'<svg viewBox="0 0 400 100" role="img" aria-label="최근 60거래일 종가">{o}<circle cx="386" cy="{Y(c[-1]):.1f}" r="4" fill="var(--tx)"/></svg>{cap}'
 
 
 def render(d):
@@ -113,6 +114,7 @@ def render(d):
     if sig.get("error"):
         sig = {}
     sec("", f'<h1>{E(d["name"])}</h1><div class="s">{E(sig.get("date", ""))} 종가 {E(money(L["price"], cur))} · {E(MODE.get(L["mode"], L["mode"]))}</div>'
+        + (f'<div class="s">시가총액 {E(d["mcap"])}</div>' if d.get("mcap") else "")
         + ('<div class="s"><b>가상의 회사, 예시 숫자입니다</b></div>' if d.get("sample") else ""))
     if d.get("warning"):
         sec("", E(d["warning"]), "warn")
@@ -129,6 +131,7 @@ def render(d):
         + "".join(f'<div class="s">{E(n)}</div>' for n in L.get("notes", [])))
     g = d.get("growth")
     if g:
+        g = dict(g, rows=sorted(g["rows"]))
         r = [x for x in g["rows"] if x[1] is not None]
         n = r[-1][0] - r[0][0]
         big = f'{n}년 동안 연 {((r[-1][1]/r[0][1])**(1/n)-1)*100:.1f}% 성장' if n > 0 and r[0][1] > 0 and r[-1][1] > 0 else "성장률 계산 불가"
@@ -141,7 +144,7 @@ def render(d):
         def row(t, on):
             return f'<li class="{"on" if on else ""}">{"●" if on else "○"} {t}</li>'
         b = sig["buy"]
-        body = (spark(d["daily"], L) if d.get("daily") else "") + "<ul>" + row("1단계 · 가격이 매수선까지 왔나", b["s1"]) \
+        body = (spark(d["daily"], L, cur) if d.get("daily") else "") + "<ul>" + row("1단계 · 가격이 매수선까지 왔나", b["s1"]) \
             + row("2단계 · 최근 열흘 안에 사람들이 겁에 질렸나", b["s2_recent"]) + row("3단계 · 겁이 가라앉기 시작했나", b["s3"]) + "</ul>"
         s = sig["sell"]
         if s["s1"]:
@@ -158,7 +161,7 @@ def text(d):
     """그림을 못 보여 주는 터미널용 카드."""
     L, cur, W = d["lines"], d.get("currency", "$"), 34
     sig = d.get("signals") or {}
-    out = [f'■ {d["name"]} · {money(L["price"], cur)} · {MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
+    out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'시가총액 {d["mcap"]} · ' if d.get("mcap") else "") + f'{MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
     out += [f"  {a}: {b}" for a, b in d.get("steps", [])]

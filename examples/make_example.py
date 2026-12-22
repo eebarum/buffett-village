@@ -26,7 +26,7 @@ for k, s in enumerate(days):
 lines = price_lines.ptbv(tbv, monthly, daily[-1][3], cyclical=True)
 gate = capital_allocation.analyze({"mcap_start": 21000, "mcap_end": 21500, "years": [
     {"fy": 2020 + i, "net_income": n, "dividends": 300, "net_buyback": 0} for i, n in enumerate((1300, 1400, 1500, 2900, 3100, 2500))]})
-card = {"name": "예시해운 (가상)", "currency": "원", "sample": True, "sources": "지어낸 숫자",
+card = {"name": "예시해운 (가상)", "currency": "원", "mcap": "2조 1,500억 원", "sample": True, "sources": "지어낸 숫자",
         "steps": [["좋은 회사인가", "남이 못 따라 할 강점은 없어요. 경영진에게 큰 문제는 안 보여요"], ["어떤 자로 잴까", "배가 돈을 벌어 주는 회사라 가진 재산과 비교해요"],
                   ["왜 싼가", f"잠깐 힘든 회사일 수 있어요. 주가는 눌렸지만 새로 남긴 돈 100원이 1년에 {gate['incremental_roe_3y_avg']*100:.0f}원을 벌어요"]],
         "growth": {"label": "한 주당 회사 재산은 얼마나 늘었나", "rows": [[x["fy"], x["tbvps"]] for x in tbv[-11:]]},
