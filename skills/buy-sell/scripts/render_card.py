@@ -10,6 +10,7 @@ card.json:
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
            "oe_rows":[[2016,80],...],   역DCF 회사만. 연도별 주당 주주이익(못 구한 해는 뺀다)
+           "ttm":{"eps":130,"oe":95,"asof":"2026-09-30"},   역DCF 회사만. 최근 12개월 한 주당 값. 마지막 해 뒤에 TTM 막대로 붙는다(성장률에는 쓰지 않는다). 사업보고서가 가장 최신이면 뺀다
            "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
@@ -156,6 +157,14 @@ def render(d):
     if dcf and oe and r.get("ty"):  # 연도별 주당 주주이익 막대: 순이익 막대와 같은 해
         ys = sorted(y for y, v in d["growth"]["rows"] if v is not None)
         r["ov"] = [None if oe.get(y) is None else round(oe[y], 0 if max(map(abs, r["tv"])) >= 1000 else 2) for y in ys]
+    ttm = (d.get("growth") or {}).get("ttm") or {}
+    if dcf and r.get("ty") and ttm.get("eps") is not None:  # 최근 12개월 막대는 그림에만 붙인다
+        q = lambda v: None if v is None else round(v, 0 if max(map(abs, r["tv"])) >= 1000 else 2)
+        y, m = int(ttm["asof"][:4]), int(ttm["asof"][5:7])
+        r.update(ttm=1, ty=r["ty"] + ["TTM"], tv=r["tv"] + [q(ttm["eps"])])
+        if r.get("ov"):
+            r["ov"].append(q(ttm.get("oe")))
+        r["gNote"] += _(f" · TTM = 최근 12개월({y}년 {m}월까지)", f" · TTM = the 12 months to {ttm['asof'][:7]}")
     if dcf and cp:
         pct = lambda v: None if v is None else round(v * 100, 1)
         why = {}

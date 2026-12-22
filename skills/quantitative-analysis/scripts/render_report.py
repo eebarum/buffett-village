@@ -18,7 +18,7 @@ report.json:
  "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."], "sources":"..."}
 blocks (글에는 **굵게**만 쓸 수 있다):
  {"t":"lines","title":"","years":[2016],"series":[["장사 돈",[40.1],"b"]],"rule":12,"note":""}   색 b g r
- {"t":"pair","years":[2016],"eps":[1248],"oe":[722],"note":""}    주당순이익과 주당 주주이익, 같은 눈금
+ {"t":"pair","years":[2016],"eps":[1248],"oe":[722],"ttm":{"eps":1300,"oe":800,"asof":"2026-09-30"},"note":""}    주당순이익과 주당 주주이익, 같은 눈금. ttm은 최근 12개월(사업보고서가 가장 최신이면 뺀다)
  {"t":"bars","title":"","years":[2016],"v":[1],"color":"b","note":""}
  {"t":"table","head":["",""],"rows":[["",""]],"num":true}
  {"t":"band","title":"","min":6.4,"med":10,"max":23.6,"now":15.2,"rank":0.93}
@@ -99,6 +99,7 @@ def bars(xs, vs, col, top=None):
     ok = [v for v in vs if v is not None]
     top = top or max(max(ok), 0) or 1
     k, low = 120 / top, max(0, -min(ok)) * 120 / top
+    dark = ' style="filter:brightness(.7)"'
     step = W / len(vs); bw = step * .62; z = 146; s = ""
     for i, (x, v) in enumerate(zip(xs, vs)):
         X = step * i + (step - bw) / 2; mid = X + bw / 2
@@ -107,8 +108,8 @@ def bars(xs, vs, col, top=None):
             s += f'<text class="a" x="{mid:.1f}" y="{z - 5}">?</text>'
             continue
         h = max(1, abs(v) * k); y = z - h if v >= 0 else z
-        s += f'<rect x="{X:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{COL[col] if v >= 0 else COL["r"]}"/>'
-        if len(vs) <= 10:
+        s += f'<rect x="{X:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{COL[col] if v >= 0 else COL["r"]}"{dark if x == "TTM" else ""}/>'
+        if len(vs) <= 11:
             s += f'<text class="v" x="{mid:.1f}" y="{(y - 6) if v >= 0 else y + h + 15:.1f}">{num(v)}</text>'
     return f'<svg viewBox="0 0 {W} {z + low + (42 if low else 26):.0f}">{s}</svg>'
 
@@ -144,6 +145,10 @@ def block(b, en):
     if t == "bars":
         return title + bars(b["years"], b["v"], b.get("color", "b")) + note
     if t == "pair":
+        m = b.get("ttm") or {}
+        if m.get("eps") is not None:
+            b = {**b, "years": b["years"] + ["TTM"], "eps": b["eps"] + [m["eps"]], "oe": b["oe"] + [m.get("oe")],
+                 "note": _(f"TTM은 최근 12개월({m['asof'][:4]}년 {int(m['asof'][5:7])}월까지)이에요. ", f"TTM is the 12 months to {m['asof'][:7]}. ") + b.get("note", "")}
         top = max([v for v in b["eps"] + b["oe"] if v is not None] + [0]) or 1
         same = _("두 그래프는 눈금이 같아요. ", "Both charts use the same scale. ")
         return (f'<h3>{_("한 주당 순이익", "Earnings per share")}</h3>' + bars(b["years"], b["eps"], "b", top)
@@ -219,7 +224,7 @@ def self_test():
     assert k(losses=1, borrow=.5)["safety"] == "약함" and k(financial=True, capital_ok=True)["safety"] == "통과"
     assert k(ret=.05)["profit"] == "약함" and k(ret=.3)["profit"] == "좋음" and k(eps_g10=None)["growth"] == "잴 수 없음"
     assert k(dollar=.5)["capital"] == "약함" and k(inc=.2)["capital"] == "좋음" and k(inc=None)["capital"] == "잴 수 없음"
-    s = dict(summary="a", answer="**b** <x>", blocks=[dict(t="pair", years=[2020, 2021, 2022], eps=[1, 2, 3], oe=[-1, None, 2]), dict(t="lines", years=[2020, 2021], series=[["A", [1, 2], "b"], ["B", [1, 2], "g"]], rule=1.5),
+    s = dict(summary="a", answer="**b** <x>", blocks=[dict(t="pair", years=[2020, 2021, 2022], eps=[1, 2, 3], oe=[-1, None, 2], ttm=dict(eps=4, oe=1, asof="2023-09-30")), dict(t="lines", years=[2020, 2021], series=[["A", [1, 2], "b"], ["B", [1, 2], "g"]], rule=1.5),
              dict(t="more", title="m", blocks=[dict(t="table", head=["h"], rows=[["1"]], num=True), dict(t="band", title="P", min=1, med=2, max=3, now=2, rank=.5)])])
     d = dict(name="Test", headline="h", judge=j, sections={n[0]: s for n in NAMES})
     e = render({**d, "lang": "en"})

@@ -210,7 +210,7 @@ Assume the reader has just started investing and is seeing financial statements 
 | Part | Must include | Details (folded) |
 |---|---|---|
 | Profitability | 10-year lines of ROIC and ROE, margins, how much of 100 of net income was actually left, why it rose or fell | cost ratios, per employee, 5-year owner earnings table |
-| Growth | EPS bars with owner earnings per share on the same scale below (`pair`), 10- and 5-year growth of sales, operating profit, EPS and owner earnings per share (all measured the same way: 3-year averages at both ends for 10 years, 2-year averages for 5) | latest quarter, market growth and share |
+| Growth | EPS bars with owner earnings per share on the same scale below (`pair`), ending with the last twelve months (`ttm`) if a quarterly report is newer, 10- and 5-year growth of sales, operating profit, EPS and owner earnings per share (all measured the same way: 3-year averages at both ends for 10 years, 2-year averages for 5) | latest quarter, market growth and share |
 | Safety | interest coverage (operating profit ÷ interest actually paid), debt ratio, current ratio, losses in 10 years, year net income fell most. Financial companies use capital ratios instead of the first three | how long it lasts if sales stop (13) |
 | Capital allocation | one-dollar test and incremental ROE (use only the definition of retained earnings in 16-1), money spent on dividends, buybacks and investment | share count, owners and insider trades |
 | Price | buy and sell lines and distance from today, required growth against the record, trap check (16 and 16-1 merged), 5-year range of P/E and P/TBV (reference only, not in the verdict) | table with other required returns |
