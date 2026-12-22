@@ -15,17 +15,48 @@ card.json:
 lines와 signals에는 price_lines.py, signals.py를 --out으로 저장한 파일 이름을 적는다(card.json과 같은 폴더 기준).
 숫자를 손으로 옮기지 않아도 되고, 그래프 자료도 함께 들어온다.
 code, icon, mcap, steps, warning, growth, signals, cycle은 없어도 된다. 없는 칸은 비우거나 "확인 불가"로 나온다.
-cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나.
+cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나(영어로 Near the bottom · Rising · Near the top · Falling도 된다).
+"lang":"en"이면 카드 글자가 영어로 나온다. 적지 않으면 name·steps·warning에 한글이 있는지 보고 정한다.
+name, steps, warning, growth.label, cycle처럼 직접 쓰는 글은 그 언어로 써서 넣는다. 영어 카드의 currency는 "$", "₩", "€"처럼 기호로 적는다.
+English card: set "lang":"en" and write name/steps/warning/cycle text in English.
 """
-import html, json, os, pathlib, sys, webbrowser
+import html, json, os, pathlib, re, sys, webbrowser
 
 MODE = {"P/TBV": "회사 재산과 비교해서 봄(P/TBV)", "역DCF": "앞으로 벌 돈으로 계산해서 봄(역DCF)"}
 STAGES = ("골짜기 근처", "오르막", "정상 근처", "내리막")
+STAGES_EN = ("Near the bottom", "Rising", "Near the top", "Falling")
+MODE_EN = {"P/TBV": "measured against its tangible assets (P/TBV)", "역DCF": "measured by future earnings (reverse DCF)"}
+WON = ("원", "엔", "₩", "¥")
+# price_lines.py가 내는 안내 글의 영어판
+NOTES_EN = {
+    "기록이 8년 미만이라 3년 평균을 쓰지 못함": "Under 8 years of records, so 3-year averages were not used",
+    "같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼": "Not enough same-quarter history, so growth uses year-end figures",
+    "성장 반영 안 함(기록 부족 또는 성장률 2% 이하): 1차 선 사용": "No growth adjustment (short record or growth of 2% or less): Buy 1 is used",
+    "자사주 보정: 매수선을 1차로 유지": "Buyback adjustment: the buy line is kept at Buy 1",
+    "ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인": "ROIC is at or below your required return, so growth destroys value: check whether reverse DCF is the right yardstick",
+    "매도 1차가 매수 1차보다 낮음: 입력값과 잣대를 다시 확인": "Sell 1 is below Buy 1: recheck the inputs and the yardstick",
+    "지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함": "No growth rate within range explains the current price",
+}
+
+
+def language(d):
+    if d.get("lang") in ("ko", "en"):
+        return d["lang"]
+    return "ko" if re.search("[가-힣]", json.dumps([d.get(k) for k in ("name", "steps", "warning")], ensure_ascii=False)) else "en"
+
+
+def zone_en(z):
+    m = re.match(r"(매수|매도) (\d)차 구간", z)
+    return f'{"Buy" if m[1] == "매수" else "Sell"} zone {m[2]}' if m else "In between" if z == "중간" else z
+
+
+def stage_ko(s):
+    return STAGES[STAGES_EN.index(s)] if s in STAGES_EN else s
 TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "assets" / "card_template.html"
 
 
 def money(v, cur):
-    return f"{v:,.0f}{cur}" if cur in ("원", "엔") else f"{cur}{v:,.2f}"
+    return f"{v:,.0f}{cur}" if cur in ("원", "엔") else f"{cur}{v:,.0f}" if cur in WON else f"{cur}{v:,.2f}"
 
 
 def rate(rows, years):
@@ -35,102 +66,136 @@ def rate(rows, years):
     return (b / a) ** (1 / years) - 1 if years > 0 and a and a > 0 and b > 0 else None
 
 
-def growth_part(g, dcf):
-    title = "① " + ((g or {}).get("label") or ("주주 몫으로 남는 돈이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
+def growth_part(g, dcf, en):
+    title = "① " + ((g or {}).get("label") or (("How fast have owner earnings grown?" if dcf else "How fast has tangible book per share grown?") if en else "주주 몫으로 남는 돈이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
     if len(rows) < 2:
         return {"oneTitle": title}
     n = rows[-1][0] - rows[0][0]
     all_, five = rate(rows, n), rate(rows, 5)
     digit = 0 if max(abs(v) for _, v in rows) >= 1000 else 2
-    return {"oneTitle": title, "gBig": f"{n}년 동안 연 {all_*100:.1f}%" if all_ is not None else "성장률 계산 불가",
-            "gSub": f"최근 5년은 연 {five*100:.1f}%" if five is not None and n != 5 else "",
-            "gNote": (g.get("note") or "연도별 한 주당 금액"),
+    return {"oneTitle": title, "gBig": (f"{all_*100:.1f}% a year over {n} years" if en else f"{n}년 동안 연 {all_*100:.1f}%") if all_ is not None else "Growth can't be calculated" if en else "성장률 계산 불가",
+            "gSub": (f"Last 5 years: {five*100:.1f}% a year" if en else f"최근 5년은 연 {five*100:.1f}%") if five is not None and n != 5 else "",
+            "gNote": (g.get("note") or ("Per share, by year" if en else "연도별 한 주당 금액")),
             "ty": [f"{y % 100:02d}" for y, _ in rows], "tv": [round(v, digit) if digit else round(v) for _, v in rows]}
 
 
 def render(d):
-    L, cur = d["lines"], d.get("currency", "$")
+    L, cur, en = d["lines"], d.get("currency", "$"), language(d) == "en"
+    _ = lambda ko, e: e if en else ko
+    if en:
+        cur = {"원": "₩", "엔": "¥"}.get(cur, cur)
     if L.get("error"):
         raise SystemExit("가격선 없음: " + L["error"])
     sig = d.get("signals") or {}
     if sig.get("error"):
         sig = {}
-    dcf, won = L["mode"] == "역DCF", cur in ("원", "엔")
+    dcf, won = L["mode"] == "역DCF", cur in WON
     num = lambda v: None if v is None else round(v) if won else round(v, 2)
-    c = d.get("cycle") or {}
-    badges = [[L["zone"] + (" 가격" if L["zone"] == "중간" else ""), "gb" if L["buy_ok"] else "ob" if L["sell_ok"] else "nb"]]
+    c = dict(d.get("cycle") or {})
     if c.get("stage"):
-        badges.append(["업황 " + c["stage"], "nb"])
+        c["stage"] = stage_ko(c["stage"])
+    stage = STAGES_EN[STAGES.index(c["stage"])] if en and c.get("stage") in STAGES else c.get("stage")
+    badges = [[_(L["zone"] + (" 가격" if L["zone"] == "중간" else ""), zone_en(L["zone"])), "gb" if L["buy_ok"] else "ob" if L["sell_ok"] else "nb"]]
+    if c.get("stage"):
+        badges.append([_("업황 ", "Cycle: ") + stage, "nb"])
     if d.get("sample"):
-        badges.append(["가상의 회사 · 예시 숫자", "ob"])
-    r = {"n": d["name"], "icon": d.get("icon", "📊"), "codeTxt": d.get("code", ""), "unit": cur if won else {"$": "달러"}.get(cur, cur),
+        badges.append([_("가상의 회사 · 예시 숫자", "Fictional company · made-up numbers"), "ob"])
+    r = {"n": d["name"], "icon": d.get("icon", "📊"), "codeTxt": d.get("code", ""), "unit": cur if won or en else {"$": "달러"}.get(cur, cur),
          "mode": "dcf" if dcf else "ptbv", "p": num(L["price"]), "mc": d.get("mcap"), "badges": badges, "warn": d.get("warning"),
-         "headSub": ("매도선 위에 있어요" if L["sell_ok"] else "규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요" if L["buy_ok"]
-                     else f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요'),
+         "headSub": (_("매도선 위에 있어요", "Above the sell line") if L["sell_ok"] else _("규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요", "Below the price the rules call cheap. That is not a recommendation to buy") if L["buy_ok"]
+                     else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
-         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": L.get("names") or ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf)}
+         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": ["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf, en)}
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
     if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
-        r["big"] = "🔴 매도선 위" if L["sell_ok"] else f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%'
-        r["headSub"] = "규칙상 비싸다고 보는 가격" + ("보다 위예요" if L["sell_ok"] else "에 거의 왔어요") + f'. 매수선까지는 {-L["gap_buy"]*100:.0f}% 내려가야 해요'
-    notes = list(L.get("notes", []))
+        r["big"] = _("🔴 매도선 위", "🔴 Above the sell line") if L["sell_ok"] else _(f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%', f'+{L["gap_sell"]*100:.1f}% to the sell line ({money(L["sell_line"], cur)})')
+        r["headSub"] = _("규칙상 비싸다고 보는 가격" + ("보다 위예요" if L["sell_ok"] else "에 거의 왔어요") + f'. 매수선까지는 {-L["gap_buy"]*100:.0f}% 내려가야 해요',
+                         ("Above" if L["sell_ok"] else "Close to") + f' the price the rules call expensive. The buy line is {-L["gap_buy"]*100:.0f}% lower')
+    notes = [NOTES_EN.get(x, x) if en else x for x in L.get("notes", [])]
     if dcf:
         ig = L.get("implied_growth")
-        r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1="앞으로 벌 돈으로 계산")
-        notes.insert(0, "1차 = 평소 속도로 10년 크면 맞는 가격 · 2차 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 3차 = 물가(3%)만큼만 커도 맞는 가격")
-        notes.insert(0, "위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도")
+        r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1=_("앞으로 벌 돈으로 계산", "measured by future earnings"))
+        notes.insert(0, _("1차 = 평소 속도로 10년 크면 맞는 가격 · 2차 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 3차 = 물가(3%)만큼만 커도 맞는 가격",
+                          "Buy 1 = fair if it keeps its usual pace for 10 years · Buy 2 = fair if that pace fades to 3% by year 10 · Buy 3 = fair even if it only grows 3% a year"))
+        notes.insert(0, _("위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도", "Bars = yearly growth today's price needs for 10 years vs. growth so far"))
     else:
         ser = L.get("series") or []
         r.update(tbv=L["tbvps"], now=round(L["now_x"], 3), med=round(L["band_x"]["median"], 3), rank=round(L["cheaper_months"] * 100),
-                 pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월')
-        notes.insert(0, f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)')
+                 pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=_(f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월', f'Price as a multiple of tangible book, {L["months"]} months'))
+        notes.insert(0, _(f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)',
+                          f'Tangible book = assets minus debts and intangibles. {money(L["tbvps"], cur)} per share as of {L["tbvps_asof"]}'))
     r["bandNote"] = " · ".join(notes)
     if sig:
         b, ch, pt = sig["buy"], sig.get("chart"), sig["buy"]["parts"]
-        r.update(sig=[b["s1"], b["s2_recent"], b["s3"]], what=[n for k, n in (("stock", "이 주식이 급락"), ("market", "시장 전체가 겁먹음"), ("rule20", "한 달 새 20% 하락")) if pt[k]],
-                 sigTxt=("시장 자료가 모자라 시장 분위기는 확인하지 못했어요 · " if pt["market"] is None else "")
-                 + ("지금은 주식이 오르기 쉬웠던 계절(11~4월) · " if sig.get("season") else "") + "2·3단계는 분위기 참고예요")
+        r.update(sig=[b["s1"], b["s2_recent"], b["s3"]], what=[n for k, n in (("stock", _("이 주식이 급락", "sharp drop in this stock")), ("market", _("시장 전체가 겁먹음", "the whole market is scared")), ("rule20", _("한 달 새 20% 하락", "down 20% within a month"))) if pt[k]],
+                 sigTxt=(_("시장 자료가 모자라 시장 분위기는 확인하지 못했어요 · ", "Not enough market data to read the overall mood · ") if pt["market"] is None else "")
+                 + (_("지금은 주식이 오르기 쉬웠던 계절(11~4월) · ", "Historically the stronger season for stocks (Nov-Apr) · ") if sig.get("season") else "") + _("2·3단계는 분위기 참고예요", "Steps 2 and 3 only describe the mood"))
         s = sig["sell"]
         if s["s1"]:
-            r["sellSig"] = [[True, "매도 1단계 · 가격이 매도선까지 왔나"], [s["s2_recent"], "매도 2단계 · 사람들이 들떴나"], [s["s3"], "매도 3단계 · 들뜬 게 식기 시작했나"]]
+            r["sellSig"] = [[True, _("매도 1단계 · 가격이 매도선까지 왔나", "Sell step 1 · Has the price reached the sell line?")], [s["s2_recent"], _("매도 2단계 · 사람들이 들떴나", "Sell step 2 · Are people euphoric?")], [s["s3"], _("매도 3단계 · 들뜬 게 식기 시작했나", "Sell step 3 · Is the euphoria cooling?")]]
         if ch:
             r.update(d60=ch["dates"], c60=ch["close"], w60=ch["fear"], u60=ch["line"])
     else:
-        r.update(what=[], sigTxt="신호 확인 불가")
+        r.update(what=[], sigTxt=_("신호 확인 불가", "Signals not verified"))
     if c.get("stage") in STAGES:
-        r.update(cyc=c["stage"], cycHead="지금은 " + c["stage"], cycMean=c.get("why", ""),
+        r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycMean=c.get("why", ""),
                  sigs=[[int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2]] for x in c.get("signals", [])],
-                 cycLines=["사이클은 참고예요. 매수선은 바뀌지 않아요"])
-    req = f' · 요구수익률 {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
-    req += f' · 10년 뒤 성장 {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
-    r["foot"] = ["매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격" + req, "투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "출처: " + d.get("sources", "미기재")]
-    data = {"title": d["name"], "date": sig.get("date", ""), "day": sig.get("date", ""), "badges": [], "rows": [r]}
-    return TEMPLATE.read_text(encoding="utf-8").replace("__TITLE__", html.escape(d["name"]) + " 매수매도분석") \
+                 cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
+    req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
+    req += _(" · 10년 뒤 성장", " · growth after year 10:") + f' {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
+    r["foot"] = [_("매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격", "Buy line = the price the rules call cheap · Sell line = the price they call expensive") + req, _("투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "Not investment advice. This is the result of checking a company against fixed rules"), _("출처: ", "Sources: ") + d.get("sources", _("미기재", "not given"))]
+    data = {"lang": "en" if en else "ko", "title": d["name"], "date": sig.get("date", ""), "day": sig.get("date", ""), "badges": [], "rows": [r]}
+    return TEMPLATE.read_text(encoding="utf-8").replace("__TITLE__", html.escape(d["name"]) + _(" 매수매도분석", " · Buy/Sell Card")).replace("__LANG__", "en" if en else "ko") \
         .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+
+
+def ruler(L, W=34):
+    ends = [L["price"], L["buy_line"]] + ([L["sell_line"]] if L.get("sell_line") else [])
+    lo, hi = min(ends) * .9, max(ends) * 1.1
+    at = lambda v: min(W - 1, int((v - lo) / (hi - lo) * W))
+    bar = ["─"] * W
+    for v in ends[1:]:
+        bar[at(v)] = "┃"
+    bar[at(L["price"])] = "●"
+    return "".join(bar)
+
+
+def text_en(d):
+    """The terminal card in English."""
+    L, cur = d["lines"], {"원": "₩", "엔": "¥"}.get(d.get("currency", "$"), d.get("currency", "$"))
+    sig, c = d.get("signals") or {}, d.get("cycle")
+    out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'market cap {d["mcap"]} · ' if d.get("mcap") else "") + MODE_EN.get(L["mode"], L["mode"]) + (" · fictional example" if d.get("sample") else "")]
+    if d.get("warning"):
+        out.append("⚠ " + d["warning"])
+    out += [f"  {a} {b}" if a.endswith("?") else f"  {a}: {b}" for a, b in d.get("steps", [])]
+    out.append(f"  Cheap {ruler(L)} Expensive")
+    out.append(f'  Buy line {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+               + (" · now below the buy line" if L["buy_ok"] else " · now above the sell line" if L["sell_ok"] else f' · must fall {-L["gap_buy"]*100:.0f}% more to reach the buy line'))
+    if c:
+        now = stage_ko(c["stage"])
+        out.append("  Industry cycle: " + (" → ".join(f"[●{e}]" if k == now else e for k, e in zip(STAGES, STAGES_EN)) + " → (repeats)" if now in STAGES else now))
+    if sig.get("buy"):
+        b = sig["buy"]
+        out.append("  Buy signals: " + "  ".join(f'{"●" if on else "○"} {n}' for n, on in (("price", b["s1"]), ("fear", b["s2_recent"]), ("fear fading", b["s3"]))))
+    return "\n".join(out)
 
 
 def text(d):
     """그림을 못 보여 주는 터미널용 카드."""
+    if language(d) == "en":
+        return text_en(d)
     L, cur, W = d["lines"], d.get("currency", "$"), 34
     sig = d.get("signals") or {}
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'시가총액 {d["mcap"]} · ' if d.get("mcap") else "") + f'{MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
     out += [f"  {a}: {b}" for a, b in d.get("steps", [])]
-    ends = [L["price"], L["buy_line"]] + ([L["sell_line"]] if L.get("sell_line") else [])
-    lo, hi = min(ends) * .9, max(ends) * 1.1
-    at = lambda v: min(W - 1, int((v - lo) / (hi - lo) * W))
-    bar = ["─"] * W
-    bar[at(L["buy_line"])] = "┃"
-    if L.get("sell_line"):
-        bar[at(L["sell_line"])] = "┃"
-    bar[at(L["price"])] = "●"
-    out.append("  싸다 " + "".join(bar) + " 비싸다")
+    out.append("  싸다 " + ruler(L, W) + " 비싸다")
     out.append(f'  매수선 {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle"):
-        now = d["cycle"]["stage"]
+        now = stage_ko(d["cycle"]["stage"])
         out.append("  업종 사이클: " + (" → ".join(f"[●{x}]" if x == now else x for x in STAGES) + " → (다시 처음)" if now in STAGES else now))
     if sig.get("buy"):
         b = sig["buy"]
@@ -151,4 +216,5 @@ if __name__ == "__main__":
     print(text(data))
     path = pathlib.Path(os.path.abspath(args[1]))
     opened = "--open" in sys.argv and webbrowser.open(path.as_uri())
-    print(("브라우저로 열었어요: " if opened else "그림 카드 파일: ") + str(path))
+    en = language(data) == "en"
+    print((("Opened in your browser: " if en else "브라우저로 열었어요: ") if opened else ("Card file: " if en else "그림 카드 파일: ")) + str(path))

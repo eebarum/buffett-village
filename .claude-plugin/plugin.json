@@ -1,7 +1,9 @@
 {
   "name": "buffett",
-  "version": "0.3.0",
-  "description": "버핏 빌리지: 좋은 회사인가, 어떤 자로 잴까, 싼가, 왜 싼가, 지금인가를 순서대로 묻는 가치투자 분석 스킬",
-  "author": { "name": "이바름 (eebarum)" },
+  "version": "0.4.0",
+  "description": "Buffett Village walks through one stock the value-investing way: is it a good company, which yardstick, is it cheap, why is it cheap, is now the time. English and Korean. / 버핏 빌리지: 가치투자 순서대로 종목 하나를 따져 보는 스킬",
+  "author": {
+    "name": "이바름 (eebarum)"
+  },
   "license": "MIT"
 }

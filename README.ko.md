@@ -1,0 +1,101 @@
+# 버핏 빌리지 (Buffett Village)
+
+[English](README.md) | **한국어**
+
+종목 하나를 말하면 Claude가 가치투자 순서대로 끝까지 따져 보는 스킬 모음입니다.
+
+많은 사람이 싼 주식을 먼저 찾고 이유를 붙입니다. 버핏 빌리지는 거꾸로 갑니다. 좋은 회사인지 먼저 보고, 싸다면 왜 싼지 묻고, 가격은 그다음에 봅니다.
+
+<img src="examples/card.png" width="380" alt="가상의 해운회사로 만든 매수매도 카드">
+
+*가상의 회사, 지어낸 숫자로 만든 예시입니다.*
+
+## 다섯 가지 질문
+
+| | 질문 | 하는 일 |
+|---|---|---|
+| 1 | 좋은 회사인가 | 남이 쉽게 못 따라 하는 강점(해자)이 있는지, 경영진이 주주 편인지 봅니다 |
+| 2 | 어떤 자로 잴까 | 강점이 있는 회사는 앞으로 벌 돈으로, 강점은 없지만 공장이나 배 같은 재산이 많은 회사는 그 재산과 비교해서 봅니다 |
+| 3 | 싼가 | 지금 가격이 이 회사의 지난 기록과 비교해 어디쯤인지 봅니다 |
+| 4 | 왜 싼가 | 잠깐 힘든 회사인지, 정말 망가진 회사인지 가립니다 |
+| 5 | 지금인가 | 규칙상 싼 가격까지 왔는지, 업황은 어떤지, 사람들이 겁에 질려 있는지 봅니다 |
+
+강점도 재산도 없거나, 4번에서 망가진 회사로 보이면 거기서 멈춥니다. 투자 용어는 나올 때마다 쉬운 말로 풀어 줍니다.
+
+## 설치
+
+터미널에 한 줄만 붙여 넣으면 됩니다. [Node.js](https://nodejs.org)가 필요합니다.
+
+```
+npx skills add eebarum/buffett-village
+```
+
+<details>
+<summary>다른 방법으로 설치하기</summary>
+
+**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다. 올릴 때 `user-invocable` 때문에 오류가 나면 그 줄만 지우고 다시 올리세요.
+
+**Claude Code 안에서**
+
+```
+/plugin marketplace add eebarum/buffett-village
+/plugin install buffett@buffett-village
+```
+
+새 버전 받기: `/plugin marketplace update buffett-village` 다음에 `/reload-plugins`
+
+0.2.x를 쓰던 분은 이름이 바뀌어 한 번 다시 설치해야 합니다: `/plugin uninstall buffett-village@buffett-village` → `/plugin marketplace update buffett-village` → `/plugin install buffett@buffett-village` → `/reload-plugins`
+
+</details>
+
+## 쓰기
+
+회사 이름만 붙이면 됩니다.
+
+```
+buffett village 코카콜라
+```
+
+그러면 두 가지를 하나씩 묻습니다.
+
+1. **1년에 몇 % 수익을 바라나요?** 높게 잡을수록 더 싼 가격을 기다리게 됩니다.
+2. **무엇을 볼까요?** 전체분석 · 질적분석 · 양적분석 · 매수매도분석 중 하나를 고릅니다.
+
+질문 없이 바로 시작하려면 뒤에 함께 적습니다.
+
+```
+buffett village 코카콜라 10% 전체분석
+```
+
+10년 뒤부터 회사가 영원히 크는 속도는 3%로 봅니다. 바꾸려면 뒤에 `영구성장 2%`처럼 적으세요(0~4%).
+
+한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. Claude Code에서 `/`로 부를 때는 `/buffett:village 코카콜라`라고 치세요.
+
+- Claude Code에서는 요약 카드가 글로 나오고, 위 같은 그림 카드는 브라우저에 따로 열립니다. Claude 앱에서는 대화 안에 보입니다.
+- 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.
+- 공시를 많이 읽어서 사용량이 꽤 듭니다. 한 번에 한 종목씩 권합니다.
+
+## 들어 있는 것
+
+| 스킬 | 역할 |
+|---|---|
+| [`village`](skills/village/SKILL.md) | 다섯 질문을 순서대로 진행 |
+| [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | 질적분석. 어떤 회사이고, 강점이 오래 갈지, 경영진은 믿을 만한지 |
+| [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 얼마나 잘 벌고, 지금 가격이 비싼지 싼지, 싸다면 왜인지 |
+| [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
+
+가격선과 신호는 AI가 어림하지 않고 Python 스크립트로 계산합니다. 따로 설치할 라이브러리는 없습니다.
+
+## 한계
+
+- '왜 싼가'에서 쓰는 두 가지 시험(1달러 테스트, 증분 ROE)은 거르는 도구일 뿐, 회사가 회복한다는 증명이 아닙니다.
+- 이 규칙대로 샀을 때의 수익률은 검증하지 않았습니다.
+- 투자 권유가 아닙니다. [꼭 읽어 주세요](DISCLAIMER.md).
+
+## 만든 사람
+
+이바름. 영어로 물으면 영어로 답합니다. 워런 버핏이나 버크셔 해서웨이와는 관계가 없습니다.
+
+쓰레드 [@eebarum](https://www.threads.net/@eebarum)
+
+[MIT 라이선스](LICENSE)로 공개합니다. 고칠 점은 Issues에 남겨 주세요.

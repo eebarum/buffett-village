@@ -1,10 +1,13 @@
 ---
 name: "quantitative-analysis"
 user-invocable: false
-description: "양적분석: 한국어 공시 기반 기업가치평가. 주주이익, ROE·ROIC·ROIIC, 유보이익, PER·P/TBV 일별 역사 밴드, 역DCF(요구수익률 직접 지정), 시장성장 vs 점유율, 비용률·영업레버리지, 직원 1인당 매출·이익·급여 추이, 현금창출·초과현금·자본배분, 5년 미래 주당 주주이익을 계산·검증할 때 사용한다."
+description: "양적분석: 공시 기반 기업가치평가. 주주이익, ROE·ROIC·ROIIC, 유보이익, PER·P/TBV 일별 역사 밴드, 역DCF(요구수익률 직접 지정), 시장성장 vs 점유율, 비용률·영업레버리지, 직원 1인당 매출·이익·급여 추이, 현금창출·초과현금·자본배분, 5년 미래 주당 주주이익을 계산·검증할 때 사용한다. Quantitative stock analysis from company filings: owner earnings, ROE, ROIC, P/E and P/TBV history, reverse DCF, capital allocation. English or Korean."
 ---
 
 # 기업가치평가
+
+> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
+
 목적은 미래를 맞히는 것이 아니라 **현금창출력의 동인, 주가가 요구하는 성장률, 오류 가능성을 공시로 검증**하는 것.
 기업명이나 티커만 주어져도 분석 시작. **공시 수치·산식·기간·출처가 본문**이다. 미래 가치나 매매를 단정하지 않는다.
 

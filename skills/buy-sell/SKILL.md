@@ -1,10 +1,12 @@
 ---
 name: buy-sell
 user-invocable: false
-description: "매수매도분석: 종목 하나를 한 장의 카드로 보여줄 때 사용한다. 성장, 가격선과 지금 위치(P/TBV 밴드 또는 역DCF), 업종 사이클 위치, 래리 윌리엄스식 매수 3단계(공포)와 매도 3단계(과열)."
+description: "매수매도분석: 종목 하나를 한 장의 카드로 보여줄 때 사용한다. 성장, 가격선과 지금 위치(P/TBV 밴드 또는 역DCF), 업종 사이클 위치, 래리 윌리엄스식 매수 3단계(공포)와 매도 3단계(과열). Buy/sell card for one stock: growth, price lines, industry cycle, fear and euphoria signals. English or Korean."
 ---
 
 # 매수매도분석
+
+> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
 가격이 규칙상 어디에 있는지 보여 준다. 매수 권유가 아니라 **사용자가 정한 규칙의 점검 결과**로 말한다. 쉬운 말을 쓰고 전문용어는 처음 나올 때 풀어 쓴다(TBV = 순유형자산 = 자본에서 영업권·무형자산을 뺀 것).
 
@@ -82,7 +84,7 @@ description: "매수매도분석: 종목 하나를 한 장의 카드로 보여�
 - 매수선 아래라고 해서 사라는 뜻이 아니라는 점을 한 번 밝힌다.
 
 ## 7. 카드
-`python3 scripts/render_card.py card.json card.html --open`. 입력 형식은 스크립트 맨 위에 있다. 먼저 `price_lines.py … --out lines.json`, `signals.py … --out signals.json`으로 저장하고 `card.json`에는 그 파일 이름만 적는다. 그래야 10년 그래프와 공포 막대가 그려진다. 카드 모양은 `assets/card_template.html`이 정하므로 새로 그리거나 고치지 않는다. 시가총액(`mcap`)은 우선주까지 더해 꼭 적고, 확인하지 못하면 "확인 불가"라고 적는다.
+`python3 scripts/render_card.py card.json card.html --open`. 입력 형식은 스크립트 맨 위에 있다. 먼저 `price_lines.py … --out lines.json`, `signals.py … --out signals.json`으로 저장하고 `card.json`에는 그 파일 이름만 적는다. 그래야 10년 그래프와 공포 막대가 그려진다. 영어로 물었으면 `card.json`에 `"lang": "en"`을 넣고 직접 쓰는 글도 영어로 적는다. 카드 모양은 `assets/card_template.html`이 정하므로 새로 그리거나 고치지 않는다. 시가총액(`mcap`)은 우선주까지 더해 꼭 적고, 확인하지 못하면 "확인 불가"라고 적는다.
 - **Claude Code(터미널)**: 터미널은 그림을 보여 주지 못한다. 스크립트가 찍어 준 글 카드를 답변에 그대로 넣고, 그림 카드는 `--open`으로 브라우저에 띄운다. 브라우저가 열리지 않으면 파일 위치를 알려 준다.
 - **Claude 앱·웹**: `--open` 없이 만들어 HTML 파일을 대화에 보여 준다. 보여 줄 수 없으면 글 카드만 쓴다.
 
