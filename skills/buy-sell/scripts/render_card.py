@@ -80,6 +80,36 @@ def cash_note(c, en):
     return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f", 최근 1년 {round(b)}원" if b is not None else "") + (". 쓴 돈으로 이익이 늘었는지 확인하세요" if a < 50 or (b is not None and b < 50) else "")
 
 
+def owner_fallback(rows, oe, cp, en):
+    """주당 주주이익 양 끝 평균이 0 이하라 성장률이 없을 때: 10년은 3년 중 가운데 값으로 재고, 그것도 안 되면 이유를 적는다."""
+    _ = lambda ko, e: e if en else ko
+    ys = sorted(y for y, v in rows if v is not None)
+    v = [oe.get(y) for y in ys]
+    if len(v) < 6 or None in v:
+        return cp, {}, ""
+    own, why, notes = list(cp["owner_earnings"]), {}, []
+    if own[0] is None:
+        a, b, n = sorted(v[:3])[1], sorted(v[-3:])[1], ys[-1] - ys[0] - 2
+        if a > 0 and b > 0:
+            own[0] = (b / a) ** (1 / n) - 1
+            e = [x for _y, x in sorted(rows) if x is not None]
+            p, q = sorted(e[:3])[1], sorted(e[-3:])[1]
+            same = f"{((q / p) ** (1 / n) - 1) * 100:.1f}%" if p > 0 and q > 0 else None
+            notes.append(_("주주이익 10년은 평균이 0 이하라 가운데 값으로 잼" + (f"(순이익도 이렇게 재면 연 {same})" if same else ""),
+                           "10y owner earnings use the middle of three years, because the average is zero or less" + (f" (EPS measured the same way: {same} a year)" if same else "")))
+        else:
+            why[0] = _("남은 돈 없음", "none left")
+            notes.append(_("처음엔 남는 돈이 없었음", "No cash was left in the early years") if a <= 0 else _("요즘 남는 돈이 없음", "No cash has been left lately"))
+    if own[1] is None:
+        why[1] = _("남은 돈 없음", "none left")
+        notes.append(_("5년 비교의 처음엔 남는 돈이 없었음", "No cash was left at the start of the 5-year window") if v[-6] + v[-5] <= 0 else _("최근 2년은 남는 돈이 없음", "No cash was left in the last two years"))
+    total = sum(x for _y, x in rows if x is not None)
+    if notes and total > 0:
+        k, per = len(ys), round(sum(v) / total * 100)
+        notes.append(_(f"{k}년을 모두 더하면 순이익 100 중 {per} 남음", f"over all {k} years, {per} of every 100 earned was left"))
+    return {**cp, "owner_earnings": own}, why, " · ".join(notes)
+
+
 def growth_part(g, dcf, en):
     title = "① " + ((g or {}).get("label") or (("How fast have earnings per share grown?" if dcf else "How fast has tangible book per share grown?") if en else "한 주당 순이익이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
@@ -128,7 +158,10 @@ def render(d):
         r["ov"] = [None if oe.get(y) is None else round(oe[y], 0 if max(map(abs, r["tv"])) >= 1000 else 2) for y in ys]
     if dcf and cp:
         pct = lambda v: None if v is None else round(v * 100, 1)
-        r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own]
+        why = {}
+        if oe and None in (cp.get("owner_earnings") or []):
+            cp, why, r["cn"] = owner_fallback(d["growth"]["rows"], oe, cp, en)
+        r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own, why.get(i) if own else None]
                     for i in (0, 1) for k, ko, e, own in (("net_income", "주당순이익", "EPS", 0), ("owner_earnings", "주당 주주이익", "Owner earnings", 1)) if cp.get(k)]
         ni = cp.get("net_income") or [None, None]  # 큰 숫자도 막대와 같은 값으로 맞춘다
         if ni[0] is not None:
