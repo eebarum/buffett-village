@@ -9,7 +9,7 @@ card.json:
  "sources":"DART, Yahoo", "sample":false,
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
-           "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. [10년, 최근 5년] 성장률, 못 구하면 null
+           "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
  "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]]}}
@@ -80,7 +80,7 @@ def cash_note(c, en):
 
 
 def growth_part(g, dcf, en):
-    title = "① " + ((g or {}).get("label") or (("How fast have owner earnings grown?" if dcf else "How fast has tangible book per share grown?") if en else "주주 몫으로 남는 돈이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
+    title = "① " + ((g or {}).get("label") or (("How fast have earnings per share grown?" if dcf else "How fast has tangible book per share grown?") if en else "한 주당 순이익이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
     if len(rows) < 2:
         return {"oneTitle": title}
@@ -124,7 +124,7 @@ def render(d):
     if dcf and cp:
         pct = lambda v: None if v is None else round(v * 100, 1)
         r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own]
-                    for i in (0, 1) for k, ko, e, own in (("net_income", "순이익", "Net income", 0), ("owner_earnings", "주주이익", "Owner earnings", 1)) if cp.get(k)]
+                    for i in (0, 1) for k, ko, e, own in (("net_income", "주당순이익", "EPS", 0), ("owner_earnings", "주당 주주이익", "Owner earnings", 1)) if cp.get(k)]
     if dcf and cash_note(d.get("cash"), en):
         r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
