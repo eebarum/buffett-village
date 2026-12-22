@@ -69,7 +69,7 @@ def render(d):
          "headSub": ("매도선 위에 있어요" if L["sell_ok"] else "규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요" if L["buy_ok"]
                      else f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요'),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
-         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), **growth_part(d.get("growth"), dcf)}
+         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": L.get("names") or ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf)}
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
     if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
         r["big"] = "🔴 매도선 위" if L["sell_ok"] else f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%'
@@ -78,6 +78,7 @@ def render(d):
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1="앞으로 벌 돈으로 계산")
+        notes.insert(0, "기존선 = 지금까지만큼 크면 되는 가격(사는 기준) · 물가선 = 물가만큼만 커도 되는 가격" + (" · 관심선 = 최근 5년처럼 더 빨리 커야 하는 가격(사지 않고 지켜봄)" if L.get("watch_line") else ""))
         notes.insert(0, "위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도")
     else:
         ser = L.get("series") or []

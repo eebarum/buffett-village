@@ -10,7 +10,8 @@ P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical]
                잰다. 지난 해 분기 값은 성장률에만 쓰고 과거 배수에는 쓰지 않는다. 같은 분기 기록이 모자라면 연말 기록으로 재고 notes에 밝힌다.
   monthly.json [["2017-04-30", 120.5], ...]  월말 종가
 역DCF: price_lines.py dcf --c0 1000 --growth 0.08 --roic 0.25 --price 20000 --r 0.12
-               [--per-high 25 --norm-eps 1100]
+               [--recent 0.12] [--per-high 25 --norm-eps 1100]
+  --growth 회사 기록 성장률, --recent 최근 5년 성장률(기록보다 빠를 때만 관심선이 생긴다)
 """
 import argparse, datetime as dt, json, statistics as st
 
@@ -149,24 +150,32 @@ def implied_growth(c0, price, roic, r=0.12, gT=0.03):
     return None
 
 
-def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
+def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None, recent=None):
     if c0 <= 0:
         return {"error": "주주이익이 0 이하라 계산 불가"}
     try:
-        buy = [value(c0, max(growth - d, 0), roic, r, gT) for d in (0, 0.05, 0.10)]
+        base = value(c0, max(growth, 0), roic, r, gT)
+        floor = min(base, value(c0, min(max(growth, 0), 0.03), roic, r, gT))
     except ValueError as e:
         return {"error": str(e)}
     notes = []
     if roic <= r:
         notes.append("ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인")
-        buy = sorted(buy, reverse=True)
+    watch = None
+    if recent is not None and recent > growth:
+        try:
+            watch = value(c0, recent, roic, r, gT)
+            watch = watch if watch > base else None
+        except ValueError:
+            notes.append("최근 성장률이 ROIC보다 빨라 관심선을 만들지 못함")
     sell = [per_high * norm_eps * k for k in (0.9, 1.0, 1.1)] if per_high and norm_eps else None
-    if sell and sell[0] <= buy[0]:
-        notes.append("매도 1차가 매수 1차보다 낮음: 입력값과 잣대를 다시 확인")
+    if sell and sell[0] <= base:
+        notes.append("매도 1차가 기존선보다 낮음: 입력값과 잣대를 다시 확인")
     ig = implied_growth(c0, price, roic, r, gT)
     if ig is None:
         notes.append("지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함")
-    return finish({"mode": "역DCF", "required_return": r, "terminal": gT, "buy": buy, "sell": sell, "buy_line": buy[0],
+    return finish({"mode": "역DCF", "required_return": r, "terminal": gT, "buy": [watch or base, base, floor],
+                   "names": ["관심선" if watch else "", "기존선", "물가선"], "watch_line": watch, "sell": sell, "buy_line": base,
                    "sell_line": sell[0] if sell else None, "implied_growth": ig,
                    "record_growth": growth, "notes": notes}, price)
 
@@ -174,6 +183,9 @@ def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
 def finish(o, price):
     o["price"] = price
     o["zone"] = zone(price, o["buy"], o["sell"])
+    if o.get("names") and not (o["sell"] and price >= o["sell"][0]):
+        w, base, floor = o["buy"]
+        o["zone"] = "물가선 아래" if price <= floor else "기존선 아래" if price <= base else "관심선 아래" if o["watch_line"] and price <= w else "중간"
     o["buy_ok"] = price <= o["buy_line"]
     o["sell_ok"] = bool(o["sell_line"]) and price >= o["sell_line"]
     o["gap_buy"] = o["buy_line"] / price - 1
@@ -188,7 +200,10 @@ def self_test():
         assert abs(implied_growth(10, value(10, g, .3), .3) - g) < 1e-6
     assert "error" in dcf(10, .3, .2, 100) and "error" in dcf(-1, .1, .2, 100)
     d = dcf(10, .1, .3, 50, per_high=30, norm_eps=11)
-    assert d["buy"][0] > d["buy"][1] > d["buy"][2] and d["buy_ok"] and d["zone"] == "매수 3차 구간"
+    assert d["buy_line"] == d["buy"][1] > d["buy"][2] and d["watch_line"] is None and d["zone"] == "물가선 아래"
+    e = dcf(10, .08, .3, 150, recent=.14)
+    assert e["watch_line"] > 150 > e["buy_line"] and e["zone"] == "관심선 아래" and not e["buy_ok"]
+    assert dcf(10, .02, .3, 150)["buy"][2] == dcf(10, .02, .3, 150)["buy_line"]
     # 해마다 10% 크고 배수가 1~2배를 오가는 회사: 성장 반영선이 기존 1차 안쪽에 있어야 한다
     tb = [{"fy": 2005 + i, "end": f"{2005+i}-12-31", "tbvps": 100 * 1.1 ** i, "dps": 0, "shares": 100} for i in range(20)]
     mo = []
@@ -221,7 +236,7 @@ if __name__ == "__main__":
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
     b.add_argument("--r", type=float, default=0.12); b.add_argument("--terminal", type=float, default=0.03)
-    b.add_argument("--per-high", type=float); b.add_argument("--norm-eps", type=float)
+    b.add_argument("--recent", type=float); b.add_argument("--per-high", type=float); b.add_argument("--norm-eps", type=float)
     for q in (a, b):
         q.add_argument("--out", help="그래프 자료까지 담은 결과를 저장할 파일")
     sp.add_parser("self-test")
@@ -230,7 +245,7 @@ if __name__ == "__main__":
         print(self_test())
     else:
         o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical) if x.cmd == "ptbv" else \
-            dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
+            dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps, x.recent)
         if x.out:
             json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)
         print(json.dumps({k: v for k, v in o.items() if k != "series"}, ensure_ascii=False, indent=2))
