@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """매수·매도 가격선. 자료를 내려받지 않고 계산만 한다.
 
-P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000
+P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical]
+  --cyclical   업황을 타는 회사. 성장률의 시작과 끝을 3년 평균으로 잡아 호황 한 해에 덜 흔들리게 한다.
   tbv.json     [{"fy":2016,"end":"2016-12-31","tbvps":100,"dps":3,"shares":1000}, ...]
                tbvps·dps·shares는 지금 주식 수 기준(액면분할·무상증자 반영). shares는 선택.
-               최근 분기는 {"end":"2026-09-30","tbvps":120,"quarter":true}처럼 fy 없이 넣는다.
-               분기 값은 배수와 가격에만 쓰고 연간 성장률에는 쓰지 않는다.
+               분기 값은 {"end":"2026-09-30","tbvps":120,"dps":4,"quarter":true}처럼 fy 없이 넣는다.
+               지난 해들의 같은 분기 값도 넣으면(dps는 그 직전 12개월 배당) 성장률을 최근 12개월 기준으로
+               잰다. 지난 해 분기 값은 성장률에만 쓰고 과거 배수에는 쓰지 않는다. 같은 분기 기록이 모자라면 연말 기록으로 재고 notes에 밝힌다.
   monthly.json [["2017-04-30", 120.5], ...]  월말 종가
 역DCF: price_lines.py dcf --c0 1000 --growth 0.08 --roic 0.25 --price 20000 --r 0.12
                [--per-high 25 --norm-eps 1100]
@@ -15,11 +17,24 @@ import argparse, datetime as dt, json, statistics as st
 LAG, LAG_Q = 90, 46  # 결산 뒤 사업보고서·분기보고서가 공개될 때까지로 보는 날 수
 
 
-def gmean(xs):
-    p = 1.0
-    for x in xs:
-        p *= 1 + x
-    return p ** (1 / len(xs)) - 1 if p > 0 else None
+def index(points):
+    """배당을 다시 넣은 것으로 친 주당 TBV 지수. 최근 해에서 거꾸로 이어지는 구간만 쓴다."""
+    ys = sorted(points)
+    run = [ys[-1]] if ys else []
+    while run and run[0] - 1 in points and points[run[0] - 1][0] > 0 and points[run[0]][0] > 0:
+        run.insert(0, run[0] - 1)
+    out = {}
+    for k, y in enumerate(run):
+        out[y] = out[y - 1] * (points[y][0] + points[y][1]) / points[y - 1][0] if k else 1.0
+    return out
+
+
+def growth(ix, y, n, avg):
+    """y년까지 n년 성장률. avg=3이면 양 끝을 3년 평균으로 잡는다. 기록이 모자라면 None."""
+    a, b = [y - k for k in range(avg)], [y - n - k for k in range(avg)]
+    if any(k not in ix for k in a + b):
+        return None
+    return (sum(ix[k] for k in a) / sum(ix[k] for k in b)) ** (1 / n) - 1
 
 
 def zone(price, buy, sell):
@@ -33,7 +48,7 @@ def zone(price, buy, sell):
     return "중간"
 
 
-def ptbv(tbv, monthly, price):
+def ptbv(tbv, monthly, price, cyclical=False):
     every = [x for x in tbv if x.get("tbvps") is not None]
     tbv = sorted((x for x in every if not x.get("quarter")), key=lambda x: x["fy"])
     avail = lambda x: dt.date.fromisoformat(x["end"]) + dt.timedelta(days=LAG_Q if x.get("quarter") else LAG)
@@ -41,28 +56,34 @@ def ptbv(tbv, monthly, price):
     if not tbv or every[-1]["tbvps"] <= 0:
         return {"error": "최근 주당 TBV가 0 이하라 P/TBV를 쓸 수 없음"}
     # 배당 포함 성장률: 자사주는 주당 TBV에 이미 들어 있으므로 더하지 않는다
-    g = {}
-    for a, b in zip(tbv, tbv[1:]):
-        if b["fy"] == a["fy"] + 1 and a["tbvps"] > 0 and b["tbvps"] > 0:
-            g[b["fy"]] = (b["tbvps"] + (b.get("dps") or 0)) / a["tbvps"] - 1
-
-    def grow(fy, n, need):
-        xs = []
-        while fy in g and len(xs) < n:
-            xs.append(g[fy]); fy -= 1
-        return (gmean(xs), len(xs)) if len(xs) >= need else (None, len(xs))
+    pt = lambda x: (x["tbvps"], x.get("dps") or 0)
+    notes, avg = [], 3 if cyclical else 1
+    annual = index({x["fy"]: pt(x) for x in tbv})
+    if cyclical and len(annual) < 8:
+        avg = 1
+        notes.append("기록이 8년 미만이라 3년 평균을 쓰지 못함")
+    newest = every[-1]
+    now, now_y = annual, tbv[-1]["fy"]
+    if newest.get("quarter"):
+        same = index({int(x["end"][:4]): pt(x) for x in every if x["end"][5:7] == newest["end"][5:7]})
+        if len(same) >= 5 + avg:
+            now, now_y = same, int(newest["end"][:4])
+        else:
+            notes.append("같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼")
 
     last = tbv[-1]
+    # 지난 해의 분기 값은 성장률에만 쓴다. 과거 배수는 연말 기준, 마지막 사업보고서 뒤로만 분기 값을 쓴다
+    basis = [x for x in every if not x.get("quarter") or x["end"] > last["end"]]
     ratios, adj = [], []
     for d, c in monthly[-120:]:
         d = dt.date.fromisoformat(d)
-        cur = [x for x in every if avail(x) <= d]
+        cur = [x for x in basis if avail(x) <= d]
         known = [x for x in tbv if avail(x) <= d]
         if not known or cur[-1]["tbvps"] <= 0:
             continue
         ratio = c / cur[-1]["tbvps"]
         ratios.append(ratio)
-        g5, _ = grow(known[-1]["fy"], 5, 5)
+        g5 = growth(annual, known[-1]["fy"], 5, avg)
         if g5 is not None and g5 > 0.02:
             adj.append(ratio / (g5 * 100))
     if len(ratios) < 12:
@@ -71,13 +92,14 @@ def ptbv(tbv, monthly, price):
     t = every[-1]["tbvps"]
     buy = [lo * k * t for k in (1.1, 1.0, 0.9)]
     sell = [hi * k * t for k in (0.9, 1.0, 1.1)]
-    g10, n10 = grow(last["fy"], 10, 5)
-    g5, _ = grow(last["fy"], 5, 5)
+    n10 = min(10, len(now) - avg)  # 10년이 안 되면 있는 만큼(5년 이상)
+    g10 = growth(now, now_y, n10, avg) if n10 >= 5 else None
+    g5 = growth(now, now_y, 5, avg)
     now_g = min((g10 + g5) / 2, g10) if g10 is not None and g5 is not None else None
     out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
-           "growth": {"long": g10, "long_years": n10, "5y": g5, "used": now_g},
-           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": []}
+           "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g},
+           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes}
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
         out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 3차, 위는 중앙값에서 멈춤
@@ -178,7 +200,13 @@ def self_test():
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
     q = ptbv(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
-    assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"]
+    assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"] and q["notes"]
+    # 꾸준히 크는 회사는 3년 평균을 써도 성장률이 같고, 마지막 해만 뛴 회사는 덜 올라간다
+    assert abs(ptbv(tb, mo, 1000, True)["growth"]["used"] - .1) < 1e-9
+    boom = tb[:-1] + [dict(tb[-1], tbvps=tb[-1]["tbvps"] * 1.5)]
+    assert ptbv(boom, mo, 1000, True)["growth"]["used"] < ptbv(boom, mo, 1000)["growth"]["used"]
+    qs = [{"end": f"{2006+i}-09-30", "tbvps": 108 * 1.1 ** i, "quarter": True} for i in range(20)]
+    assert ptbv(tb + qs, mo, 1000, True)["growth"]["basis"] == "2025년 09월"
     tb2 = [dict(x, shares=100 * .95 ** i) for i, x in enumerate(tb)]
     assert ptbv(tb2, mo, 1000)["buy_line"] >= p["buy"][0] - 1e-6
     return "tests pass"
@@ -187,7 +215,7 @@ def self_test():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True)
+    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true")
     b = sp.add_parser("dcf")
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
@@ -198,6 +226,6 @@ if __name__ == "__main__":
     if x.cmd == "self-test":
         print(self_test())
     else:
-        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price) if x.cmd == "ptbv" else \
+        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
         print(json.dumps(o, ensure_ascii=False, indent=2))

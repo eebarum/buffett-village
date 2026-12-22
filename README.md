@@ -24,22 +24,41 @@
 
 ## 설치
 
-**Claude Code**
+터미널에 한 줄만 붙여 넣으면 됩니다. [Node.js](https://nodejs.org)가 필요합니다.
+
+```
+npx skills add armbareum-beep/buffett-village
+```
+
+<details>
+<summary>다른 방법으로 설치하기</summary>
+
+**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다.
+
+**Claude Code 안에서**
 
 ```
 /plugin marketplace add armbareum-beep/buffett-village
 /plugin install buffett-village@buffett-village
 ```
 
-**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다.
+</details>
 
 ## 쓰기
 
+회사 이름만 붙이면 됩니다.
+
 ```
-버핏 빌리지로 ○○○ 분석해 줘. 요구수익률은 10%
-○○○ 질적분석만 해줘
-○○○ 매수매도분석 카드 보여줘
+buffett village 코카콜라
 ```
+
+원하는 수익률을 정하고 싶으면 뒤에 적습니다.
+
+```
+buffett village 코카콜라 10%
+```
+
+한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. 한 단계만 보고 싶으면 `코카콜라 질적분석`, `코카콜라 양적분석`, `코카콜라 매수매도분석`이라고 하세요.
 
 - 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.
 - 공시를 많이 읽어서 사용량이 꽤 듭니다. 한 번에 한 종목씩 권합니다.
@@ -63,6 +82,6 @@
 
 ## 만든 사람
 
-이바름. 쓰레드 [@rational.cap](https://www.threads.net/@rational.cap)
+이바름. 쓰레드 [@eebarum](https://www.threads.net/@eebarum)
 
 [MIT 라이선스](LICENSE)로 공개합니다. 고칠 점은 Issues에 남겨 주세요.

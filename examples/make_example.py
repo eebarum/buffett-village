@@ -23,7 +23,7 @@ for k, s in enumerate(days):
     daily.append([s, c * 1.01, c * .985, c])
     x = 16 + math.sin(k / 5) + (18 if 248 <= k <= 256 else 0)
     market.append([s, x, x, x])
-lines = price_lines.ptbv(tbv, monthly, daily[-1][3])
+lines = price_lines.ptbv(tbv, monthly, daily[-1][3], cyclical=True)
 gate = capital_allocation.analyze({"mcap_start": 21000, "mcap_end": 21500, "years": [
     {"fy": 2020 + i, "net_income": n, "dividends": 300, "net_buyback": 0} for i, n in enumerate((1300, 1400, 1500, 2900, 3100, 2500))]})
 card = {"name": "예시해운 (가상)", "currency": "원", "sample": True, "sources": "지어낸 숫자",
