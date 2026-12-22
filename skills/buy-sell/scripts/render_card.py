@@ -8,7 +8,8 @@ card.json:
 {"name":"회사 이름", "code":"000000.KS", "icon":"💾", "currency":"원", "mcap":"1,186조 원",
  "sources":"DART, Yahoo", "sample":false,
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
- "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준"},
+ "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
+           "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. [10년, 최근 5년] 성장률, 못 구하면 null
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
  "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]]}}
@@ -119,6 +120,11 @@ def render(d):
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
          "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": ["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf, en)}
+    cp = (d.get("growth") or {}).get("compare")
+    if dcf and cp:
+        pct = lambda v: None if v is None else round(v * 100, 1)
+        r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own]
+                    for i in (0, 1) for k, ko, e, own in (("net_income", "순이익", "Net income", 0), ("owner_earnings", "주주이익", "Owner earnings", 1)) if cp.get(k)]
     if dcf and cash_note(d.get("cash"), en):
         r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
