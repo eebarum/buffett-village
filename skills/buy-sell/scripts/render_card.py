@@ -125,6 +125,11 @@ def render(d):
         pct = lambda v: None if v is None else round(v * 100, 1)
         r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own]
                     for i in (0, 1) for k, ko, e, own in (("net_income", "주당순이익", "EPS", 0), ("owner_earnings", "주당 주주이익", "Owner earnings", 1)) if cp.get(k)]
+        ni = cp.get("net_income") or [None, None]  # 큰 숫자도 막대와 같은 값으로 맞춘다
+        if ni[0] is not None:
+            r["gBig"] = _(f"10년 동안 연 {ni[0]*100:.1f}%", f"{ni[0]*100:.1f}% a year over 10 years")
+        if ni[1] is not None:
+            r["gSub"] = _(f"최근 5년은 연 {ni[1]*100:.1f}%", f"Last 5 years: {ni[1]*100:.1f}% a year")
     if dcf and cash_note(d.get("cash"), en):
         r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
