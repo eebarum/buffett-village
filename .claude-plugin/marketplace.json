@@ -1,0 +1,7 @@
+{
+  "name": "buffett-village",
+  "owner": { "name": "이바름 (eebarum)" },
+  "plugins": [
+    { "name": "buffett-village", "source": "./", "description": "가치투자 분석 스킬 4개 (질적분석, 양적분석, 매수매도분석, 순서 묶음)" }
+  ]
+}
