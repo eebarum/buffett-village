@@ -102,6 +102,7 @@ def render(d):
                  sigs=[[int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2]] for x in c.get("signals", [])],
                  cycLines=["사이클은 참고예요. 매수선은 바뀌지 않아요"])
     req = f' · 요구수익률 {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
+    req += f' · 10년 뒤 성장 {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
     r["foot"] = ["매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격" + req, "투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "출처: " + d.get("sources", "미기재")]
     data = {"title": d["name"], "date": sig.get("date", ""), "day": sig.get("date", ""), "badges": [], "rows": [r]}
     return TEMPLATE.read_text(encoding="utf-8").replace("__TITLE__", html.escape(d["name"]) + " 매수매도분석") \

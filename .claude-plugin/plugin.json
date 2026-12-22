@@ -1,6 +1,6 @@
 {
   "name": "buffett-village",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "버핏 빌리지: 좋은 회사인가, 어떤 자로 잴까, 싼가, 왜 싼가, 지금인가를 순서대로 묻는 가치투자 분석 스킬",
   "author": { "name": "이바름 (eebarum)" },
   "license": "MIT"

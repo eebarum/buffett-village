@@ -166,7 +166,7 @@ def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
     ig = implied_growth(c0, price, roic, r, gT)
     if ig is None:
         notes.append("지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함")
-    return finish({"mode": "역DCF", "required_return": r, "buy": buy, "sell": sell, "buy_line": buy[0],
+    return finish({"mode": "역DCF", "required_return": r, "terminal": gT, "buy": buy, "sell": sell, "buy_line": buy[0],
                    "sell_line": sell[0] if sell else None, "implied_growth": ig,
                    "record_growth": growth, "notes": notes}, price)
 
