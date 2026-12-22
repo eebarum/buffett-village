@@ -62,6 +62,8 @@ def render(d):
     badges = [[L["zone"] + (" 가격" if L["zone"] == "중간" else ""), "gb" if L["buy_ok"] else "ob" if L["sell_ok"] else "nb"]]
     if c.get("stage"):
         badges.append(["업황 " + c["stage"], "nb"])
+    if L.get("turn_sell"):
+        badges.append(["업황 꺾임 · 매도선 바뀜", "ob"])
     if d.get("sample"):
         badges.append(["가상의 회사 · 예시 숫자", "ob"])
     r = {"n": d["name"], "icon": d.get("icon", "📊"), "codeTxt": d.get("code", ""), "unit": cur if won else {"$": "달러"}.get(cur, cur),
@@ -70,6 +72,10 @@ def render(d):
                      else f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요'),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
          "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), **growth_part(d.get("growth"), dcf)}
+    near = L.get("gap_sell") is not None and L["gap_sell"] < .05
+    if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
+        r["big"] = "🔴 매도선 위" if L["sell_ok"] else f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%'
+        r["headSub"] = "규칙상 비싸다고 보는 가격" + ("보다 위예요" if L["sell_ok"] else "에 거의 왔어요") + f'. 매수선까지는 {-L["gap_buy"]*100:.0f}% 내려가야 해요'
     notes = list(L.get("notes", []))
     if dcf:
         ig = L.get("implied_growth")
@@ -80,6 +86,8 @@ def render(d):
         r.update(tbv=L["tbvps"], now=round(L["now_x"], 3), med=round(L["band_x"]["median"], 3), rank=round(L["cheaper_months"] * 100),
                  pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월')
         notes.insert(0, f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)')
+    if L.get("turn_sell"):
+        notes.insert(0, f'업황이 꺾인 게 확인된 날 가격을 매도선으로 써요(원래 {money(L["sell_line_before_turn"], cur)}). 주가가 업황보다 먼저 움직여서예요')
     r["bandNote"] = " · ".join(notes)
     if sig:
         b, ch, pt = sig["buy"], sig.get("chart"), sig["buy"]["parts"]
