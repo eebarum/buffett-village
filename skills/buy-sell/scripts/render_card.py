@@ -10,6 +10,8 @@ card.json:
  "lines":{price_lines.py 출력}, "signals":{signals.py 출력}, "daily":[["2026-01-02",고,저,종],...],
  "cycle":{"stage":"내리막","why":"...","signals":[["이름 · 값",true,"이유"]]}}
 growth, signals, daily, cycle은 없으면 칸을 만들지 않는다.
+cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나. 그래야 원 그림이 나온다.
+cycle.turn은 "살 때"나 "팔 때"에 해당할 때만 적는다(없으면 둘 다 회색).
 """
 import html, json, os, pathlib, sys, webbrowser
 
@@ -56,6 +58,26 @@ def scale(L, cur):
     o.append(f'<circle cx="{p:.1f}" cy="47" r="7" fill="var(--tx)" stroke="var(--card)" stroke-width="2"/>'
              f'<text x="{p:.1f}" y="76" style="text-anchor:{a};fill:var(--tx);font-weight:600">지금 {E(money(L["price"], cur))}</text>')
     return f'<svg viewBox="0 0 400 82" role="img" aria-label="가격 위치">{"".join(o)}</svg>'
+
+
+STAGES = ("골짜기 근처", "오르막", "정상 근처", "내리막")
+
+
+def wheel(stage, turn=None):
+    """시계 방향으로 도는 네 칸. 지금 칸만 색을 칠한다."""
+    if stage not in STAGES:
+        return ""
+    o = ['<ellipse cx="200" cy="112" rx="136" ry="80" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".6"/>',
+         '<text x="200" y="109" style="text-anchor:middle">돌아가는 방향</text><text x="200" y="126" style="text-anchor:middle">시계 방향 →</text>']
+    for name, x, y in (("정상 근처", 200, 32), ("내리막", 336, 112), ("골짜기 근처", 200, 192), ("오르막", 64, 112)):
+        on = name == stage
+        o.append(f'<rect x="{x-48}" y="{y-17}" width="96" height="34" rx="17" fill="var(--{"ac" if on else "bg"})" stroke="var(--{"ac" if on else "line"})"/>'
+                 f'<text x="{x}" y="{y+5}" style="text-anchor:middle;font-size:14px;fill:var(--{"card" if on else "sub"});font-weight:{700 if on else 400}">{name}</text>')
+    for name, x, y, col in (("팔 때", 306, 52, "sell"), ("살 때", 94, 172, "buy")):
+        on = name == turn
+        o.append(f'<rect x="{x-24}" y="{y-12}" width="48" height="24" rx="12" fill="var(--{col+"bg" if on else "card"})"/>'
+                 f'<text x="{x}" y="{y+4}" style="text-anchor:middle;font-size:12px;fill:var(--{col if on else "sub"});font-weight:{700 if on else 400}">{name}</text>')
+    return f'<svg viewBox="0 0 400 220" role="img" aria-label="업종 사이클: 지금 {E(stage)}">{"".join(o)}</svg>'
 
 
 def bars(rows):
@@ -113,8 +135,8 @@ def render(d):
         sec(g["label"], f'<div class="big">{big}</div>' + bars(g["rows"]))
     c = d.get("cycle")
     if c:
-        sec("업종 사이클", f'<div class="big">{E(c["stage"])}</div><div class="s">{E(c.get("why", ""))}</div><ul>'
-            + "".join(f'<li><span class="{"on" if on else ""}">{"●" if on else "○"} {E(n)}</span><div class="s">{E(w)}</div></li>' for n, on, w in c.get("signals", [])) + "</ul>")
+        sec("업종 사이클, 지금 어디쯤인가", wheel(c["stage"], c.get("turn")) + f'<div class="big">지금은 {E(c["stage"])}</div><div class="s">{E(c.get("why", ""))}</div><ul>'
+            + "".join(f'<li><span class="{"on" if on else ""}">{"●" if on else "○"} {E(n)}</span><div class="s">{E(w)}</div></li>' for n, on, w in c.get("signals", [])) + '</ul><div class="s">사이클은 참고예요. 매수선은 바뀌지 않아요</div>')
     if sig:
         def row(t, on):
             return f'<li class="{"on" if on else ""}">{"●" if on else "○"} {t}</li>'
@@ -152,7 +174,8 @@ def text(d):
     out.append(f'  매수선 {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle"):
-        out.append("  업종 사이클: " + d["cycle"]["stage"])
+        now = d["cycle"]["stage"]
+        out.append("  업종 사이클: " + (" → ".join(f"[●{x}]" if x == now else x for x in STAGES) + " → (다시 처음)" if now in STAGES else now))
     if sig.get("buy"):
         b = sig["buy"]
         out.append("  매수 신호: " + "  ".join(f'{"●" if on else "○"} {n}' for n, on in (("가격", b["s1"]), ("겁에 질림", b["s2_recent"]), ("가라앉기 시작", b["s3"]))))
