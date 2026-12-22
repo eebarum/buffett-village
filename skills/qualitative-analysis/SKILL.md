@@ -1,5 +1,6 @@
 ---
 name: "qualitative-analysis"
+user-invocable: false
 description: "질적분석: 한국어 기업 정성분석. 사업·경쟁구조를 Porter 5 Forces, VCPF 가치사슬/이익풀/고객 통제, 사용자 정의 7 Moat, Damodaran CLC, 경영진·일반주주 정렬로 검증할 때 사용한다."
 ---
 

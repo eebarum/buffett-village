@@ -31,7 +31,7 @@ npx skills add eebarum/buffett-village
 <details>
 <summary>다른 방법으로 설치하기</summary>
 
-**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다.
+**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다. 올릴 때 `user-invocable` 때문에 오류가 나면 그 줄만 지우고 다시 올리세요.
 
 **Claude Code 안에서**
 
@@ -39,6 +39,8 @@ npx skills add eebarum/buffett-village
 /plugin marketplace add eebarum/buffett-village
 /plugin install buffett-village@buffett-village
 ```
+
+새 버전 받기: `/plugin marketplace update buffett-village` 다음에 `/plugin update buffett-village@buffett-village`
 
 </details>
 
@@ -61,7 +63,7 @@ buffett village 코카콜라
 buffett village 코카콜라 10% 전체분석
 ```
 
-한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다.
+한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. Claude Code에서 `/`로 부를 때는 `/buffett-village 코카콜라`라고 치세요(명령어에는 띄어쓰기 대신 `-`를 씁니다).
 
 - Claude Code에서는 요약 카드가 글로 나오고, 위 같은 그림 카드는 브라우저에 따로 열립니다. Claude 앱에서는 대화 안에 보입니다.
 - 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.

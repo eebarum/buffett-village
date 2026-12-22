@@ -1,5 +1,6 @@
 ---
 name: "quantitative-analysis"
+user-invocable: false
 description: "양적분석: 한국어 공시 기반 기업가치평가. 주주이익, ROE·ROIC·ROIIC, 유보이익, PER·P/TBV 일별 역사 밴드, 역DCF(요구수익률 직접 지정), 시장성장 vs 점유율, 비용률·영업레버리지, 직원 1인당 매출·이익·급여 추이, 현금창출·초과현금·자본배분, 5년 미래 주당 주주이익을 계산·검증할 때 사용한다."
 ---
 

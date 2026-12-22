@@ -1,5 +1,6 @@
 ---
 name: buy-sell
+user-invocable: false
 description: "매수매도분석: 종목 하나를 한 장의 카드로 보여줄 때 사용한다. 성장, 가격선과 지금 위치(P/TBV 밴드 또는 역DCF), 업종 사이클 위치, 래리 윌리엄스식 매수 3단계(공포)와 매도 3단계(과열)."
 ---
 
