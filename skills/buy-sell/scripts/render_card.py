@@ -9,6 +9,7 @@ card.json:
  "sources":"DART, Yahoo", "sample":false,
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준"},
+ "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
  "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]]}}
 
@@ -66,6 +67,17 @@ def rate(rows, years):
     return (b / a) ** (1 / years) - 1 if years > 0 and a and a > 0 and b > 0 else None
 
 
+def cash_note(c, en):
+    """순이익 100 가운데 실제로 남은 돈. 최근 5년이 50 아래면 경고를 붙인다. 가격선은 바꾸지 않는다."""
+    if not c or c.get("per100") is None:
+        return ""
+    y, a, b = c.get("years", 5), round(c["per100"]), c.get("last")
+    warn = "⚠ " if a < 50 else ""
+    if en:
+        return f"{warn}Of every $100 of net income, ${a} was really left over the last {y} years" + (f" (${round(b)} last year)" if b is not None else "") + (". Check whether the spending raised profit" if a < 50 or (b is not None and b < 50) else "")
+    return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f", 최근 1년 {round(b)}원" if b is not None else "") + (". 쓴 돈으로 이익이 늘었는지 확인하세요" if a < 50 or (b is not None and b < 50) else "")
+
+
 def growth_part(g, dcf, en):
     title = "① " + ((g or {}).get("label") or (("How fast have owner earnings grown?" if dcf else "How fast has tangible book per share grown?") if en else "주주 몫으로 남는 돈이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
@@ -107,6 +119,8 @@ def render(d):
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
          "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": ["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf, en)}
+    if dcf and cash_note(d.get("cash"), en):
+        r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
     if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
         r["big"] = _("🔴 매도선 위", "🔴 Above the sell line") if L["sell_ok"] else _(f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%', f'+{L["gap_sell"]*100:.1f}% to the sell line ({money(L["sell_line"], cur)})')
@@ -169,6 +183,8 @@ def text_en(d):
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
     out += [f"  {a} {b}" if a.endswith("?") else f"  {a}: {b}" for a, b in d.get("steps", [])]
+    if L["mode"] == "역DCF" and cash_note(d.get("cash"), True):
+        out.append("  " + cash_note(d["cash"], True))
     out.append(f"  Cheap {ruler(L)} Expensive")
     out.append(f'  Buy line {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · now below the buy line" if L["buy_ok"] else " · now above the sell line" if L["sell_ok"] else f' · must fall {-L["gap_buy"]*100:.0f}% more to reach the buy line'))
@@ -191,6 +207,8 @@ def text(d):
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
     out += [f"  {a}: {b}" for a, b in d.get("steps", [])]
+    if L["mode"] == "역DCF" and cash_note(d.get("cash"), False):
+        out.append("  " + cash_note(d["cash"], False))
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     out.append(f'  매수선 {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
