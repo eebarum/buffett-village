@@ -4,13 +4,15 @@
 P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000
   tbv.json     [{"fy":2016,"end":"2016-12-31","tbvps":100,"dps":3,"shares":1000}, ...]
                tbvps·dps·shares는 지금 주식 수 기준(액면분할·무상증자 반영). shares는 선택.
+               최근 분기는 {"end":"2026-09-30","tbvps":120,"quarter":true}처럼 fy 없이 넣는다.
+               분기 값은 배수와 가격에만 쓰고 연간 성장률에는 쓰지 않는다.
   monthly.json [["2017-04-30", 120.5], ...]  월말 종가
 역DCF: price_lines.py dcf --c0 1000 --growth 0.08 --roic 0.25 --price 20000 --r 0.12
                [--per-high 25 --norm-eps 1100]
 """
 import argparse, datetime as dt, json, statistics as st
 
-LAG = 90  # 결산 뒤 사업보고서가 공개될 때까지로 보는 날 수
+LAG, LAG_Q = 90, 46  # 결산 뒤 사업보고서·분기보고서가 공개될 때까지로 보는 날 수
 
 
 def gmean(xs):
@@ -32,8 +34,11 @@ def zone(price, buy, sell):
 
 
 def ptbv(tbv, monthly, price):
-    tbv = sorted((x for x in tbv if x.get("tbvps") is not None), key=lambda x: x["fy"])
-    if not tbv or tbv[-1]["tbvps"] <= 0:
+    every = [x for x in tbv if x.get("tbvps") is not None]
+    tbv = sorted((x for x in every if not x.get("quarter")), key=lambda x: x["fy"])
+    avail = lambda x: dt.date.fromisoformat(x["end"]) + dt.timedelta(days=LAG_Q if x.get("quarter") else LAG)
+    every.sort(key=lambda x: x["end"])
+    if not tbv or every[-1]["tbvps"] <= 0:
         return {"error": "최근 주당 TBV가 0 이하라 P/TBV를 쓸 수 없음"}
     # 배당 포함 성장률: 자사주는 주당 TBV에 이미 들어 있으므로 더하지 않는다
     g = {}
@@ -51,10 +56,11 @@ def ptbv(tbv, monthly, price):
     ratios, adj = [], []
     for d, c in monthly[-120:]:
         d = dt.date.fromisoformat(d)
-        known = [x for x in tbv if dt.date.fromisoformat(x["end"]) + dt.timedelta(days=LAG) <= d]
-        if not known or known[-1]["tbvps"] <= 0:
+        cur = [x for x in every if avail(x) <= d]
+        known = [x for x in tbv if avail(x) <= d]
+        if not known or cur[-1]["tbvps"] <= 0:
             continue
-        ratio = c / known[-1]["tbvps"]
+        ratio = c / cur[-1]["tbvps"]
         ratios.append(ratio)
         g5, _ = grow(known[-1]["fy"], 5, 5)
         if g5 is not None and g5 > 0.02:
@@ -62,13 +68,13 @@ def ptbv(tbv, monthly, price):
     if len(ratios) < 12:
         return {"error": "월별 자료가 12개월 미만이라 밴드 계산 불가"}
     lo, hi, med = min(ratios), max(ratios), st.median(ratios)
-    t = last["tbvps"]
+    t = every[-1]["tbvps"]
     buy = [lo * k * t for k in (1.1, 1.0, 0.9)]
     sell = [hi * k * t for k in (0.9, 1.0, 1.1)]
     g10, n10 = grow(last["fy"], 10, 5)
     g5, _ = grow(last["fy"], 5, 5)
     now_g = min((g10 + g5) / 2, g10) if g10 is not None and g5 is not None else None
-    out = {"mode": "P/TBV", "tbvps": t, "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
+    out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
            "growth": {"long": g10, "long_years": n10, "5y": g5, "used": now_g},
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": []}
@@ -171,6 +177,8 @@ def self_test():
     assert abs(p["growth"]["used"] - .1) < 1e-9 and p["adjusted"]
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
+    q = ptbv(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
+    assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"]
     tb2 = [dict(x, shares=100 * .95 ** i) for i, x in enumerate(tb)]
     assert ptbv(tb2, mo, 1000)["buy_line"] >= p["buy"][0] - 1e-6
     return "tests pass"
