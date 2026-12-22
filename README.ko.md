@@ -84,6 +84,8 @@ buffett village 코카콜라 10% 전체분석
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 수익성·성장성·안전성·자본배분·가격 다섯 칸. 매수선을 정합니다 |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
 
+업종 사이클은 정해 둔 표로 봅니다: [산업 18개, 산업마다 대표 숫자 하나](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
+
 가격선과 신호는 AI가 어림하지 않고 Python 스크립트로 계산합니다. 따로 설치할 라이브러리는 없습니다.
 
 ## 한계
