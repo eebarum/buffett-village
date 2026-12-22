@@ -10,12 +10,12 @@ card.json:
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준"},
  "lines":"lines.json", "signals":"signals.json",
- "cycle":{"stage":"내리막","why":"...","turn":"","signals":[["이름",true,"이유","값"]]}}
+ "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]]}}
 
 lines와 signals에는 price_lines.py, signals.py를 --out으로 저장한 파일 이름을 적는다(card.json과 같은 폴더 기준).
 숫자를 손으로 옮기지 않아도 되고, 그래프 자료도 함께 들어온다.
 code, icon, mcap, steps, warning, growth, signals, cycle은 없어도 된다. 없는 칸은 비우거나 "확인 불가"로 나온다.
-cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나. cycle.turn은 해당할 때만 "살 때". "팔 때"는 lines를 보고 저절로 켜지고 꺼진다.
+cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나.
 """
 import html, json, os, pathlib, sys, webbrowser
 
@@ -62,8 +62,6 @@ def render(d):
     badges = [[L["zone"] + (" 가격" if L["zone"] == "중간" else ""), "gb" if L["buy_ok"] else "ob" if L["sell_ok"] else "nb"]]
     if c.get("stage"):
         badges.append(["업황 " + c["stage"], "nb"])
-    if L.get("turn_sell"):
-        badges.append(["업황 꺾임 · 매도선 바뀜", "ob"])
     if d.get("sample"):
         badges.append(["가상의 회사 · 예시 숫자", "ob"])
     r = {"n": d["name"], "icon": d.get("icon", "📊"), "codeTxt": d.get("code", ""), "unit": cur if won else {"$": "달러"}.get(cur, cur),
@@ -86,8 +84,6 @@ def render(d):
         r.update(tbv=L["tbvps"], now=round(L["now_x"], 3), med=round(L["band_x"]["median"], 3), rank=round(L["cheaper_months"] * 100),
                  pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월')
         notes.insert(0, f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)')
-    if L.get("turn_sell"):
-        notes.insert(0, f'업황이 꺾인 게 확인된 날 가격을 매도선으로 써요(원래 {money(L["sell_line_before_turn"], cur)}). 주가가 업황보다 먼저 움직여서예요')
     r["bandNote"] = " · ".join(notes)
     if sig:
         b, ch, pt = sig["buy"], sig.get("chart"), sig["buy"]["parts"]
@@ -102,7 +98,7 @@ def render(d):
     else:
         r.update(what=[], sigTxt="신호 확인 불가")
     if c.get("stage") in STAGES:
-        r.update(cyc=c["stage"], cycHead="지금은 " + c["stage"], cycMean=c.get("why", ""), turn="팔 때" if L.get("turn_sell") else "" if L.get("turn_off") and c.get("turn") == "팔 때" else c.get("turn", ""),
+        r.update(cyc=c["stage"], cycHead="지금은 " + c["stage"], cycMean=c.get("why", ""),
                  sigs=[[int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2]] for x in c.get("signals", [])],
                  cycLines=["사이클은 참고예요. 매수선은 바뀌지 않아요"])
     req = f' · 요구수익률 {L["required_return"]*100:.0f}%' if L.get("required_return") else ""

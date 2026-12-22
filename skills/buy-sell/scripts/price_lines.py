@@ -11,9 +11,6 @@ P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical]
   monthly.json [["2017-04-30", 120.5], ...]  월말 종가
 역DCF: price_lines.py dcf --c0 1000 --growth 0.08 --roic 0.25 --price 20000 --r 0.12
                [--per-high 25 --norm-eps 1100]
-꺾임:   price_lines.py turn speed.json [--quarterly]
-  speed.json   [["2026-01", 7.1], ...]  제품 가격 등 속도 지표의 상승률(%). 월 지표는 전월 대비, 분기 지표는 전년 같은 분기 대비.
-  확정이면 그날 종가를 ptbv에 --turn-price로 넘긴다. 지금 가격이 그 90% 이상인 동안만 매도선이 그 가격으로 내려온다.
 """
 import argparse, datetime as dt, json, statistics as st
 
@@ -40,30 +37,6 @@ def growth(ix, y, n, avg):
     return (sum(ix[k] for k in a) / sum(ix[k] for k in b)) ** (1 / n) - 1
 
 
-TURN_KEEP = 0.9
-
-
-def turn(rates, quarterly=False):
-    """상승률이 꺾였는지. 주가는 업황보다 먼저 움직이므로 값이 아직 올라도 속도가 줄면 신호로 본다."""
-    r = rates if quarterly else [[rates[i][0], sum(x[1] for x in rates[i-2:i+1]) / 3] for i in range(2, len(rates))]
-    span = 4 if quarterly else 12
-    if len(r) < 3:
-        return {"error": "상승률 기록이 모자라 꺾임 판정 불가"}
-    state, since = "없음", None
-    for i in range(1, len(r)):
-        v, drop = r[i][1], r[i][1] < r[i-1][1]
-        before = i > 1 and r[i-1][1] < r[i-2][1]
-        peak = max(x[1] for x in r[max(0, i - span + 1):i+1])
-        if state == "확정":
-            if not drop and i > 1 and not before:  # 두 번 연속 줄지 않으면 풀린다
-                state, since = "없음", None
-        elif drop and (before or (peak > 0 and v < peak * 2 / 3)):
-            state, since = "확정", r[i][0]
-        else:
-            state, since = ("준비", r[i][0]) if drop else ("없음", None)
-    return {"state": state, "since": since, "now": r[-1][1], "previous": r[-2][1], "peak": max(x[1] for x in r[-span:])}
-
-
 def zone(price, buy, sell):
     for k in (2, 1, 0):
         if price <= buy[k]:
@@ -75,7 +48,7 @@ def zone(price, buy, sell):
     return "중간"
 
 
-def ptbv(tbv, monthly, price, cyclical=False, turn_price=None):
+def ptbv(tbv, monthly, price, cyclical=False):
     every = [x for x in tbv if x.get("tbvps") is not None]
     tbv = sorted((x for x in every if not x.get("quarter")), key=lambda x: x["fy"])
     avail = lambda x: dt.date.fromisoformat(x["end"]) + dt.timedelta(days=LAG_Q if x.get("quarter") else LAG)
@@ -142,14 +115,6 @@ def ptbv(tbv, monthly, price, cyclical=False, turn_price=None):
         if sc < -0.03 and out["buy_line"] < buy[0]:
             out["buy_line"] = buy[0]
             out["notes"].append("자사주 보정: 매수선을 1차로 유지")
-    if turn_price:
-        if price < turn_price * TURN_KEEP:  # 신호가 온 가격에서 멀어지면 끈다
-            out["turn_off"] = True
-        elif turn_price > med * t:
-            if turn_price < out["sell_line"]:
-                out["sell_line_before_turn"], out["sell_line"], out["turn_sell"] = out["sell_line"], turn_price, True
-        else:  # 싼 구간에서 잘못 켜진 신호로 팔지 않게
-            out["notes"].append("업황이 꺾였지만 그날 가격이 10년 중간값보다 싸서 매도선은 바꾸지 않음")
     return finish(out, price)
 
 
@@ -232,14 +197,6 @@ def self_test():
         fy = y - 1 if m >= 4 else y - 2
         mo.append([f"{y}-{m:02d}-28", 100 * 1.1 ** (fy - 2005) * (1 + (k % 11) / 10)])
     p = ptbv(tb, mo, 1000)
-    mid = p["band_x"]["median"] * p["tbvps"]
-    assert ptbv(tb, mo, mid, turn_price=mid * 1.1)["sell_line"] == mid * 1.1
-    far = ptbv(tb, mo, mid * .95, turn_price=mid * 1.1)
-    assert far["turn_off"] and far["sell_line"] == p["sell_line"] and "turn_sell" not in far
-    assert ptbv(tb, mo, mid, turn_price=mid * .9)["sell_line"] == p["sell_line"]
-    q = lambda *v: turn([[str(i), x] for i, x in enumerate(v)], True)["state"]
-    assert [q(1, 2, 3), q(1, 3, 2.5), q(1, 3, 2.5, 2.2), q(1, 9, 5), q(1, 3, 2.5, 2.7), q(1, 3, 2, 1, 2, 3)] == ["없음", "준비", "확정", "확정", "없음", "없음"]
-    assert turn([[str(i), x] for i, x in enumerate((9, 9, 9, 6, 3, 1))])["state"] == "확정"
     assert abs(p["growth"]["used"] - .1) < 1e-9 and p["adjusted"]
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
@@ -259,22 +216,20 @@ def self_test():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--turn-price", type=float)
+    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true")
     b = sp.add_parser("dcf")
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
     b.add_argument("--r", type=float, default=0.12); b.add_argument("--terminal", type=float, default=0.03)
     b.add_argument("--per-high", type=float); b.add_argument("--norm-eps", type=float)
-    c = sp.add_parser("turn"); c.add_argument("speed"); c.add_argument("--quarterly", action="store_true")
-    for q in (a, b, c):
+    for q in (a, b):
         q.add_argument("--out", help="그래프 자료까지 담은 결과를 저장할 파일")
     sp.add_parser("self-test")
     x = ap.parse_args()
     if x.cmd == "self-test":
         print(self_test())
     else:
-        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.turn_price) if x.cmd == "ptbv" else \
-            turn(json.load(open(x.speed)), x.quarterly) if x.cmd == "turn" else \
+        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
         if x.out:
             json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)
