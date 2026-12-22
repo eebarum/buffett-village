@@ -146,6 +146,12 @@ def render(d):
         notes.insert(0, _("위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도", "Bars = yearly growth today's price needs for 10 years vs. growth so far"))
     else:
         ser = L.get("series") or []
+        gr = L.get("growth") or {}
+        if gr.get("long") is not None:  # 큰 숫자는 매수선에 쓰는 것과 같은 배당 포함 성장률
+            n, a, b, f = gr["long_years"], gr["long"] * 100, gr.get("long_ex_div"), gr.get("5y")
+            r["gBig"] = _(f"{n}년 동안 연 {a:.1f}% (배당 포함)", f"{a:.1f}% a year over {n} years, dividends included")
+            bits = [] if b is None else [_(f"재산만 연 {b*100:.1f}% · 배당 연 {a-b*100:.1f}%", f"Book alone {b*100:.1f}% · dividends {a-b*100:.1f}%")]
+            r["gSub"] = " · ".join(bits + ([] if f is None else [_(f"최근 5년은 연 {f*100:.1f}%", f"last 5 years {f*100:.1f}%")]))
         r.update(tbv=L["tbvps"], now=round(L["now_x"], 3), med=round(L["band_x"]["median"], 3), rank=round(L["cheaper_months"] * 100),
                  pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=_(f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월', f'Price as a multiple of tangible book, {L["months"]} months'))
         notes.insert(0, _(f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)',

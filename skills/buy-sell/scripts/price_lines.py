@@ -64,11 +64,11 @@ def ptbv(tbv, monthly, price, cyclical=False):
         avg = 1
         notes.append("기록이 8년 미만이라 3년 평균을 쓰지 못함")
     newest = every[-1]
-    now, now_y = annual, tbv[-1]["fy"]
+    now, now_y, same_q = annual, tbv[-1]["fy"], None
     if newest.get("quarter"):
         same = index({int(x["end"][:4]): pt(x) for x in every if x["end"][5:7] == newest["end"][5:7]})
         if len(same) >= 5 + avg:
-            now, now_y = same, int(newest["end"][:4])
+            now, now_y, same_q = same, int(newest["end"][:4]), newest["end"][5:7]
         else:
             notes.append("같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼")
 
@@ -97,10 +97,13 @@ def ptbv(tbv, monthly, price, cyclical=False):
     n10 = min(10, len(now) - avg)  # 10년이 안 되면 있는 만큼(5년 이상)
     g10 = growth(now, now_y, n10, avg) if n10 >= 5 else None
     g5 = growth(now, now_y, 5, avg)
+    # 배당을 뺀 성장률(카드에 나눠 보여 주려는 값, 가격선에는 쓰지 않음)
+    bare = index({int(x["end"][:4]) if same_q else x["fy"]: (x["tbvps"], 0) for x in (every if same_q else tbv) if not same_q or x["end"][5:7] == same_q})
+    g10x = growth(bare, now_y, n10, avg) if g10 is not None else None
     now_g = min((g10 + g5) / 2, g10) if g10 is not None and g5 is not None else None
     out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
-           "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g},
+           "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g, "long_ex_div": g10x},
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes, "series": series}
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
