@@ -2,34 +2,34 @@
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources.
 
-**Frontmatter description**: Used to analyze one stock from start to finish in value-investing order. Runs at once when the user types only a company after the name, as in `buffett village <company>`. Asks for the required return first, then which analysis to run: full, qualitative, quantitative or buy/sell. The full analysis goes required return → qualitative (is it a good company, which yardstick) → quantitative (is it cheap) → why is it cheap (rough patch or trap) → buy/sell (is now the time).
+**Frontmatter description**: Used to analyze one stock from start to finish in value-investing order. Runs at once when the user types only a company after the name, as in `buffett village <company>`. Asks which analysis to run first (full, qualitative, quantitative or buy/sell), then the required return unless it is the qualitative one. The full analysis goes required return → qualitative (is it a good company, which yardstick) → quantitative (is it cheap) → why is it cheap (rough patch or trap) → buy/sell (is now the time).
 
 ## Start: ask one thing at a time
-If there is no company name, ask for it first. Then **ask only question 1 and wait. Ask question 2 after the answer arrives.** Never show both questions on one screen or in one reply, and don't announce what comes next. Do no research until both answers are in. If a question tool with clickable options exists (such as AskUserQuestion in Claude Code), call it twice with one question each. If not, ask in short text with numbered options, and accept a bare number as the answer.
+If there is no company name, ask for it first. Then **ask only question 1 and wait. Ask question 2 after the answer arrives. If the choice is qualitative, skip question 2 and start.** Never show both questions on one screen or in one reply, and don't announce what comes next. Do no research until the needed answers are in. If a question tool with clickable options exists (such as AskUserQuestion in Claude Code), call it once per question. If not, ask in short text with numbered options, and accept a bare number as the answer.
 
-In English: question 1 is "What yearly return do you want?" (10% / 12% / 15% / other. "The higher you set it, the cheaper the price you wait for."). Question 2 is "What should we look at?" (Full analysis / Qualitative: what kind of company, will its edge last / Quantitative: how well it earns, is it cheap / Buy-sell card: has the price reached the rule's buy line).
+In English: question 1 is "What should we look at?" (Full analysis / Qualitative: what kind of company, will its edge last / Quantitative: how well it earns, is it cheap / Buy-sell card: has the price reached the rule's buy line). Question 2 is "What yearly return do you want?" (10% / 12% / 15% / other. "The higher you set it, the cheaper the price you wait for.").
 
-**Question 1. What yearly return do you want?** (required return)
-- 10% / 12% / 15% / type your own. Say in one line that a higher number means waiting for a cheaper price.
-
-**Question 2. What should we look at?**
+**Question 1. What should we look at?**
 1. **Full analysis**: from "is it a good company" to today's price, in order. Takes the longest
 2. **Qualitative**: what kind of company it is and whether its edge will last
 3. **Quantitative**: how well it earns and whether it is cheap now
 4. **Buy/sell**: one card showing whether the price has reached the rule's cheap price
 
-Don't ask again for anything already said. `buffett village Coca-Cola 10%` needs only question 2, `buffett village Coca-Cola qualitative` needs only question 1, and `buffett village Coca-Cola 10% full analysis` starts at once. Where asking is impossible (a scheduled run, for example), go ahead with 12% (example value) and the full analysis, and say so.
+**Question 2. What yearly return do you want?** (required return; not asked if only the qualitative analysis was chosen)
+- 10% / 12% / 15% / type your own. Say in one line that a higher number means waiting for a cheaper price.
+
+Don't ask again for anything already said. `buffett village Coca-Cola 10%` needs only question 1, and `buffett village Coca-Cola quantitative` needs only question 2. `buffett village Coca-Cola qualitative` and `buffett village Coca-Cola 10% full analysis` start at once. Where asking is impossible (a scheduled run, for example), go ahead with 12% (example value) and the full analysis, and say so.
 
 **Can be changed without being asked**: `terminal growth 2%` at the end sets the growth rate used forever from year 11 (default 3%, range 0 to 4%). Above 4%, explain that this means outgrowing the whole economy forever, and use 4%. It applies only to companies valued on future earnings. End the result with one line, "Assumptions used: required return _%, growth after year 10 _%, yardstick", and say how to change them. Don't ask about this on the first screen.
 
 | Choice | What runs |
 |---|---|
 | Full analysis | Steps 1 to 4 below, in order |
-| Qualitative | `qualitative-analysis` only. The required return isn't used, so just note it for the next analysis |
+| Qualitative | `qualitative-analysis` only. The required return isn't used |
 | Quantitative | `quantitative-analysis` only, including "why is it cheap" (16-1) |
 | Buy/sell | `buy-sell` only. Earlier steps were skipped, so choose the yardstick by the `buy-sell` rules and write "Is it a good company: not checked" and "Why is it cheap: not checked" under "Checked first" on the card |
 
-If the user picks a single analysis, run that one and stop. Suggest in one line what could come next, but don't continue by yourself. If the user does continue, reuse the same required return without asking again.
+If the user picks a single analysis, run that one and stop. Suggest in one line what could come next, but don't continue by yourself. If the user does continue, reuse the same required return without asking again. When continuing after a qualitative analysis, ask question 2 then.
 
 ## Order of the full analysis
 Keep the order below. **Don't move on before the previous step has an answer.** This prevents finding something cheap first and then attaching reasons. Write in the user's language and in plain words, explaining each term the first time. Assume the reader has never heard of the company, and follow the "Writing for a first-time reader" section of each skill.
@@ -43,7 +43,7 @@ Keep the order below. **Don't move on before the previous step has an answer.** 
 | 4 | Has the price arrived today? | `buy-sell` | one card |
 
 ## 0. Required return
-This is the answer to question 1. Every later step uses the same r, and no skill asks for it again.
+This is the answer to question 2, set before looking at the price. Every later step uses the same r, and no skill asks for it again.
 
 ## 1. Is it a good company?
 Run `qualitative-analysis`. Look at the moat, the seven management checks and major events, and set a **provisional** yardstick. First check that the business can be understood; if not, stop.

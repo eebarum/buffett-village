@@ -1,6 +1,6 @@
 ---
 name: village
-description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝까지 분석할 때 사용한다. 'buffett village 회사이름', '버핏 빌리지 회사이름', '버핏빌리지 회사이름'처럼 이름 뒤에 회사만 적어도 바로 실행한다. 먼저 요구수익률을 묻고, 전체분석·질적분석·양적분석·매수매도분석 중 하나를 고르게 한다. 전체분석은 요구수익률 → 질적분석(좋은 회사인가, 어떤 잣대로 볼까) → 양적분석(싼가) → 왜 싼가(일시적 부침인가 함정인가) → 매수매도분석(지금인가). Buffett Village: analyze one stock step by step the value-investing way. Use for 'buffett village Coca-Cola' or any request to run Buffett Village on a company, in English or Korean. Asks for your required return, then which analysis to run: full, qualitative, quantitative, or buy/sell."
+description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝까지 분석할 때 사용한다. 'buffett village 회사이름', '버핏 빌리지 회사이름', '버핏빌리지 회사이름'처럼 이름 뒤에 회사만 적어도 바로 실행한다. 먼저 전체분석·질적분석·양적분석·매수매도분석 중 하나를 고르게 하고, 질적분석이 아니면 요구수익률을 묻는다. 전체분석은 요구수익률 → 질적분석(좋은 회사인가, 어떤 잣대로 볼까) → 양적분석(싼가) → 왜 싼가(일시적 부침인가 함정인가) → 매수매도분석(지금인가). Buffett Village: analyze one stock step by step the value-investing way. Use for 'buffett village Coca-Cola' or any request to run Buffett Village on a company, in English or Korean. Asks which analysis to run (full, qualitative, quantitative, or buy/sell), then your required return if that analysis uses it."
 ---
 
 # 버핏 빌리지 — 종목 하나를 순서대로
@@ -8,31 +8,31 @@ description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝�
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
 ## 시작: 한 번에 하나씩 묻는다
-회사 이름이 없으면 어느 회사인지 먼저 묻는다. 그다음 **질문 1만 묻고 답을 기다린다. 답을 받은 뒤에 질문 2를 묻는다.** 두 질문을 한 화면이나 한 답변에 같이 내지 않고, 다음에 물을 것을 미리 말하지도 않는다. 두 답을 받기 전에는 자료 조사를 시작하지 않는다. 선택지를 누를 수 있는 질문 도구(Claude Code의 AskUserQuestion 등)가 있으면 질문을 하나만 넣어 두 번 부르고, 없으면 번호를 붙인 짧은 글로 묻는다. 사용자가 번호만 답해도 알아듣는다.
+회사 이름이 없으면 어느 회사인지 먼저 묻는다. 그다음 **질문 1만 묻고 답을 기다린다. 답을 받은 뒤에 질문 2를 묻는다. 질적분석을 고르면 질문 2는 묻지 않고 바로 시작한다.** 두 질문을 한 화면이나 한 답변에 같이 내지 않고, 다음에 물을 것을 미리 말하지도 않는다. 필요한 답을 받기 전에는 자료 조사를 시작하지 않는다. 선택지를 누를 수 있는 질문 도구(Claude Code의 AskUserQuestion 등)가 있으면 질문을 하나만 넣어 차례로 부르고, 없으면 번호를 붙인 짧은 글로 묻는다. 사용자가 번호만 답해도 알아듣는다.
 
-영어로 물을 때: 질문 1 "What yearly return do you want?" (10% / 12% / 15% / other. "The higher you set it, the cheaper the price you wait for.") · 질문 2 "What should we look at?" (Full analysis / Qualitative: what kind of company, will its edge last / Quantitative: how well it earns, is it cheap / Buy-sell card: has the price reached the rule's buy line).
+영어로 물을 때: 질문 1 "What should we look at?" (Full analysis / Qualitative: what kind of company, will its edge last / Quantitative: how well it earns, is it cheap / Buy-sell card: has the price reached the rule's buy line) · 질문 2 "What yearly return do you want?" (10% / 12% / 15% / other. "The higher you set it, the cheaper the price you wait for.").
 
-**질문 1. 1년에 몇 % 수익을 바라나요?** (요구수익률)
-- 10% / 12% / 15% / 직접 입력. 높게 잡을수록 더 싼 가격을 기다리게 된다고 한 줄로 알려 준다.
-
-**질문 2. 무엇을 볼까요?**
+**질문 1. 무엇을 볼까요?**
 1. **전체분석**: 좋은 회사인지부터 지금 가격까지 차례대로. 가장 오래 걸림
 2. **질적분석**: 어떤 회사이고 강점이 오래 갈지
 3. **양적분석**: 얼마나 잘 벌고 지금 싼지
 4. **매수매도분석**: 규칙상 싼 가격까지 왔는지 카드 한 장
 
-이미 말한 것은 다시 묻지 않는다. `buffett village 코카콜라 10%`면 질문 2만, `buffett village 코카콜라 질적분석`이면 질문 1만, `buffett village 코카콜라 10% 전체분석`이면 묻지 않고 시작한다(`buffett village Coca-Cola 10% full analysis`도 같다). 물어볼 수 없는 상황(예약 실행 등)이면 12%(예시값)와 전체분석으로 진행하고 그렇다고 밝힌다.
+**질문 2. 1년에 몇 % 수익을 바라나요?** (요구수익률. 질적분석만 고르면 묻지 않는다)
+- 10% / 12% / 15% / 직접 입력. 높게 잡을수록 더 싼 가격을 기다리게 된다고 한 줄로 알려 준다.
+
+이미 말한 것은 다시 묻지 않는다. `buffett village 코카콜라 10%`면 질문 1만, `buffett village 코카콜라 양적분석`이면 질문 2만 묻는다. `buffett village 코카콜라 질적분석`과 `buffett village 코카콜라 10% 전체분석`은 묻지 않고 시작한다(`buffett village Coca-Cola 10% full analysis`도 같다). 물어볼 수 없는 상황(예약 실행 등)이면 12%(예시값)와 전체분석으로 진행하고 그렇다고 밝힌다.
 
 **묻지 않고 바꿀 수 있는 것**: 뒤에 `영구성장 2%`(영어로는 `terminal growth 2%`)라고 적으면 10년 뒤부터 영원히 크는 속도를 그 값으로 쓴다(기본 3%, 0~4%). 4%를 넘기면 나라 경제보다 영원히 빨리 크는 셈이라고 알리고 4%까지만 쓴다. 앞으로 벌 돈으로 계산하는 회사에만 쓰인다. 결과 맨 끝에 "쓴 가정: 요구수익률 ○%, 10년 뒤 성장 ○%, 재는 방법"을 한 줄로 적고 바꾸는 법을 알려 준다. 처음 화면에서는 묻지 않는다.
 
 | 고른 것 | 하는 일 |
 |---|---|
 | 전체분석 | 아래 1~4단계를 순서대로 |
-| 질적분석 | `qualitative-analysis`만. 요구수익률은 쓰이지 않으므로 다음 분석을 위해 적어만 둔다 |
+| 질적분석 | `qualitative-analysis`만. 요구수익률은 쓰이지 않는다 |
 | 양적분석 | `quantitative-analysis`만. 왜 싼가(16-1)까지 포함 |
 | 매수매도분석 | `buy-sell`만. 앞 단계를 안 했으므로 잣대는 `buy-sell` 규칙으로 고르고, 카드의 '먼저 확인한 것'에 "좋은 회사인가: 확인 안 함", "왜 싼가: 확인 안 함"이라고 적는다 |
 
-하나만 골랐으면 그 분석만 하고 끝낸다. 끝에 이어서 볼 만한 분석을 한 줄로 알려 주되 저절로 이어 가지 않는다. 이어서 하면 같은 요구수익률을 쓰고 다시 묻지 않는다.
+하나만 골랐으면 그 분석만 하고 끝낸다. 끝에 이어서 볼 만한 분석을 한 줄로 알려 주되 저절로 이어 가지 않는다. 이어서 하면 같은 요구수익률을 쓰고 다시 묻지 않는다. 질적분석 다음에 이어서 하면 그때 질문 2를 묻는다.
 
 ## 전체분석 순서
 전체분석을 고르면 아래 순서를 지킨다. **앞 단계의 답이 나오기 전에 다음 단계로 가지 않는다.** 싼 것을 먼저 찾고 이유를 붙이는 일을 막기 위해서다. 사용자가 쓴 언어로, 쉬운 말로 쓰고 전문용어는 처음 나올 때 풀어 쓴다. 읽는 사람은 이 회사를 처음 듣는다고 생각하고, 각 스킬의 '처음 보는 사람도 알아듣게 쓰기'를 지킨다.
@@ -46,7 +46,7 @@ description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝�
 | 4 | 오늘 그 가격이 왔나 | `buy-sell` | 카드 한 장 |
 
 ## 0. 요구수익률
-질문 1에서 받은 값이다. 이후 모든 단계가 같은 r을 쓴다. 각 스킬이 요구수익률을 다시 묻지 않게 한다.
+질문 2에서 받은 값이다. 가격을 보기 전에 정한다. 이후 모든 단계가 같은 r을 쓴다. 각 스킬이 요구수익률을 다시 묻지 않게 한다.
 
 ## 1. 좋은 회사인가
 `qualitative-analysis`를 실행한다. 해자, 경영진 점검 7가지, 큰 사건을 보고 잣대를 **임시로** 정한다. 이해할 수 있는 사업인지 먼저 확인하고, 아니면 멈춘다.

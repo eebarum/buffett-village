@@ -24,7 +24,17 @@
 
 ## 설치
 
-터미널에 한 줄만 붙여 넣으면 됩니다. [Node.js](https://nodejs.org)가 필요합니다.
+**Claude 웹·데스크톱 앱**
+
+1. 왼쪽 메뉴에서 **Plugins**([claude.ai/plugins](https://claude.ai/plugins))를 엽니다.
+2. **Add → Add marketplace**를 누르고 아래 주소를 붙여 넣습니다.
+3. 목록에 나온 `buffett`를 추가합니다. 스킬 네 개가 한꺼번에 들어옵니다.
+
+```
+https://github.com/eebarum/buffett-village
+```
+
+**Claude Code**: 터미널에 한 줄만 붙여 넣습니다. [Node.js](https://nodejs.org)가 필요합니다.
 
 ```
 npx skills add eebarum/buffett-village
@@ -32,8 +42,6 @@ npx skills add eebarum/buffett-village
 
 <details>
 <summary>다른 방법으로 설치하기</summary>
-
-**Claude 앱·웹**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, 설정의 스킬 메뉴에서 하나씩 올립니다. 네 개가 모두 있어야 순서대로 이어집니다. 올릴 때 `user-invocable` 때문에 오류가 나면 그 줄만 지우고 다시 올리세요.
 
 **Claude Code 안에서**
 
@@ -46,6 +54,8 @@ npx skills add eebarum/buffett-village
 
 0.2.x를 쓰던 분은 이름이 바뀌어 한 번 다시 설치해야 합니다: `/plugin uninstall buffett-village@buffett-village` → `/plugin marketplace update buffett-village` → `/plugin install buffett@buffett-village` → `/reload-plugins`
 
+**앱에 Add marketplace가 없을 때**: 이 저장소를 내려받아 `skills` 안의 폴더 네 개를 각각 zip으로 묶고, **Add → Upload plugin**으로 하나씩 올립니다. 네 개가 모두 있어야 합니다. 회사 계정은 관리자가 막아 두었을 수 있습니다.
+
 </details>
 
 ## 쓰기
@@ -56,10 +66,10 @@ npx skills add eebarum/buffett-village
 buffett village 코카콜라
 ```
 
-그러면 두 가지를 하나씩 묻습니다.
+그러면 하나씩 묻습니다.
 
-1. **1년에 몇 % 수익을 바라나요?** 높게 잡을수록 더 싼 가격을 기다리게 됩니다.
-2. **무엇을 볼까요?** 전체분석 · 질적분석 · 양적분석 · 매수매도분석 중 하나를 고릅니다.
+1. **무엇을 볼까요?** 전체분석 · 질적분석 · 양적분석 · 매수매도분석 중 하나를 고릅니다.
+2. **1년에 몇 % 수익을 바라나요?** 높게 잡을수록 더 싼 가격을 기다리게 됩니다. 질적분석에는 필요 없어서 묻지 않습니다.
 
 질문 없이 바로 시작하려면 뒤에 함께 적습니다.
 

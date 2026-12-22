@@ -24,7 +24,17 @@ If the company has neither an edge nor real assets, or looks broken at question 
 
 ## Install
 
-Paste one line into your terminal. You need [Node.js](https://nodejs.org).
+**Claude on the web or desktop**
+
+1. Open **Plugins** in the sidebar ([claude.ai/plugins](https://claude.ai/plugins)).
+2. Choose **Add → Add marketplace** and paste the address below.
+3. Add `buffett` from the list. All four skills come with it.
+
+```
+https://github.com/eebarum/buffett-village
+```
+
+**Claude Code**: paste one line into your terminal. You need [Node.js](https://nodejs.org).
 
 ```
 npx skills add eebarum/buffett-village
@@ -42,7 +52,7 @@ npx skills add eebarum/buffett-village
 
 To update later, run `/plugin marketplace update buffett-village`, then `/reload-plugins`.
 
-**Claude app or web**: download this repository, zip each of the four folders inside `skills`, and upload them one by one in the skills settings. You need all four. If an upload fails because of `user-invocable`, delete that line and try again.
+**If the app has no "Add marketplace"**: download this repository, zip each of the four folders inside `skills`, and upload them one by one with **Add → Upload plugin**. You need all four. On a company account, an admin may have turned this off.
 
 </details>
 
@@ -52,10 +62,10 @@ To update later, run `/plugin marketplace update buffett-village`, then `/reload
 buffett village Coca-Cola
 ```
 
-It asks two things, one at a time.
+It asks one thing at a time.
 
-1. **What yearly return do you want?** The higher you set it, the cheaper the price you wait for.
-2. **What should we look at?** Full analysis, qualitative, quantitative, or the buy/sell card.
+1. **What should we look at?** Full analysis, qualitative, quantitative, or the buy/sell card.
+2. **What yearly return do you want?** The higher you set it, the cheaper the price you wait for. The qualitative analysis doesn't need it, so it won't ask.
 
 To skip the questions, add the answers:
 
