@@ -14,9 +14,10 @@ growth, signals, daily, cycle은 없으면 칸을 만들지 않는다.
 import html, json, os, pathlib, sys, webbrowser
 
 E = lambda s: html.escape(str(s))
+MODE = {"P/TBV": "회사 재산과 비교해서 봄(P/TBV)", "역DCF": "앞으로 벌 돈으로 계산해서 봄(역DCF)"}
 CSS = """:root{--bg:#f2f4f6;--card:#fff;--tx:#191f28;--sub:#6b7684;--line:#e5e8eb;--buy:#03a35c;--buybg:#dff5ea;--sell:#e03e46;--sellbg:#fde8e9;--ac:#1b64da}
 @media(prefers-color-scheme:dark){:root{--bg:#101114;--card:#1c1e23;--tx:#eceef1;--sub:#9aa3ad;--line:#33363d;--buy:#3ecf8e;--buybg:#173a2b;--sell:#ff7b80;--sellbg:#43201f;--ac:#7fb0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:440px;margin:auto;padding:16px;display:grid;gap:12px}section{background:var(--card);border-radius:16px;padding:18px}
 h1{font-size:20px;margin:0}h2{font-size:14px;color:var(--sub);font-weight:500;margin:0 0 6px}.big{font-size:22px;font-weight:700;line-height:1.35}
 .s{font-size:13px;color:var(--sub)}.warn{background:var(--sellbg);color:var(--sell);font-weight:600}
@@ -89,15 +90,15 @@ def render(d):
     sig = d.get("signals") or {}
     if sig.get("error"):
         sig = {}
-    sec("", f'<h1>{E(d["name"])}</h1><div class="s">{E(sig.get("date", ""))} 종가 {E(money(L["price"], cur))} · {E(L["mode"])}</div>'
+    sec("", f'<h1>{E(d["name"])}</h1><div class="s">{E(sig.get("date", ""))} 종가 {E(money(L["price"], cur))} · {E(MODE.get(L["mode"], L["mode"]))}</div>'
         + ('<div class="s"><b>가상의 회사, 예시 숫자입니다</b></div>' if d.get("sample") else ""))
     if d.get("warning"):
         sec("", E(d["warning"]), "warn")
     if d.get("steps"):
         sec("먼저 확인한 것", "<dl>" + "".join(f"<dt>{E(a)}</dt><dd>{E(b)}</dd>" for a, b in d["steps"]) + "</dl>")
-    pos = "매수선 아래에 있어요" if L["buy_ok"] else "매도선 위에 있어요" if L["sell_ok"] else f'매수선까지 {L["gap_buy"]*100:.1f}%'
+    pos = "매수선 아래에 있어요" if L["buy_ok"] else "매도선 위에 있어요" if L["sell_ok"] else f'매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요'
     if L["mode"] == "P/TBV":
-        note = f'순유형자산의 {L["now_x"]:.2f}배. 지난 {L["months"]}개월 중 지금보다 쌌던 달은 {L["cheaper_months"]*100:.0f}%'
+        note = f'빚을 뺀 회사 재산(순유형자산)의 {L["now_x"]:.2f}배 가격이에요. 지난 {L["months"]}개월 중 지금보다 쌌던 달은 {L["cheaper_months"]*100:.0f}%'
     elif L.get("implied_growth") is not None:
         note = f'지금 가격이 맞으려면 이익이 10년간 연 {L["implied_growth"]*100:.1f}% 커야 해요. 회사 기록은 연 {L["record_growth"]*100:.1f}%'
     else:
@@ -127,7 +128,7 @@ def render(d):
             body += '<div class="s">시장 자료가 모자라 시장 공포는 확인하지 못했어요</div>'
         sec("지금인가", body)
     r = f' · 요구수익률 {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
-    out.append(f'<div class="s">투자 권유가 아니라 정한 규칙으로 점검한 결과입니다{r}<br>출처: {E(d.get("sources", "미기재"))}</div>')
+    out.append(f'<div class="s">매수선은 정한 규칙으로 싸다고 보는 가격, 매도선은 비싸다고 보는 가격이에요. 사거나 팔라는 뜻은 아니에요{r}<br>출처: {E(d.get("sources", "미기재"))}</div>')
     return f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(d["name"])} 매수매도분석</title><style>{CSS}</style></head><body><main>{"".join(out)}</main></body></html>'
 
 
@@ -135,7 +136,7 @@ def text(d):
     """그림을 못 보여 주는 터미널용 카드."""
     L, cur, W = d["lines"], d.get("currency", "$"), 34
     sig = d.get("signals") or {}
-    out = [f'■ {d["name"]} · {money(L["price"], cur)} · {L["mode"]}' + (" · 가상의 예시" if d.get("sample") else "")]
+    out = [f'■ {d["name"]} · {money(L["price"], cur)} · {MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
     out += [f"  {a}: {b}" for a, b in d.get("steps", [])]
@@ -149,7 +150,7 @@ def text(d):
     bar[at(L["price"])] = "●"
     out.append("  싸다 " + "".join(bar) + " 비싸다")
     out.append(f'  매수선 {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
-               + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {L["gap_buy"]*100:.1f}%'))
+               + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle"):
         out.append("  업종 사이클: " + d["cycle"]["stage"])
     if sig.get("buy"):

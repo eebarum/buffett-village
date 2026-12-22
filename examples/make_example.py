@@ -27,9 +27,9 @@ lines = price_lines.ptbv(tbv, monthly, daily[-1][3], cyclical=True)
 gate = capital_allocation.analyze({"mcap_start": 21000, "mcap_end": 21500, "years": [
     {"fy": 2020 + i, "net_income": n, "dividends": 300, "net_buyback": 0} for i, n in enumerate((1300, 1400, 1500, 2900, 3100, 2500))]})
 card = {"name": "예시해운 (가상)", "currency": "원", "sample": True, "sources": "지어낸 숫자",
-        "steps": [["좋은 회사인가", "해자 없음 · 경영진 9가지 중 반증 0개"], ["어떤 자로", "P/TBV · 배가 이익을 만드는 회사"],
-                  ["왜 싼가", f"{gate['verdict']} · 1달러 테스트 {gate['dollar_test']:.2f} · 증분 ROE {gate['incremental_roe_3y_avg']*100:.0f}%"]],
-        "growth": {"label": "주당 순유형자산은 얼마나 컸나", "rows": [[x["fy"], x["tbvps"]] for x in tbv[-11:]]},
+        "steps": [["좋은 회사인가", "남이 못 따라 할 강점은 없어요. 경영진에게 큰 문제는 안 보여요"], ["어떤 자로 잴까", "배가 돈을 벌어 주는 회사라 가진 재산과 비교해요"],
+                  ["왜 싼가", f"잠깐 힘든 회사일 수 있어요. 주가는 눌렸지만 새로 남긴 돈 100원이 1년에 {gate['incremental_roe_3y_avg']*100:.0f}원을 벌어요"]],
+        "growth": {"label": "한 주당 회사 재산은 얼마나 늘었나", "rows": [[x["fy"], x["tbvps"]] for x in tbv[-11:]]},
         "lines": lines, "signals": signals.analyze(daily, market, "vix", lines["buy_line"], lines["sell_line"]), "daily": daily,
         "cycle": {"stage": "내리막", "why": "운임이 내려오고 새 배가 늘어나는 구간",
                   "signals": [["운임 지수 하락", True, "이익이 바로 줄어요"], ["새 배 인도 증가", True, "공급이 늘어요"], ["오래된 배 해체", False, "해체가 늘면 바닥이 가까워요"]]}}
