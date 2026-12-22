@@ -9,6 +9,7 @@ card.json:
  "sources":"DART, Yahoo", "sample":false,
  "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
+           "oe_rows":[[2016,80],...],   역DCF 회사만. 연도별 주당 주주이익(못 구한 해는 뺀다)
            "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
@@ -121,6 +122,10 @@ def render(d):
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
          "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": ["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"], **growth_part(d.get("growth"), dcf, en)}
     cp = (d.get("growth") or {}).get("compare")
+    oe = dict((d.get("growth") or {}).get("oe_rows") or [])
+    if dcf and oe and r.get("ty"):  # 연도별 주당 주주이익 막대: 순이익 막대와 같은 해
+        ys = sorted(y for y, v in d["growth"]["rows"] if v is not None)
+        r["ov"] = [None if oe.get(y) is None else round(oe[y], 0 if max(map(abs, r["tv"])) >= 1000 else 2) for y in ys]
     if dcf and cp:
         pct = lambda v: None if v is None else round(v * 100, 1)
         r["cmp"] = [[_(f"{ko} {'10년' if i == 0 else '5년'}", f"{e}, {'10y' if i == 0 else '5y'}"), pct(cp[k][i]), own]
