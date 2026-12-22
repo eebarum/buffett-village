@@ -42,7 +42,7 @@ Answer in the language the user writes in. The rules in these skills are written
 
 돈 벌기 쉬운 시장인가 = Is this an easy market to make money in? · 이 업계의 돈은 누구 주머니로 가나 = Who keeps the money in this industry? · 남이 쉽게 못 따라 하는 게 있나 = What can't rivals easily copy? · 이 회사는 지금 몇 살쯤인가 = How old is this business? · 경영진은 내 편인가 = Is management on my side? · 내 생각이 틀렸다면 무엇 때문일까 = If I'm wrong, why?
 
-한눈에 보기 = At a glance · 그림으로 보기 = In charts · 지금 가격이 맞으려면 얼마나 커야 하나 = What growth does today's price need? · 주주 몫으로 남는 돈은 얼마인가 = How much is left for owners? · 남긴 돈을 잘 굴렸나 = Did it use kept profits well? · 과거보다 싼가 = Is it cheaper than its own past? · 최근 실적은 어떤가 = How are recent results? · 무엇 덕분에 컸나 = What drove growth? · 번 돈을 어디에 쓰고, 왜 이 가격인가 = Where does the cash go, and why this price? · 자료와 아직 모르는 것 = Sources and unknowns
+한눈에 보기 = At a glance · 수익성 = Profitability · 성장성 = Growth · 안전성 = Safety · 자본배분 = Capital allocation · 가격 = Price · 아직 모르는 것 = Not known yet. For the report, set `"lang": "en"` in `report.json`; the headings and labels then come out in English.
 
 ## Closing line
 "This is the result of checking a company against fixed rules, not investment advice."
