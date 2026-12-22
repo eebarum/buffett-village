@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""매수매도 카드 HTML 만들기: render_card.py card.json card.html
+"""매수매도 카드 HTML 만들기: render_card.py card.json card.html [--open]
+
+글로 된 카드를 화면에 찍고 HTML 파일을 저장한다. --open이면 기본 브라우저로도 연다.
 
 card.json:
 {"name":"회사 이름", "currency":"원", "sources":"DART, Yahoo", "sample":false,
@@ -9,7 +11,7 @@ card.json:
  "cycle":{"stage":"내리막","why":"...","signals":[["이름 · 값",true,"이유"]]}}
 growth, signals, daily, cycle은 없으면 칸을 만들지 않는다.
 """
-import html, json, sys
+import html, json, os, pathlib, sys, webbrowser
 
 E = lambda s: html.escape(str(s))
 CSS = """:root{--bg:#f2f4f6;--card:#fff;--tx:#191f28;--sub:#6b7684;--line:#e5e8eb;--buy:#03a35c;--buybg:#dff5ea;--sell:#e03e46;--sellbg:#fde8e9;--ac:#1b64da}
@@ -129,8 +131,41 @@ def render(d):
     return f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(d["name"])} 매수매도분석</title><style>{CSS}</style></head><body><main>{"".join(out)}</main></body></html>'
 
 
+def text(d):
+    """그림을 못 보여 주는 터미널용 카드."""
+    L, cur, W = d["lines"], d.get("currency", "$"), 34
+    sig = d.get("signals") or {}
+    out = [f'■ {d["name"]} · {money(L["price"], cur)} · {L["mode"]}' + (" · 가상의 예시" if d.get("sample") else "")]
+    if d.get("warning"):
+        out.append("⚠ " + d["warning"])
+    out += [f"  {a}: {b}" for a, b in d.get("steps", [])]
+    ends = [L["price"], L["buy_line"]] + ([L["sell_line"]] if L.get("sell_line") else [])
+    lo, hi = min(ends) * .9, max(ends) * 1.1
+    at = lambda v: min(W - 1, int((v - lo) / (hi - lo) * W))
+    bar = ["─"] * W
+    bar[at(L["buy_line"])] = "┃"
+    if L.get("sell_line"):
+        bar[at(L["sell_line"])] = "┃"
+    bar[at(L["price"])] = "●"
+    out.append("  싸다 " + "".join(bar) + " 비싸다")
+    out.append(f'  매수선 {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+               + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {L["gap_buy"]*100:.1f}%'))
+    if d.get("cycle"):
+        out.append("  업종 사이클: " + d["cycle"]["stage"])
+    if sig.get("buy"):
+        b = sig["buy"]
+        out.append("  매수 신호: " + "  ".join(f'{"●" if on else "○"} {n}' for n, on in (("가격", b["s1"]), ("겁에 질림", b["s2_recent"]), ("가라앉기 시작", b["s3"]))))
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--open"]
+    if len(args) != 2:
         raise SystemExit(__doc__)
-    open(sys.argv[2], "w", encoding="utf-8").write(render(json.load(open(sys.argv[1], encoding="utf-8"))))
-    print("saved", sys.argv[2])
+    data = json.load(open(args[0], encoding="utf-8"))
+    page = render(data)
+    open(args[1], "w", encoding="utf-8").write(page)
+    print(text(data))
+    path = pathlib.Path(os.path.abspath(args[1]))
+    opened = "--open" in sys.argv and webbrowser.open(path.as_uri())
+    print(("브라우저로 열었어요: " if opened else "그림 카드 파일: ") + str(path))

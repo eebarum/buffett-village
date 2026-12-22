@@ -27,7 +27,7 @@
 터미널에 한 줄만 붙여 넣으면 됩니다. [Node.js](https://nodejs.org)가 필요합니다.
 
 ```
-npx skills add armbareum-beep/buffett-village
+npx skills add eebarum/buffett-village
 ```
 
 <details>
@@ -38,7 +38,7 @@ npx skills add armbareum-beep/buffett-village
 **Claude Code 안에서**
 
 ```
-/plugin marketplace add armbareum-beep/buffett-village
+/plugin marketplace add eebarum/buffett-village
 /plugin install buffett-village@buffett-village
 ```
 
@@ -60,6 +60,7 @@ buffett village 코카콜라 10%
 
 한글로 `버핏 빌리지 코카콜라`라고 해도 됩니다. 한 단계만 보고 싶으면 `코카콜라 질적분석`, `코카콜라 양적분석`, `코카콜라 매수매도분석`이라고 하세요.
 
+- Claude Code에서는 요약 카드가 글로 나오고, 위 같은 그림 카드는 브라우저에 따로 열립니다. Claude 앱에서는 대화 안에 보입니다.
 - 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.
 - 공시를 많이 읽어서 사용량이 꽤 듭니다. 한 번에 한 종목씩 권합니다.
 

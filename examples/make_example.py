@@ -36,3 +36,4 @@ card = {"name": "예시해운 (가상)", "currency": "원", "sample": True, "sou
 out = os.path.join(root, "examples", "card.html")
 open(out, "w", encoding="utf-8").write(render_card.render(card))
 print(json.dumps({"gate": gate, "zone": lines["zone"], "buy": lines["buy_line"], "price": lines["price"], "sig": card["signals"]["buy"]}, ensure_ascii=False))
+print(render_card.text(card))
