@@ -13,7 +13,7 @@ P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical]
                [--per-high 25 --norm-eps 1100]
 꺾임:   price_lines.py turn speed.json [--quarterly]
   speed.json   [["2026-01", 7.1], ...]  제품 가격 등 속도 지표의 상승률(%). 월 지표는 전월 대비, 분기 지표는 전년 같은 분기 대비.
-  확정이면 그날 종가를 ptbv에 --turn-price로 넘긴다. 매도선이 그 가격으로 내려온다.
+  확정이면 그날 종가를 ptbv에 --turn-price로 넘긴다. 지금 가격이 그 90% 이상인 동안만 매도선이 그 가격으로 내려온다.
 """
 import argparse, datetime as dt, json, statistics as st
 
@@ -38,6 +38,9 @@ def growth(ix, y, n, avg):
     if any(k not in ix for k in a + b):
         return None
     return (sum(ix[k] for k in a) / sum(ix[k] for k in b)) ** (1 / n) - 1
+
+
+TURN_KEEP = 0.9
 
 
 def turn(rates, quarterly=False):
@@ -140,7 +143,9 @@ def ptbv(tbv, monthly, price, cyclical=False, turn_price=None):
             out["buy_line"] = buy[0]
             out["notes"].append("자사주 보정: 매수선을 1차로 유지")
     if turn_price:
-        if turn_price > med * t:
+        if price < turn_price * TURN_KEEP:  # 신호가 온 가격에서 멀어지면 끈다
+            out["turn_off"] = True
+        elif turn_price > med * t:
             if turn_price < out["sell_line"]:
                 out["sell_line_before_turn"], out["sell_line"], out["turn_sell"] = out["sell_line"], turn_price, True
         else:  # 싼 구간에서 잘못 켜진 신호로 팔지 않게
@@ -228,8 +233,10 @@ def self_test():
         mo.append([f"{y}-{m:02d}-28", 100 * 1.1 ** (fy - 2005) * (1 + (k % 11) / 10)])
     p = ptbv(tb, mo, 1000)
     mid = p["band_x"]["median"] * p["tbvps"]
-    assert ptbv(tb, mo, 1000, turn_price=mid * 1.1)["sell_line"] == mid * 1.1
-    assert ptbv(tb, mo, 1000, turn_price=mid * .9)["sell_line"] == p["sell_line"]
+    assert ptbv(tb, mo, mid, turn_price=mid * 1.1)["sell_line"] == mid * 1.1
+    far = ptbv(tb, mo, mid * .95, turn_price=mid * 1.1)
+    assert far["turn_off"] and far["sell_line"] == p["sell_line"] and "turn_sell" not in far
+    assert ptbv(tb, mo, mid, turn_price=mid * .9)["sell_line"] == p["sell_line"]
     q = lambda *v: turn([[str(i), x] for i, x in enumerate(v)], True)["state"]
     assert [q(1, 2, 3), q(1, 3, 2.5), q(1, 3, 2.5, 2.2), q(1, 9, 5), q(1, 3, 2.5, 2.7), q(1, 3, 2, 1, 2, 3)] == ["없음", "준비", "확정", "확정", "없음", "없음"]
     assert turn([[str(i), x] for i, x in enumerate((9, 9, 9, 6, 3, 1))])["state"] == "확정"

@@ -15,7 +15,7 @@ card.json:
 lines와 signals에는 price_lines.py, signals.py를 --out으로 저장한 파일 이름을 적는다(card.json과 같은 폴더 기준).
 숫자를 손으로 옮기지 않아도 되고, 그래프 자료도 함께 들어온다.
 code, icon, mcap, steps, warning, growth, signals, cycle은 없어도 된다. 없는 칸은 비우거나 "확인 불가"로 나온다.
-cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나. cycle.turn은 해당할 때만 "살 때"나 "팔 때".
+cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나. cycle.turn은 해당할 때만 "살 때". "팔 때"는 lines를 보고 저절로 켜지고 꺼진다.
 """
 import html, json, os, pathlib, sys, webbrowser
 
@@ -102,7 +102,7 @@ def render(d):
     else:
         r.update(what=[], sigTxt="신호 확인 불가")
     if c.get("stage") in STAGES:
-        r.update(cyc=c["stage"], cycHead="지금은 " + c["stage"], cycMean=c.get("why", ""), turn=c.get("turn", ""),
+        r.update(cyc=c["stage"], cycHead="지금은 " + c["stage"], cycMean=c.get("why", ""), turn="팔 때" if L.get("turn_sell") else "" if L.get("turn_off") and c.get("turn") == "팔 때" else c.get("turn", ""),
                  sigs=[[int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2]] for x in c.get("signals", [])],
                  cycLines=["사이클은 참고예요. 매수선은 바뀌지 않아요"])
     req = f' · 요구수익률 {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
