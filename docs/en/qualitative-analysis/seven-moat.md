@@ -32,9 +32,11 @@ What counts as `confirmed` is fixed beforehand, so the answer doesn't rest on im
 |---|---|
 | `confirmed` | benefit **and** barrier both clear the line, both from filings or original statistics |
 | `partly confirmed` | there is evidence for both, but one falls short, covers too few years, or rests only on company claims or press |
-| `not known yet` | no evidence found for the benefit or for the barrier |
-| `evidence against` | the last column applies. This comes first even when the benefit clears the line |
+| `not known yet` | no data could be found to judge the benefit or the barrier |
+| `evidence against` | the last column applies. This comes first even when the benefit clears the line. **It also applies when the data was checked and the benefit or barrier falls short, or when the product can't have this edge at all** (shown as `None`). Example: a handbag doesn't get better as more people own it, so network is None |
 
 - Give **the number, the period and the document** in the reason. If a row is `confirmed` without a single number, the script refuses to build the report.
+- **Don't mix up `None` and `Unknown`.** Checked and not there is `None`; no data to judge is `Unknown`. If more than three rows are `Unknown`, look for more data.
+- **Filings rarely give product prices.** For a brand's price, the company's own price list, or a table of retail prices recorded every year by an auction house, counts as an original source. If volume isn't disclosed, estimate it as sales growth at constant exchange rates minus the price increase, and label it an estimate.
 - Never count one cause twice. If low cost comes from the way of working, enter it in one row only.
-- The moat is `Yes` only with at least one `confirmed` or `partly confirmed`. If it is only `partly confirmed`, call it "a weak moat" in the conclusion.
+- The moat is `Yes` only with at least one `confirmed` or `partly confirmed`. If it is only `partly confirmed`, the conclusion is "a thin moat", and the script writes it that way. No company needs all seven: one `confirmed` row is a moat.

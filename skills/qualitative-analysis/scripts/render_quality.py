@@ -10,9 +10,12 @@ quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 �
           verdict = 돈 벌기: 쉬움 · 보통 · 어려움
  "chain":{"answer":"", "flow":["재료","이 회사","가게","손님"], "me":1,                     me = flow에서 이 회사의 자리(0부터)
           "split":[["단계 이름",25,"어디서 나온 숫자"], ...합계 100], "text":["누가 값을 정하나","3~5년 뒤 돈이 옮겨 갈 곳"], "note":"추정 방법"},   몫을 모르면 숫자 대신 null. 100원을 낸 쪽이 마지막 손님이 아니면 "title":"가게가 낸 100원, 누가 나눠 갖나"처럼 제목을 바꾼다
+          "stages":[["재료","가죽 농장과 바깥 공방","바깥",22,"왜 이 숫자인가"],["공방","장인이 만든다","우리",7,""], ...합계 100],   **이것을 먼저 쓴다.** 재료부터 손님까지 차례로 [단계, 누가 무엇을 하나, 우리·바깥·남음, 100원 중 몫, 설명]. 이 회사가 직접 하는 단계는 "우리", 손님 뒤에 따로 보여 줄 세금과 이익은 "남음"(맨 끝 줄이 이 회사에 남는 돈). 쓰면 flow와 split은 그리지 않는다. 몫을 모르면 null
+          "power":[["값을 누가 정하나",""],["누가 없으면 멈추나",""],["3~5년 뒤 돈이 어디로 가나",""]],   stages와 함께 쓰는 세 답
  "moat":{"verdict":"있음", "answer":"", "stay":[["네트워크","아직 모름","무엇이 좋은가","왜 못 따라 하나 / 약한 점"], 락인, 브랜드], "copy":[비용, 기술, 독점 자원, 일하는 방식],
          "table":{"title":"","head":["",""],"rows":[["",""]],"note":""}},                    확인 정도: 확인됨 · 일부만 확인 · 아직 모름 · 반대 증거 있음. table은 없어도 된다.
-          verdict = 해자: 있음 · 없음 · 모름. 있음은 확인됨이나 일부만 확인인 줄이 하나는 있어야 한다
+          verdict = 해자: 있음 · 없음 · 모름. 있음은 확인됨이나 일부만 확인인 줄이 하나는 있어야 한다. 확인됨이 없고 일부만 확인뿐이면 스크립트가 "약한 해자"로 바꿔 쓴다
+          반대 증거 있음 = 찾아봤더니 이 강점은 없다(화면에는 없음). 아직 모름 = 자료를 못 찾아 판단하지 못했다
  "life":{"answer":"", "stage":4, "text":"번 돈을 실제로 그렇게 쓰나"},                      0 창업 · 1 초기 성장 · 2 고성장 · 3 성숙 성장 · 4 성숙 안정 · 5 쇠퇴
  "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰. 결론은 자동으로 나온다(반대 증거가 하나라도 있으면 조심)
  화면에는 신호등 말로 바뀌어 나온다. 해자: 강함 · 약함 · 없음 · 모름 / 경영진: 좋음 · 보통 · 주의 · 모름 / 다섯 가지 힘: 안전 · 보통 · 위험
@@ -25,9 +28,10 @@ import argparse, html, json, re
 
 # 넣는 말 → (화면에 보이는 말, 영어, 색). 넣는 말은 근거가 얼마나 있나, 보이는 말은 좋은가 나쁜가
 LEVEL = {"낮음": ("안전", "Safe", "g"), "중간": ("보통", "Fair", "o"), "높음": ("위험", "Risky", "r"), "판단보류": ("모름", "Unknown", "n")}
-MOAT = {"확인됨": ("강함", "Strong", "g"), "일부만 확인": ("약함", "Weak", "o"), "반대 증거 있음": ("없음", "None", "r"), "아직 모름": ("모름", "Unknown", "n")}
+MOAT = {"확인됨": ("강함", "Strong", "g"), "일부만 확인": ("약함", "Weak", "o"), "반대 증거 있음": ("없음", "None", "n"), "아직 모름": ("모름", "Unknown", "u")}
 TEAM = {"확인됨": ("좋음", "Good", "g"), "일부만 확인": ("보통", "Fair", "o"), "반대 증거 있음": ("주의", "Caution", "r"), "아직 모름": ("모름", "Unknown", "n")}
 EASY = {"쉬움": ("돈 벌기 쉬운 시장", "Easy market", "g"), "보통": ("돈 벌기 보통인 시장", "Average market", "o"), "어려움": ("돈 벌기 어려운 시장", "Hard market", "r")}
+THIN = ("약한 해자", "Thin moat", "o")
 HAVE = {"있음": ("해자 있음", "Has a moat", "g"), "없음": ("해자 없음", "No moat", "r"), "모름": ("해자 아직 모름", "Moat unknown", "n")}
 for _t, _en in ((LEVEL, ("Low", "Medium", "High", "Withheld")), (MOAT, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")), (TEAM, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")),
                 (EASY, ("Easy", "Average", "Hard")), (HAVE, ("Yes", "No", "Unknown"))):
@@ -40,7 +44,7 @@ CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#101215);--card:l
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}main{max-width:460px;margin:auto;padding:12px 12px 32px}
 .c{background:var(--card);border-radius:18px;padding:18px 16px;margin:0 0 10px;scroll-margin-top:10px}h1{font-size:19px;margin:0 0 4px;line-height:1.4}h2{font-size:16px;margin:0;line-height:1.4}h3{font-size:14px;margin:18px 0 6px}p{margin:8px 0;text-wrap:pretty}.s{color:var(--m);font-size:13px}.s p,p.s{line-height:1.5}
 .ln{display:flex;flex-wrap:wrap;column-gap:14px}.ans{font-weight:700;font-size:17px;line-height:1.45;margin:10px 0 2px;text-wrap:balance}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.ch{flex:none;font-size:12px;font-weight:600;font-style:normal;padding:3px 9px;border-radius:99px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 13%,var(--card))}.g{--k:var(--g)}.o{--k:var(--o)}.r{--k:var(--r)}.n{--k:var(--m)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.ch{flex:none;font-size:12px;font-weight:600;font-style:normal;padding:3px 9px;border-radius:99px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 13%,var(--card))}.g{--k:var(--g)}.o{--k:var(--o)}.r{--k:var(--r)}.n,.u{--k:var(--m)}
 .it{padding:12px 0;border-top:1px solid var(--l)}.it:first-child{border-top:0}.it:last-child{padding-bottom:0}.it b.h{font-size:14.5px}.it p{margin:4px 0 0}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid var(--l)}.kv span{flex:none;max-width:58%;color:var(--m)}.kv b{text-align:right;text-wrap:balance}
 .q{padding:10px 0;border-top:1px solid var(--l)}.q:first-child{border-top:0}.q:last-child{padding-bottom:0}.q span{display:block;font-size:12.5px;color:var(--m);margin-bottom:1px}
@@ -54,7 +58,8 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .cap{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:14px 0 8px}.cap b{font-size:15px}.cap span{font-size:12.5px;color:var(--m)}
 .x5{display:grid;grid-template-columns:1fr 16px 1.12fr 16px 1fr;gap:3px 2px;align-items:center;text-align:center}.x5>i{font-style:normal;color:var(--m);font-size:12px;line-height:1}.x5 div{border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--k) 12%,var(--card));border:1px solid color-mix(in srgb,var(--k) 35%,var(--card))}.x5 b{display:block;font-size:13px;line-height:1.35}.x5 span{display:block;margin-top:2px;font-size:15px;font-weight:800;color:var(--k)}
 .bo{display:grid;gap:8px}.bo.two{grid-template-columns:1fr 1fr}.bo.tri{grid-template-columns:1fr 1.25fr 1fr}.bo>div{background:var(--tr);border-radius:14px;padding:11px 8px 8px}.bo h4{margin:0 2px 8px;font-size:13.5px;line-height:1.35}.bo h4 small{display:block;font-weight:500;font-size:11.5px;color:var(--b)}
-.tl{display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{font-size:13px;line-height:1.35}.tl span{flex:none;font-size:13px;font-weight:800;color:var(--k)}
+.tl{display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl.u{border-left-style:dashed}.tl.u span:after{content:" ?"}
+.vc{margin:14px 0 2px}.vc>div{border-radius:14px;padding:11px 13px;background:var(--tr)}.vc>div.me{background:color-mix(in srgb,var(--b) 11%,var(--card));box-shadow:inset 4px 0 var(--b)}.vc>i{display:block;text-align:center;font-style:normal;color:var(--m);font-size:12px;line-height:20px}.vc .hd b{font-size:15px}.vc .hd b+b{font-size:19px}.vc small{display:inline-block;margin-left:7px;font-size:12px;font-weight:600;color:var(--m)}.vc .me small{color:var(--b)}.vc p{margin:3px 0 0}.vc h3{margin:14px 0 6px}.vc .end2{background:none;border:1px solid var(--l);margin-top:6px}.vc .end2:last-child{border:2px solid var(--g)}.vc .end2:last-child .hd b+b{color:var(--g)}.vc .end{background:none;text-align:center;padding:2px;font-weight:700}.tl b{font-size:13px;line-height:1.35}.tl span{flex:none;font-size:13px;font-weight:800;color:var(--k)}
 .w3{margin-top:14px;display:grid;gap:7px}.w3>div{display:grid;grid-template-columns:42% 1fr;gap:10px;align-items:center;border-radius:14px;padding:11px 12px;border:2px solid var(--l);color:var(--m)}.w3>div:not(.on){opacity:.55}.w3>div.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--card));color:var(--t)}.w3 span{font-size:13.5px;font-weight:600;line-height:1.4;text-wrap:balance}.w3 b{display:block;font-size:19px;line-height:1.3;font-weight:800}.w3 .on b{color:var(--k)}.w3 small{display:block;font-size:12.5px;line-height:1.4;text-wrap:balance}
 .tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}"""
 SHADE = ["var(--bd)", "#6aa8fb", "#bcd9fd", "var(--l)", "var(--tr)"]
@@ -150,11 +155,14 @@ def render(d):
     if len(d["summary"]) != 5:
         raise SystemExit("summary는 다섯 답이어야 한다")
     ev, mv, tv = pick(EASY, d["forces"].get("verdict"), "forces.verdict"), pick(HAVE, d["moat"].get("verdict"), "moat.verdict"), team(d["people"]["rows"])
+    proof = [pick(MOAT, r[1], "확인 정도")[2] for r in d["moat"].get("stay", []) + d["moat"].get("copy", [])]
+    if mv[2] == "g" and "g" not in proof and "o" in proof:
+        mv = THIN
     if mv[2] == "g" and not any(pick(MOAT, r[1], "확인 정도")[2] in "go" for r in d["moat"].get("stay", []) + d["moat"].get("copy", [])):
         raise SystemExit("해자 있음인데 확인된 줄이 하나도 없다")
     sec = lambda t, f, x, body, vd="": f'<section class="c"><h2>{t}</h2><div class="s">{f}</div>{vd}{p(x.get("answer"), "ans")}{body}</section>'
     o = f'<section class="c"><h1>{tx(d["name"])} {_("질적분석", "· Quality")}</h1><div class="s ln"><span>{tx(d.get("code", ""))}</span><span>{tx(d.get("date", ""))}{_(" 기준", "")}</span></div>{p(d["headline"], "ans")}<div class="top3">' + "".join(f'<div class="{c}"><span>{a}</span><b>{w}</b></div>' for a, w, c in (
-        (_("시장", "Market"), {"g": _("쉬움", "Easy"), "o": _("보통", "Average"), "r": _("어려움", "Hard")}[ev[2]], ev[2]), (_("해자", "Moat"), {"g": _("있음", "Yes"), "r": _("없음", "No"), "n": _("모름", "Unknown")}[mv[2]], mv[2]), (_("경영진", "Management"), tv[3 + en], tv[2]))) + "</div></section>"
+        (_("시장", "Market"), {"g": _("쉬움", "Easy"), "o": _("보통", "Average"), "r": _("어려움", "Hard")}[ev[2]], ev[2]), (_("해자", "Moat"), {"g": _("있음", "Yes"), "o": _("약함", "Thin"), "r": _("없음", "No"), "n": _("모름", "Unknown")}[mv[2]], mv[2]), (_("경영진", "Management"), tv[3 + en], tv[2]))) + "</div></section>"
     o += f'<section class="c"><h2>{_("1분 요약", "In one minute")}</h2><div>' + "".join(f'<div class="q"><span>{a[en]}</span>{tx(b)}</div>' for a, b in zip(ASK, d["summary"])) + "</div></section>"
     more = lambda body: f'<details><summary>{_("하나씩 이유 보기", "See the reasons one by one")}</summary>{body}</details>'
     # 다섯 가지 힘
@@ -167,8 +175,24 @@ def render(d):
     x = d["chain"]; sp = x.get("split") or []; known = [r for r in sp if r[1] is not None]
     if known and len(known) == len(sp) and abs(sum(r[1] for r in sp) - 100) > .5:
         raise SystemExit("chain.split의 합계가 100이 아니다")
-    b = '<div class="fl">' + "<i>→</i>".join(f'<span class="{"on" if i == x.get("me") else ""}">{tx(n)}</span>' for i, n in enumerate(x.get("flow", []))) + "</div>" if x.get("flow") else ""
+    st = x.get("stages") or []
+    if st:
+        if all(r[3] is not None for r in st) and abs(sum(r[3] for r in st) - 100) > .5:
+            raise SystemExit("chain.stages의 합계가 100이 아니다")
+        mine = [r[2] in ("우리", "own") for r in st]
+        if not any(mine):
+            raise SystemExit("chain.stages: 이 회사가 하는 단계를 하나는 '우리'로 적는다")
+        sp = known = []
+    b = '<div class="fl">' + "<i>→</i>".join(f'<span class="{"on" if i == x.get("me") else ""}">{tx(n)}</span>' for i, n in enumerate(x.get("flow", []))) + "</div>" if x.get("flow") and not st else ""
     cash = lambda v: _("모름", "unknown") if v is None else _(f"{v:g}원", f"${v:g}")
+    if st:
+        who = tx(d["name"].split("(")[0].strip())
+        last = (ord(who[-1]) - 44032) % 28 if "가" <= who[-1] <= "힣" else 0
+        tag = lambda r: _(f"{who}{'이' if last else '가'} 직접", f"{who} itself") if r[2] in ("우리", "own") else _("바깥 회사", "outside") if r[2] in ("바깥", "outside") else ""
+        row = lambda r: f'<div class="{"me" if r[2] in ("우리", "own") else "end2" if r[2] in ("남음", "left") else ""}"><div class="hd"><b>{tx(r[0])}<small>{tag(r)}</small></b><b>{cash(r[3])}</b></div>{p(r[1])}{p(r[4] if len(r) > 4 else "", "s")}</div>'
+        left = [r for r in st if r[2] in ("남음", "left")]
+        b += '<div class="vc">' + "<i>▼</i>".join(row(r) for r in st if r not in left) + f'<i>▼</i><div class="end">{_("손님이 100원을 낸다", "The customer pays $100")}</div>' + (f'<h3>{_("위의 몫을 빼면", "After the shares above")}</h3>' + "".join(map(row, left)) if left else "") + "</div>"
+        b += "".join(f'<div class="q"><span>{tx(a)}</span>{tx(t)}</div>' for a, t in x.get("power", []))
     if known:
         b += '<div class="sp">' + "".join(f'<div style="flex:{r[1] if r[1] is not None else max(1, 100-sum(k[1] for k in known))};background:{SHADE[min(i, 4)]};color:{"#fff" if i == 0 else "#191f28" if i < 3 else "var(--t)"}">{cash(r[1]) if (r[1] or 0) >= 8 else ""}</div>' for i, r in enumerate(sp)) + "</div>"
     b += "".join(f'<div class="it"><div class="hd"><b class="h"><i class="sw" style="background:{SHADE[min(i, 4)]}"></i>{tx(n)}</b><b>{cash(v)}</b></div>{p(s, "s")}</div>' for i, (n, v, s) in enumerate(sp))
@@ -178,13 +202,13 @@ def render(d):
     o += sec(tx(x["title"]) if x.get("title") else _("손님이 낸 100원, 누가 나눠 갖나", "Who shares the customer's $100?"), _("밸류체인", "Value chain"), x, b)
     # 해자
     x = d["moat"]; b = ""; al = x.get("stay", []) + x.get("copy", [])
-    top = cap(_(f"해자 {len(al)}가지", f"{len(al)} moats"), _("강함이 하나라도 있으면 좋다", "One strong box is enough")) + '<div class="bo two">' + "".join(f'<div><h4>{q}</h4>{"".join(tile(MOAT, en, r[0], r[1]) for r in x.get(k, []))}</div>' for k, q in (("stay", _("손님이 못 떠나나", "Customers can't leave?")), ("copy", _("남이 못 따라 하나", "Rivals can't copy?")))) + "</div>"
+    top = cap(_(f"해자 {len(al)}가지", f"{len(al)} moats"), _("일곱 개가 다 있을 필요는 없다. 강함 하나면 해자다", "One strong box is a moat. No company needs all seven")) + '<div class="bo two">' + "".join(f'<div><h4>{q}</h4>{"".join(tile(MOAT, en, r[0], r[1]) for r in x.get(k, []))}</div>' for k, q in (("stay", _("손님이 못 떠나나", "Customers can't leave?")), ("copy", _("남이 못 따라 하나", "Rivals can't copy?")))) + "</div>"
     for k, t in (("stay", _("손님이 못 떠나나", "Are customers unable to leave?")), ("copy", _("남이 못 따라 하나", "Are rivals unable to copy it?"))):
         b += f'<div class="gp">{t}</div>' + "".join(item(MOAT, en, *r) for r in x.get(k, []))
     if x.get("table"):
         t = x["table"]; row = lambda g, r: "<tr>" + "".join(f"<{g}>{tx(c)}</{g}>" for c in r) + "</tr>"
         b += f'<h3>{tx(t.get("title", ""))}</h3><table class="tb">{row("th", t["head"])}{"".join(row("td", r) for r in t["rows"])}</table>{p(t.get("note"), "s")}'
-    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), "7 Moat", x, top + p(_("강함 = 근거를 확인함 · 약함 = 근거가 일부뿐 · 모름 = 근거를 못 찾음", "Strong = proven · Weak = only partly proven · Unknown = no evidence found"), "s") + more(b), verdict(mv, en))
+    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), "7 Moat", x, top + p(_("강함 = 숫자로 확인함 · 약함 = 근거가 일부뿐 · 없음 = 찾아보니 이 강점은 없음 · 모름 = 자료를 못 찾음", "Strong = proven in numbers · Weak = only partly proven · None = checked, not there · Unknown = no data found"), "s") + more(b), verdict(mv, en))
     x = d["life"]
     if x.get("stage") not in range(6):
         raise SystemExit("life.stage는 0~5")
@@ -206,7 +230,7 @@ def render(d):
     x = d["next"]; rl = {"Reverse DCF": "역DCF", "Both": "둘 다", "Stop": "멈춤"}.get(x.get("ruler"), x.get("ruler"))
     if rl not in ("역DCF", "P/TBV", "둘 다", "멈춤"):
         raise SystemExit("next.ruler는 역DCF · P/TBV · 둘 다 · 멈춤")
-    if (rl == "역DCF" and mv[2] != "g") or (rl == "P/TBV" and mv[2] == "g" and not x.get("why")):
+    if (rl == "역DCF" and mv[2] not in "go") or (rl == "P/TBV" and mv[2] in "go" and not x.get("why")):
         raise SystemExit("해자 결론과 자가 안 맞는다. 해자가 있는데 P/TBV면 why에 이유를 쓴다")
     a, z = rl in ("역DCF", "둘 다"), rl in ("P/TBV", "둘 다")
     ways = [("g", a, _("해자가 있다", "Has a moat"), _("역DCF", "Reverse DCF"), _("앞으로 벌 돈으로 잰다. 값이 맞으면 오래 들고 갈 후보", "Measure by future earnings. At the right price, a long-term candidate")),
@@ -237,7 +261,11 @@ def self_test():
     assert team([["", "", "Evidence against"]])[2] == "r" and team([["", "", "Confirmed"]] * 4)[2] == "g" and team([["", "", "Not known yet"]])[2] == "o"
     assert '<a href="https://x.y">s</a> · 2026-01-02' in e and "b · no date" in e and "출처를 적지 않음" in render({**d, "lang": "ko", "sources": []})
     assert "질적분석" in render({**d, "lang": "ko"})
-    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"next": {"ruler": "P/TBV"}}, {"next": {"ruler": "?"}}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
+    s = {**d, "chain": dict(answer="a", stages=[["a", "b", "outside", 40, "c"], ["d", "e", "own", 30, ""], ["f", "g", "left", 30, ""]], power=[["q", "a"]])}
+    assert "Test itself" in render(s) and "After the shares above" in render(s)
+    thin = {**d, "moat": dict(verdict="Yes", answer="a", stay=[["m", "Partly confirmed", "g", ""]])}
+    assert "Thin moat" in render(thin) and "Has a moat</div>" not in render(thin) and "Has a moat</div>" in e
+    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"chain": {"stages": [["a", "b", "own", 60, ""]]}}, {"chain": {"stages": [["a", "b", "outside", 100, ""]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"next": {"ruler": "P/TBV"}}, {"next": {"ruler": "?"}}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
         try:
             render({**d, **bad})
         except SystemExit:
