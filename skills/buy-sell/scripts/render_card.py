@@ -83,7 +83,7 @@ def cash_note(c, en):
     warn = "⚠ " if a < 50 else ""
     if en:
         return f"{warn}Of every $100 of net income, ${a} was really left over the last {y} years" + (f" (${round(b)} last year)" if b is not None else "") + (". Check whether the spending raised profit" if a < 50 or (b is not None and b < 50) else "")
-    return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f", 최근 1년 {round(b)}원" if b is not None else "") + (". 쓴 돈으로 이익이 늘었는지 확인하세요" if a < 50 or (b is not None and b < 50) else "")
+    return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f" · 최근 1년 {round(b)}원" if b is not None else "") + (". 쓴 돈으로 이익이 늘었는지 확인하세요" if a < 50 or (b is not None and b < 50) else "")
 
 
 def owner_fallback(rows, oe, cp, en):
@@ -187,7 +187,8 @@ def render(d):
         r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
     if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
-        r["big"] = _("🔴 매도선 위", "🔴 Above the sell line") if L["sell_ok"] else _(f'매도선 {money(L["sell_line"], cur)}까지 +{L["gap_sell"]*100:.1f}%', f'+{L["gap_sell"]*100:.1f}% to the sell line ({money(L["sell_line"], cur)})')
+        r["big"] = _("🔴 매도선 위", "🔴 Above the sell line") if L["sell_ok"] else f'+{L["gap_sell"]*100:.1f}%'
+        r["bigL"] = "" if L["sell_ok"] else _(f'매도선 {money(L["sell_line"], cur)}까지', f'To the sell line ({money(L["sell_line"], cur)})')
         r["headSub"] = _("규칙상 비싸다고 보는 가격" + ("보다 위예요" if L["sell_ok"] else "에 거의 왔어요") + f'. 매수선까지는 {-L["gap_buy"]*100:.0f}% 내려가야 해요',
                          ("Above" if L["sell_ok"] else "Close to") + f' the price the rules call expensive. The buy line is {-L["gap_buy"]*100:.0f}% lower')
     notes = [NOTES_EN.get(x, x) if en else x for x in L.get("notes", [])]
@@ -209,7 +210,7 @@ def render(d):
                  pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=_(f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월', f'Price as a multiple of tangible book, {L["months"]} months'))
         notes.insert(0, _(f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)',
                           f'Tangible book = assets minus debts and intangibles. {money(L["tbvps"], cur)} per share as of {L["tbvps_asof"]}'))
-        notes.append(_("역대 최저 = 최근 10년 중 가장 쌌던 배수(기록이 짧으면 있는 만큼) · 바닥 근처 = 그보다 10% 위 · 바닥 밑 = 10% 아래", "Record low = the lowest multiple of the last 10 years (or of the record so far) · Near the low = 10% above it · Under the low = 10% below it"))
+        notes.append(_("역대 최저 = 최근 10년 중 가장 쌌던 배수(기록이 짧으면 있는 만큼) · 바닥 근처 = 역대 최저보다 10% 위 · 바닥 밑 = 역대 최저보다 10% 아래", "Record low = the lowest multiple of the last 10 years (or of the record so far) · Near the low = 10% above it · Under the low = 10% below it"))
         if L.get("adjusted"):
             notes.append(_("성장 반영 매수선 = 회사가 크는 속도까지 넣은, 실제로 사는 기준. 빨리 크면 올라가고 느려지면 내려간다", "Growth-adjusted buy line = the price actually used. It rises for a fast grower and falls when growth slows"))
     r["bandNote"] = " · ".join(notes)
