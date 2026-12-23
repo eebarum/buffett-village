@@ -84,6 +84,10 @@ Only for companies that ride a cycle. Where there is no clear industry cycle, le
 | Stage 2, emotion | two of: fear in the stock, fear in the market, −20% from the 22-day high | two of: euphoria in the stock, euphoria in the market, +20% from the 22-day low |
 | Stage 3, turn | stage 2 occurred in the last 10 trading days and fear has begun to fade | stage 2 occurred in the last 10 trading days and euphoria has begun to cool |
 
+- The fear line is the lower of "20-day average plus two standard deviations" and "85% of the 50-day high". The same line is used for switching on and for fading.
+- The ±20% test is confirmed at the end of a week. Once confirmed it stays on into the next week for as long as the gap holds.
+- For a company with a sector index, such as a bank, also pass the sector ETF with `--extra`. Fear in either the market or the sector counts as fear in the market.
+
 Stages 2 and 3 only show the current mood. Uptrends can last a long time, so euphoria signals are not looked at below the sell line. `null` means there wasn't enough market data to check. Never predict dates.
 
 ## Writing for a first-time reader

@@ -15,7 +15,13 @@ def chart(sym, rng, itv):
     r = json.load(urllib.request.urlopen(req, timeout=30))["chart"]["result"][0]
     q, off = r["indicators"]["quote"][0], r["meta"].get("gmtoffset", 0)
     rows = []
+    m = r["meta"]
+    local = lambda t: dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
     for t, h, l, c in zip(r["timestamp"], q["high"], q["low"], q["close"]):
+        # 장이 끝나고 몇 시간 동안 Yahoo는 그날 종가를 비워 두고 meta에만 적는다. 날짜가 같을 때만 그 값을 쓴다
+        if c is None and itv == "1d" and m.get("regularMarketPrice") and local(m.get("regularMarketTime", 0)) == local(t):
+            c = m["regularMarketPrice"]
+            h, l = max(h or c, c), min(l or c, c)
         if None not in (h, l, c):
             # 거래소 현지 날짜. 월봉 시각은 그 달 1일 0시라, 서머타임이 끼면 지난달로 밀리므로 반나절을 더한다
             d = dt.datetime.fromtimestamp(t + off + (43200 if itv == "1mo" else 0), dt.timezone.utc).date()
