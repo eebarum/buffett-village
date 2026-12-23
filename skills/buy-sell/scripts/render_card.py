@@ -271,7 +271,7 @@ def render(d):
             r["pos"], nxt = _("성장 반영 매수선 아래", "Under the growth-adjusted line"), _("빨리 크는 회사라 매수선이 세 선보다 위에 있어요", "A fast grower, so its line sits above the three")
         r["headSub"] = nxt + _(". 어느 선에서 살지는 스스로 정해요", ". Which line to act on is your call")
         badges.pop(0)
-    notes = [NOTES_EN.get(x, x) if en else x for x in L.get("notes", [])]
+    notes = [(re.sub(r"기록이 5년 미만이라 있는 (\d+)년으로 성장률을 잼", r"Under 5 years of records, so growth uses the \1 years available", NOTES_EN.get(x, x)) if en else x) for x in L.get("notes", [])]
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1=_("앞으로 벌 돈으로 계산", "measured by future earnings"))

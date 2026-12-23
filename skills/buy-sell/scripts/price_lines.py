@@ -79,6 +79,7 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
         else:
             notes.append("같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼")
 
+    short = len(annual) - avg < 5  # 성장률을 잴 수 있는 해가 5년이 안 됨
     last = tbv[-1]
     # 지난 해의 분기 값은 성장률에만 쓴다. 과거 배수는 연말 기준, 마지막 사업보고서 뒤로만 분기 값을 쓴다
     basis = [x for x in every if not x.get("quarter") or x["end"] > last["end"]]
@@ -93,6 +94,9 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
         ratios.append(ratio)
         series.append([str(d)[:7], round(ratio, 3)])
         g5 = growth(annual, known[-1]["fy"], 5, avg)
+        if g5 is None and short:  # 기록이 5년이 안 되는 회사는 그때까지 있는 기간(2년 이상)으로 잰다
+            n = known[-1]["fy"] - min(annual) - (avg - 1)
+            g5 = growth(annual, known[-1]["fy"], n, avg) if n >= 2 else None
         if g5 is not None and g5 > 0.02:
             adj.append(ratio / (g5 * 100))
     if len(ratios) < 12:
@@ -104,6 +108,10 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
     n10 = min(10, len(now) - avg)  # 10년이 안 되면 있는 만큼(5년 이상)
     g10 = growth(now, now_y, n10, avg) if n10 >= 5 else None
     g5 = growth(now, now_y, 5, avg)
+    if g10 is None and g5 is None and 2 <= len(now) - avg < 5:
+        n10 = len(now) - avg
+        g10 = g5 = growth(now, now_y, n10, avg)
+        notes.append(f"기록이 5년 미만이라 있는 {n10}년으로 성장률을 잼")
     # 배당을 뺀 성장률(카드에 나눠 보여 주려는 값, 가격선에는 쓰지 않음)
     bare = index({int(x["end"][:4]) if same_q else x["fy"]: (x["tbvps"], 0) for x in (every if same_q else tbv) if not same_q or x["end"][5:7] == same_q})
     g10x = growth(bare, now_y, n10, avg) if g10 is not None else None
