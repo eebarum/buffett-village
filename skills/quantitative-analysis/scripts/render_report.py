@@ -10,10 +10,11 @@ report.json:
    "ret":0.17,                            최근 ROIC. 금융사는 ROE
    "eps_g10":0.095, "eps_g5":0.06, "rev_g5":0.169, "inflation":0.03,   주당순이익 성장률, 매출 5년 성장률(처음 해 → 마지막 해). 못 구하면 null
    "cover":126, "no_interest":false, "losses":0, "borrow":0.03,   이자보상배율, 10년 중 적자 횟수, 빌린 돈 비율 = 이자 내는 빚(리스 포함) ÷ (그 빚 + 자본)
+   "cover_worst":40, "cover_floor":5, "borrow_worst":0.10,   지금을 뺀 지난 10년 중 가장 낮았던 이자보상배율, 그 해에 넘어야 할 선(제조업 5, 소매·운송 4, 전기·가스 3), 가장 높았던 빌린 돈 비율
    "capital_ok":null,                     금융사만: 자본비율이 규제 기준을 넉넉히 넘으면 true
    "dollar":1.35, "inc":0.084,            1달러 테스트, 증분 ROE
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
-   "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35}},   같은 방법으로 잰 업종 값. 없는 것은 null
+   "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
  "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."], "sources":"..."}
 blocks (글에는 **굵게**만 쓸 수 있다):
@@ -63,10 +64,25 @@ def judge(j):
         txt = (("자본 넉넉, 적자 없음", "well capitalized, no loss years"), ("자본 부족하거나 적자 있었음", "thin capital or loss years"), ("자본비율 확인 불가", "capital ratio not verified"))
     else:
         c = j.get("cover"); free = j.get("no_interest")
-        own = None if loss is None or (c is None and not free) else bool((free or c >= 5) and loss == 0)
-        bad = ("10년 안에 적자 있었음", "had loss years") if loss else ("이자 감당 빠듯", "interest cover is thin")
-        txt = (("이자 감당 충분, 적자 없음", "covers interest easily, no loss years"), bad, ("이자·적자 확인 불가", "interest or losses not verified"))
-    out["safety"] = two(own, txt, None if j.get("financial") else cmp_(j.get("borrow"), ind.get("borrow"), lambda x, y: x < y), (("업종보다 빚 적음", "less debt than the industry"), ("업종보다 빚 많음", "more debt than the industry")))
+        cw, fl, b, bw = j.get("cover_worst"), j.get("cover_floor", 5), j.get("borrow"), j.get("borrow_worst")
+        low = min([x for x in (c, cw) if x is not None], default=None)
+        new_low = bool((not free and cw is not None and c is not None and c < cw) or (b is not None and bw is not None and b > bw))
+        thin = not free and low is not None and low < fl
+        if loss or thin or new_low:
+            own = False
+        else:
+            own = None if loss is None or (not free and (c is None or cw is None)) else True
+        bad = ("10년 안에 적자 있었음", "had loss years") if loss else ("지금이 10년 중 최악", "worse now than any of the past ten years") if new_low else ("나빴던 해엔 이자 감당 빠듯", "interest cover was thin in its worst year")
+        txt = (("최악의 해에도 이자 감당, 적자 없음", "covered interest even in its worst year, no loss years"), bad, ("최악의 해 확인 불가", "worst year not verified"))
+    peer, ptxt = None, (("업종보다 튼튼함", "safer than the industry"), ("업종보다 약함", "weaker than the industry"))
+    if not j.get("financial"):
+        pb = cmp_(j.get("borrow"), ind.get("borrow"), lambda x, y: x < y)
+        pc = None if ind.get("cover") is None else True if j.get("no_interest") else cmp_(j.get("cover"), ind.get("cover"), lambda x, y: x > y)
+        known = [x for x in (pb, pc) if x is not None]
+        peer = all(known) if known else None
+        if peer is False:
+            ptxt = (ptxt[0], ("업종보다 빚 많고 이자 여유 적음", "more debt and thinner interest cover than the industry") if pb is False and pc is False else ("업종보다 빚 많음", "more debt than the industry") if pb is False else ("업종보다 이자 여유 적음", "thinner interest cover than the industry"))
+    out["safety"] = two(own, txt, peer, ptxt)
     d, i = j.get("dollar"), j.get("inc")
     if d is None or i is None:
         out["capital"] = NA, [("유보이익이 작아 해석 불가", "too little kept profit to judge")]
@@ -205,8 +221,9 @@ def render(d):
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
-    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 이자보상배율 5배와 10년 적자 0번. 업종은 ROIC, 매출 5년 성장률, 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 증분 ROE {pr:g}%, 가격은 매수선과 그 10% 위",
-             f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of 5x with no loss year in ten. The industry is compared on ROIC, five-year sales growth and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
+    fl = d["judge"].get("cover_floor", 5)
+    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC, 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 증분 ROE {pr:g}%, 가격은 매수선과 그 10% 위",
+             f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC, five-year sales growth, interest cover and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
     o += (f'<section class="c"><h2>{_("아직 모르는 것", "Not known yet")}</h2>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
           f'<p class="s">{_("투자 권유가 아니라 공시 숫자를 점검한 결과예요.", "This is a check of reported numbers, not investment advice.")}</p></section>')
@@ -215,12 +232,16 @@ def render(d):
 
 def self_test():
     I = dict(name="x", ret=.217, rev_g5=.184, borrow=.357)
-    j = dict(r=.12, ret=.173, eps_g10=.095, eps_g5=.06, rev_g5=.169, cover=126, losses=0, borrow=.03, dollar=1.35, inc=.084, price=101, buy_line=100, industry=I)
+    j = dict(r=.12, ret=.173, eps_g10=.095, eps_g5=.06, rev_g5=.169, cover=126, cover_worst=40, losses=0, borrow=.03, borrow_worst=.1, dollar=1.35, inc=.084, price=101, buy_line=100, industry=I)
     k = lambda **x: {a: b[0][0] for a, b in judge({**j, **x}).items()}
     assert k() == dict(profit="엇갈림", growth="엇갈림", safety="좋음", capital="엇갈림", price="거의 제값")
     assert k(price=100)["price"] == "싸다" and k(price=111)["price"] == "비싸다" and k(buy_line=None)["price"] == "잴 수 없음"
     n = k(industry=None); assert (n["profit"], n["growth"], n["safety"]) == ("통과",) * 3 and k(industry=None, ret=.05)["profit"] == "미달"
-    assert k(cover=.9)["safety"] == "엇갈림" and k(cover=.9, borrow=.5)["safety"] == "약함" and k(cover=None, no_interest=True)["safety"] == "좋음" and k(cover=None)["safety"] == "잴 수 없음"
+    assert k(cover=.9)["safety"] == "엇갈림" and k(cover=.9, borrow=.5)["safety"] == "약함" and k(cover=None, cover_worst=None, no_interest=True)["safety"] == "좋음" and k(cover=None)["safety"] == "잴 수 없음"
+    assert k(cover_worst=None)["safety"] == "잴 수 없음" and k(cover_worst=2)["safety"] == "엇갈림" and k(cover_worst=4, cover_floor=3)["safety"] == "좋음"
+    assert k(cover=30)["safety"] == "엇갈림" and k(borrow=.2)["safety"] == "엇갈림"   # 지금이 10년 중 최악
+    P = lambda c: {**I, "cover": c}
+    assert k(industry=P(12))["safety"] == "좋음" and k(industry=P(200))["safety"] == "엇갈림" and k(industry=P(200), cover_worst=2)["safety"] == "약함"
     assert k(losses=1, borrow=.5)["safety"] == "약함" and k(financial=True, capital_ok=True)["safety"] == "통과"
     assert k(ret=.05)["profit"] == "약함" and k(ret=.3)["profit"] == "좋음" and k(eps_g10=None)["growth"] == "잴 수 없음"
     assert k(dollar=.5)["capital"] == "약함" and k(inc=.2)["capital"] == "좋음" and k(inc=None)["capital"] == "잴 수 없음"
