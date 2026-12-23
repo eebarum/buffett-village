@@ -6,21 +6,31 @@
 quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 한두 문장):
 {"name":"회사", "code":"000000.KS", "date":"2026-01-02", "lang":"ko", "headline":"한 줄 결론",
  "summary":["무엇을 팔아 돈을 버나","왜 다른 데로 안 가나","무엇이 무너뜨릴 수 있나","경영진을 믿을 만한가","어떤 자로 재 볼까"],   다섯 답을 이 순서로
- "forces":{"answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...]},      세기: 낮음 · 중간 · 높음. 그림 자리가 정해져 있으니 기존 경쟁, 새 경쟁자, 사 가는 쪽, 재료 파는 쪽, 대신할 것 순서로 다섯 줄
+ "forces":{"verdict":"보통", "answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...]},      세기: 낮음 · 중간 · 높음. 그림 자리가 정해져 있으니 기존 경쟁, 새 경쟁자, 사 가는 쪽, 재료 파는 쪽, 대신할 것 순서로 다섯 줄.
+          verdict = 돈 벌기: 쉬움 · 보통 · 어려움
  "chain":{"answer":"", "flow":["재료","이 회사","가게","손님"], "me":1,                     me = flow에서 이 회사의 자리(0부터)
           "split":[["단계 이름",25,"어디서 나온 숫자"], ...합계 100], "text":["누가 값을 정하나","3~5년 뒤 돈이 옮겨 갈 곳"], "note":"추정 방법"},   몫을 모르면 숫자 대신 null. 100원을 낸 쪽이 마지막 손님이 아니면 "title":"가게가 낸 100원, 누가 나눠 갖나"처럼 제목을 바꾼다
- "moat":{"answer":"", "stay":[["네트워크","아직 모름","무엇이 좋은가","왜 못 따라 하나 / 약한 점"], 락인, 브랜드], "copy":[비용, 기술, 독점 자원, 일하는 방식],
-         "table":{"title":"","head":["",""],"rows":[["",""]],"note":""}},                    확인 정도: 확인됨 · 일부만 확인 · 아직 모름 · 반대 증거 있음. table은 없어도 된다
+ "moat":{"verdict":"있음", "answer":"", "stay":[["네트워크","아직 모름","무엇이 좋은가","왜 못 따라 하나 / 약한 점"], 락인, 브랜드], "copy":[비용, 기술, 독점 자원, 일하는 방식],
+         "table":{"title":"","head":["",""],"rows":[["",""]],"note":""}},                    확인 정도: 확인됨 · 일부만 확인 · 아직 모름 · 반대 증거 있음. table은 없어도 된다.
+          verdict = 해자: 있음 · 없음 · 모름. 있음은 확인됨이나 일부만 확인인 줄이 하나는 있어야 한다
  "life":{"answer":"", "stage":4, "text":"번 돈을 실제로 그렇게 쓰나"},                      0 창업 · 1 초기 성장 · 2 고성장 · 3 성숙 성장 · 4 성숙 안정 · 5 쇠퇴
- "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰
+ "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰. 결론은 자동으로 나온다(반대 증거가 하나라도 있으면 조심)
+ 화면에는 신호등 말로 바뀌어 나온다. 해자: 강함 · 약함 · 없음 · 모름 / 경영진: 좋음 · 보통 · 주의 · 모름 / 다섯 가지 힘: 안전 · 보통 · 위험
  "wrong":{"answer":"", "items":["우위를 깨뜨릴 사건"], "watch":["계속 볼 숫자"]},
  "sources":[["이름","https://..."]]}
-"lang":"en"이면 칸 이름이 영어로 나온다. 글도 영어로 넣고, 세기는 Low · Medium · High, 확인 정도는 Confirmed · Partly confirmed · Not known yet · Evidence against, 묶음은 Ability · Interests · Integrity로 쓴다.
+"lang":"en"이면 칸 이름이 영어로 나온다. 글도 영어로 넣고, 세기는 Low · Medium · High, 확인 정도는 Confirmed · Partly confirmed · Not known yet · Evidence against, 묶음은 Ability · Interests · Integrity, verdict는 Easy · Average · Hard와 Yes · No · Unknown으로 쓴다.
 """
 import argparse, html, json, re
 
-LEVEL = {"낮음": (1, "g"), "중간": (2, "o"), "높음": (3, "r"), "Low": (1, "g"), "Medium": (2, "o"), "High": (3, "r")}
-PROOF = {"확인됨": "g", "일부만 확인": "o", "아직 모름": "n", "반대 증거 있음": "r", "Confirmed": "g", "Partly confirmed": "o", "Not known yet": "n", "Evidence against": "r"}
+# 넣는 말 → (화면에 보이는 말, 영어, 색). 넣는 말은 근거가 얼마나 있나, 보이는 말은 좋은가 나쁜가
+LEVEL = {"낮음": ("안전", "Safe", "g"), "중간": ("보통", "Fair", "o"), "높음": ("위험", "Risky", "r")}
+MOAT = {"확인됨": ("강함", "Strong", "g"), "일부만 확인": ("약함", "Weak", "o"), "반대 증거 있음": ("없음", "None", "r"), "아직 모름": ("모름", "Unknown", "n")}
+TEAM = {"확인됨": ("좋음", "Good", "g"), "일부만 확인": ("보통", "Fair", "o"), "반대 증거 있음": ("주의", "Caution", "r"), "아직 모름": ("모름", "Unknown", "n")}
+EASY = {"쉬움": ("돈 벌기 쉬운 시장", "Easy market", "g"), "보통": ("돈 벌기 보통인 시장", "Average market", "o"), "어려움": ("돈 벌기 어려운 시장", "Hard market", "r")}
+HAVE = {"있음": ("해자 있음", "Has a moat", "g"), "없음": ("해자 없음", "No moat", "r"), "모름": ("해자 아직 모름", "Moat unknown", "n")}
+for _t, _en in ((LEVEL, ("Low", "Medium", "High")), (MOAT, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")), (TEAM, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")),
+                (EASY, ("Easy", "Average", "Hard")), (HAVE, ("Yes", "No", "Unknown"))):
+    _t.update(zip(_en, list(_t.values())))
 ASK = [("무엇을 팔아 돈을 버나", "How does it make money?"), ("왜 다른 데로 안 가나", "Why don't customers go elsewhere?"), ("무엇이 무너뜨릴 수 있나", "What could bring it down?"),
        ("경영진을 믿을 만한가", "Can management be trusted?"), ("어떤 자로 재 볼까 (임시)", "Which yardstick? (provisional)")]
 STAGE = [("창업", "Start-up"), ("초기 성장", "Young growth"), ("고성장", "High growth"), ("성숙 성장", "Mature growth"), ("성숙 안정", "Mature stable"), ("쇠퇴", "Decline")]
@@ -34,18 +44,18 @@ CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#101215);--card:l
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid var(--l)}.kv span{flex:none;max-width:58%;color:var(--m)}.kv b{text-align:right;text-wrap:balance}
 .q{padding:10px 0;border-top:1px solid var(--l)}.q:first-child{border-top:0}.q:last-child{padding-bottom:0}.q span{display:block;font-size:12.5px;color:var(--m);margin-bottom:1px}
 svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{margin:4px 0;text-wrap:pretty}details{border-top:1px solid var(--l);margin-top:14px}summary{cursor:pointer;color:var(--b);padding:11px 0 2px;font-size:13.5px}a{color:var(--b)}
-.mt{display:inline-flex;gap:3px;margin-right:8px;vertical-align:1px}.mt i{width:16px;height:6px;border-radius:3px;background:var(--tr)}.mt i.on{background:var(--k)}.lv{flex:none;font-size:12.5px;font-weight:600;color:var(--k);white-space:nowrap}
 .fl{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:12px 0}.fl span{padding:5px 10px;border-radius:99px;background:var(--tr);font-size:13px}.fl span.on{background:var(--b);color:#fff;font-weight:700}.fl i{font-style:normal;color:var(--m)}
 .sp{display:flex;gap:2px;height:46px;border-radius:10px;overflow:hidden;margin:14px 0 6px}.sp div{display:flex;align-items:center;justify-content:center;font-weight:700}.sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
 .gp{margin:18px 0 0;padding:7px 11px;border-radius:10px;background:var(--tr);font-size:13.5px;font-weight:700}.gp+.it{border-top:0}
 .ev{padding:0 0 14px 16px;border-left:2px solid var(--l);position:relative;margin-left:5px}.ev:last-child{padding-bottom:0}.ev:before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--dot)}.ev p{margin:2px 0 0}
+.vd{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;line-height:1.35;margin:12px 0 0;color:var(--k)}.vd i{width:15px;height:15px;border-radius:50%;background:var(--k);flex:none}.vd+.ans{font-size:15px;font-weight:500;margin-top:6px;text-wrap:pretty}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.top3 div{border-radius:12px;padding:9px 6px;text-align:center;background:color-mix(in srgb,var(--k) 12%,var(--card))}.top3 span{display:block;font-size:12px;color:var(--m)}.top3 b{font-size:16px;color:var(--k)}
 .cap{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:14px 0 8px}.cap b{font-size:15px}.cap span{font-size:12.5px;color:var(--m)}
-.x5{display:grid;grid-template-columns:1fr 16px 1.12fr 16px 1fr;gap:3px 2px;align-items:center;text-align:center}.x5>i{font-style:normal;color:var(--m);font-size:12px;line-height:1}.x5 div{border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--k) 12%,var(--card));border:1px solid color-mix(in srgb,var(--k) 35%,var(--card))}.x5 b{display:block;font-size:13px;line-height:1.35}.x5 .lv{display:block;margin-top:5px}.x5 .mt{margin:0 5px 0 0}.x5 .mt i{width:11px;background:color-mix(in srgb,var(--k) 20%,var(--card))}.x5 .mt i.on{background:var(--k)}
+.x5{display:grid;grid-template-columns:1fr 16px 1.12fr 16px 1fr;gap:3px 2px;align-items:center;text-align:center}.x5>i{font-style:normal;color:var(--m);font-size:12px;line-height:1}.x5 div{border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--k) 12%,var(--card));border:1px solid color-mix(in srgb,var(--k) 35%,var(--card))}.x5 b{display:block;font-size:13px;line-height:1.35}.x5 span{display:block;margin-top:2px;font-size:15px;font-weight:800;color:var(--k)}
 .bo{display:grid;gap:8px}.bo.two{grid-template-columns:1fr 1fr}.bo.tri{grid-template-columns:1fr 1.25fr 1fr}.bo>div{background:var(--tr);border-radius:14px;padding:11px 8px 8px}.bo h4{margin:0 2px 8px;font-size:13.5px;line-height:1.35}.bo h4 small{display:block;font-weight:500;font-size:11.5px;color:var(--b)}
-.tl{background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{display:block;font-size:13px;line-height:1.35}.tl span{display:block;font-size:11.5px;font-weight:600;color:var(--k);line-height:1.4}
+.tl{display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{font-size:13px;line-height:1.35}.tl span{flex:none;font-size:13px;font-weight:800;color:var(--k)}
 .tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}
-.wr{display:grid;grid-template-columns:22px 1fr;gap:8px;margin-top:10px}.wr i{font-style:normal;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--dot) 16%,var(--card));color:var(--o);font-size:12.5px;font-weight:700;text-align:center;line-height:22px}
-@media(max-width:360px){.x5 .mt{display:flex;justify-content:center;margin:0 0 2px}}"""
+.wr{display:grid;grid-template-columns:22px 1fr;gap:8px;margin-top:10px}.wr i{font-style:normal;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--dot) 16%,var(--card));color:var(--o);font-size:12.5px;font-weight:700;text-align:center;line-height:22px}"""
 SHADE = ["var(--bd)", "#6aa8fb", "#bcd9fd", "var(--l)", "var(--tr)"]
 
 
@@ -83,35 +93,37 @@ def pick(table, v, what):
     return table[v]
 
 
-def item(name, level, good, but, but_label):
-    c = pick(PROOF, level, "확인 정도")
-    return f'<div class="it"><div class="hd"><b class="h">{tx(name)}</b><em class="ch {c}">{tx(level)}</em></div>{p(good)}{p((but_label + ": " if but_label else "") + but, "s") if but else ""}</div>'
+def item(table, en, name, level, good, but=""):
+    v = pick(table, level, "확인 정도")
+    return f'<div class="it"><div class="hd"><b class="h">{tx(name)}</b><em class="ch {v[2]}">{v[en]}</em></div>{p(good)}{p(but, "s") if but else ""}</div>'
 
 
 def cap(name, right=""):
     return f'<div class="cap"><b>{name}</b><span>{right}</span></div>'
 
 
-def tally(levels):
-    """확인 정도를 세어 "확인됨 1 · 일부만 확인 3"처럼 적는다."""
-    return " · ".join(f"{k} {levels.count(k)}" for k in PROOF if k in levels)
+def tile(table, en, name, level):
+    v = pick(table, level, "확인 정도")
+    return f'<div class="tl {v[2]}"><b>{tx(str(name).split("(")[0].strip())}</b><span>{v[en]}</span></div>'
 
 
-def tile(name, level):
-    return f'<div class="tl {pick(PROOF, level, "확인 정도")}"><b>{tx(str(name).split("(")[0].strip())}</b><span>{tx(level)}</span></div>'
+def verdict(v, en):
+    return f'<div class="vd {v[2]}"><i></i>{v[en]}</div>'
 
 
-def meter(k):
-    return '<span class="mt">' + "".join(f'<i class="{"on" if j < k else ""}"></i>' for j in range(3)) + "</span>"
+def team(rows):
+    """경영진 결론. 반대 증거가 하나라도 있으면 조심, 없고 확인된 것이 넷 이상이면 믿을 만함."""
+    c = [pick(TEAM, r[2], "확인 정도")[2] for r in rows]
+    return ("조심해서 볼 경영진", "Handle with care", "r", "조심", "Care") if "r" in c else ("믿을 만한 경영진", "Trustworthy", "g", "좋음", "Good") if c.count("g") >= 4 else ("더 확인할 경영진", "Needs more checking", "o", "확인 필요", "Check")
 
 
-def cross(rows):
+def cross(rows, en):
     """가운데에 기존 경쟁, 위 새 경쟁자, 오른쪽 사 가는 쪽, 왼쪽 재료 파는 쪽, 아래 대신할 것."""
     if len(rows) != 5:
         return ""
     def box(i, area):
-        k, c = pick(LEVEL, rows[i][1], "세기")
-        return f'<div class="{c}" style="grid-area:{area}"><b>{tx(rows[i][0])}</b><span class="lv">{meter(k)}{tx(rows[i][1])}</span></div>'
+        v = pick(LEVEL, rows[i][1], "세기")
+        return f'<div class="{v[2]}" style="grid-area:{area}"><b>{tx(rows[i][0])}</b><span>{v[en]}</span></div>'
     ar = lambda s, area: f'<i style="grid-area:{area}">{s}</i>'
     return '<div class="x5">' + box(1, "1/3") + ar("▼", "2/3") + box(3, "3/1") + ar("▶", "3/2") + box(0, "3/3") + ar("◀", "3/4") + box(2, "3/5") + ar("▲", "4/3") + box(4, "5/3") + "</div>"
 
@@ -124,16 +136,20 @@ def render(d):
         raise SystemExit("빠진 칸: " + ", ".join(miss))
     if len(d["summary"]) != 5:
         raise SystemExit("summary는 다섯 답이어야 한다")
-    sec = lambda t, f, x, body: f'<section class="c"><h2>{t}</h2><div class="s">{f}</div>{p(x.get("answer"), "ans")}{body}</section>'
-    o = f'<section class="c"><h1>{tx(d["name"])} {_("질적분석", "· Quality")}</h1><div class="s ln"><span>{tx(d.get("code", ""))}</span><span>{tx(d.get("date", ""))}{_(" 기준", "")}</span></div>{p(d["headline"], "ans")}</section>'
+    ev, mv, tv = pick(EASY, d["forces"].get("verdict"), "forces.verdict"), pick(HAVE, d["moat"].get("verdict"), "moat.verdict"), team(d["people"]["rows"])
+    if mv[2] == "g" and not any(pick(MOAT, r[1], "확인 정도")[2] in "go" for r in d["moat"].get("stay", []) + d["moat"].get("copy", [])):
+        raise SystemExit("해자 있음인데 확인된 줄이 하나도 없다")
+    sec = lambda t, f, x, body, vd="": f'<section class="c"><h2>{t}</h2><div class="s">{f}</div>{vd}{p(x.get("answer"), "ans")}{body}</section>'
+    o = f'<section class="c"><h1>{tx(d["name"])} {_("질적분석", "· Quality")}</h1><div class="s ln"><span>{tx(d.get("code", ""))}</span><span>{tx(d.get("date", ""))}{_(" 기준", "")}</span></div>{p(d["headline"], "ans")}<div class="top3">' + "".join(f'<div class="{c}"><span>{a}</span><b>{w}</b></div>' for a, w, c in (
+        (_("시장", "Market"), {"g": _("쉬움", "Easy"), "o": _("보통", "Average"), "r": _("어려움", "Hard")}[ev[2]], ev[2]), (_("해자", "Moat"), {"g": _("있음", "Yes"), "r": _("없음", "No"), "n": _("모름", "Unknown")}[mv[2]], mv[2]), (_("경영진", "Management"), tv[3 + en], tv[2]))) + "</div></section>"
     o += f'<section class="c"><h2>{_("1분 요약", "In one minute")}</h2><div>' + "".join(f'<div class="q"><span>{a[en]}</span>{tx(b)}</div>' for a, b in zip(ASK, d["summary"])) + "</div></section>"
     more = lambda body: f'<details><summary>{_("하나씩 이유 보기", "See the reasons one by one")}</summary>{body}</details>'
     # 다섯 가지 힘
     b = ""
     for n, lv, why, but in d["forces"]["rows"]:
-        k, c = pick(LEVEL, lv, "세기")
-        b += f'<div class="it {c}"><div class="hd"><b class="h">{tx(n)}</b><span class="lv">{meter(k)}{tx(lv)}</span></div>{p(why)}{p(_("반대로 보면: ", "On the other hand: ") + but, "s") if but else ""}</div>'
-    o += sec(_("돈 벌기 쉬운 시장인가", "Is this an easy market to make money in?"), "5 Forces", d["forces"], cap(_("다섯 가지 힘", "Five forces"), _("칸이 찰수록 이익을 깎는다", "Fuller = eats more profit")) + cross(d["forces"]["rows"]) + more(b))
+        lv = pick(LEVEL, lv, "세기")
+        b += f'<div class="it"><div class="hd"><b class="h">{tx(n)}</b><em class="ch {lv[2]}">{lv[en]}</em></div>{p(why)}{p(_("반대로 보면: ", "On the other hand: ") + but, "s") if but else ""}</div>'
+    o += sec(_("돈 벌기 쉬운 시장인가", "Is this an easy market to make money in?"), "5 Forces", d["forces"], cap(_("다섯 가지 힘", "Five forces"), _("빨강 = 이익을 많이 뺏긴다", "Red = eats a lot of profit")) + cross(d["forces"]["rows"], en) + more(b), verdict(ev, en))
     # 밸류체인
     x = d["chain"]; sp = x.get("split") or []; known = [r for r in sp if r[1] is not None]
     if known and len(known) == len(sp) and abs(sum(r[1] for r in sp) - 100) > .5:
@@ -149,13 +165,13 @@ def render(d):
     o += sec(tx(x["title"]) if x.get("title") else _("손님이 낸 100원, 누가 나눠 갖나", "Who shares the customer's $100?"), _("밸류체인", "Value chain"), x, b)
     # 해자
     x = d["moat"]; b = ""; al = x.get("stay", []) + x.get("copy", [])
-    top = cap(_(f"해자 {len(al)}가지", f"{len(al)} moats"), tally([r[1] for r in al])) + '<div class="bo two">' + "".join(f'<div><h4>{q}</h4>{"".join(tile(r[0], r[1]) for r in x.get(k, []))}</div>' for k, q in (("stay", _("손님이 못 떠나나", "Customers can't leave?")), ("copy", _("남이 못 따라 하나", "Rivals can't copy?")))) + "</div>"
+    top = cap(_(f"해자 {len(al)}가지", f"{len(al)} moats"), _("강함이 하나라도 있으면 좋다", "One strong box is enough")) + '<div class="bo two">' + "".join(f'<div><h4>{q}</h4>{"".join(tile(MOAT, en, r[0], r[1]) for r in x.get(k, []))}</div>' for k, q in (("stay", _("손님이 못 떠나나", "Customers can't leave?")), ("copy", _("남이 못 따라 하나", "Rivals can't copy?")))) + "</div>"
     for k, t in (("stay", _("손님이 못 떠나나", "Are customers unable to leave?")), ("copy", _("남이 못 따라 하나", "Are rivals unable to copy it?"))):
-        b += f'<div class="gp">{t}</div>' + "".join(item(*r, "") for r in x.get(k, []))
+        b += f'<div class="gp">{t}</div>' + "".join(item(MOAT, en, *r) for r in x.get(k, []))
     if x.get("table"):
         t = x["table"]; row = lambda g, r: "<tr>" + "".join(f"<{g}>{tx(c)}</{g}>" for c in r) + "</tr>"
         b += f'<h3>{tx(t.get("title", ""))}</h3><table class="tb">{row("th", t["head"])}{"".join(row("td", r) for r in t["rows"])}</table>{p(t.get("note"), "s")}'
-    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), "7 Moat", x, top + more(b))
+    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), "7 Moat", x, top + p(_("강함 = 근거를 확인함 · 약함 = 근거가 일부뿐 · 모름 = 근거를 못 찾음", "Strong = proven · Weak = only partly proven · Unknown = no evidence found"), "s") + more(b), verdict(mv, en))
     x = d["life"]
     if x.get("stage") not in range(6):
         raise SystemExit("life.stage는 0~5")
@@ -164,15 +180,15 @@ def render(d):
     x = d["people"]; b, last = "", None
     ask = {"능력": "돈을 잘 쓰나", "이해관계": "주주와 같이 버나", "신뢰": "말한 대로 하나", "Ability": "Spends well?", "Interests": "Earns with owners?", "Integrity": "Keeps its word?"}
     gs = list(dict.fromkeys(r[0] for r in x["rows"]))
-    top = cap(_(f"경영진 점검 {len(x['rows'])}가지", f"{len(x['rows'])} management checks"), tally([r[2] for r in x["rows"]])) + f'<div class="bo {"tri" if len(gs) == 3 else "two"}">' + "".join(f'<div><h4>{tx(g)}<small>{ask.get(g, "")}</small></h4>{"".join(tile(r[1], r[2]) for r in x["rows"] if r[0] == g)}</div>' for g in gs) + "</div>"
+    top = cap(_(f"경영진 점검 {len(x['rows'])}가지", f"{len(x['rows'])} management checks"), _("빨강이 있으면 이유를 꼭 본다", "Always read the red ones")) + f'<div class="bo {"tri" if len(gs) == 3 else "two"}">' + "".join(f'<div><h4>{tx(g)}<small>{ask.get(g, "")}</small></h4>{"".join(tile(TEAM, en, r[1], r[2]) for r in x["rows"] if r[0] == g)}</div>' for g in gs) + "</div>"
     for g, n, lv, why in x["rows"]:
         if g != last:
             b += f'<div class="gp">{tx(g)}</div>'; last = g
-        b += item(n, lv, why, "", "")
+        b += item(TEAM, en, n, lv, why)
     b = top + more(b)
     if x.get("events"):
         b += f'<h3 style="margin:22px 0 10px">{_("큰 사건", "Major events")}</h3>' + "".join(f'<div class="ev"><div class="s">{tx(a)}</div><b>{tx(t)}</b>{p(s, "s")}</div>' for a, t, s in x["events"])
-    o += sec(_("경영진의 능력, 이해관계, 신뢰는 어떤가", "How are management's ability, interests and integrity?"), _("능력 · 이해관계 · 신뢰", "Ability · Interests · Integrity"), x, b)
+    o += sec(_("경영진의 능력, 이해관계, 신뢰는 어떤가", "How are management's ability, interests and integrity?"), _("능력 · 이해관계 · 신뢰", "Ability · Interests · Integrity"), x, b, verdict(tv, en))
     x = d["wrong"]; w = " · ".join(many(x.get("watch")))
     b = "".join(f'<div class="wr"><i>{i}</i><span>{tx(t)}</span></div>' for i, t in enumerate(x.get("items", []), 1))
     b += f'<div class="gp">{_("계속 볼 숫자", "Numbers to watch")}</div><ul>' + "".join(f"<li>{tx(t)}</li>" for t in many(x.get("watch"))) + "</ul>" if w else ""
@@ -180,19 +196,20 @@ def render(d):
     src = d.get("sources") or []
     link = lambda n, u: f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)
     o += (f'<section class="c"><h2>{_("출처", "Sources")}</h2><ul>' + "".join(f'<li>{link(n, u)}</li>' for n, u in src) + "</ul>"
-          + p(_('투자 권유가 아니라 공시와 기사로 회사를 점검한 결과예요. "아직 모름"은 이번에 확인하지 못했다는 뜻이에요.', 'This is a check of filings and press, not investment advice. "Not known yet" means it could not be verified this time.'), "s") + "</section>")
+          + p(_('투자 권유가 아니라 공시와 기사로 회사를 점검한 결과예요. "모름"은 이번에 확인하지 못했다는 뜻이에요.', 'This is a check of filings and press, not investment advice. "Unknown" means it could not be verified this time.'), "s") + "</section>")
     return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("질적분석", "· Quality")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
 
 
 def self_test():
     P, L = ["Confirmed", "Partly confirmed", "Not known yet", "Evidence against"], ["Low", "Medium", "High"]
-    d = dict(name="Test", code="T", date="2026-01-02", lang="en", headline="**h** <x>", summary=["a"] * 5, forces=dict(answer="a", rows=[["f", l, "w", "b"] for l in L]),
-             chain=dict(answer="a", flow=["x", "y"], me=0, split=[["x", 60, "s"], ["y", 40, "s"]], text="t", note="n"), moat=dict(answer="a", stay=[["m", v, "g", ""] for v in P], copy=[], table=dict(title="t", head=["a", "b"], rows=[["1", "2"]])),
+    d = dict(name="Test", code="T", date="2026-01-02", lang="en", headline="**h** <x>", summary=["a"] * 5, forces=dict(verdict="Easy", answer="a", rows=[["f", l, "w", "b"] for l in L]),
+             chain=dict(answer="a", flow=["x", "y"], me=0, split=[["x", 60, "s"], ["y", 40, "s"]], text="t", note="n"), moat=dict(verdict="Yes", answer="a", stay=[["m", v, "g", ""] for v in P], copy=[], table=dict(title="t", head=["a", "b"], rows=[["1", "2"]])),
              life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), wrong=dict(answer="a", items=["i"], watch=["w"]), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
     e = render(d)
     assert "&lt;x&gt;" in e and "javascript" not in e and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
+    assert team([["", "", "Evidence against"]])[2] == "r" and team([["", "", "Confirmed"]] * 4)[2] == "g" and team([["", "", "Not known yet"]])[2] == "o"
     assert "질적분석" in render({**d, "lang": "ko"})
-    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}):
+    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
         try:
             render({**d, **bad})
         except SystemExit:
