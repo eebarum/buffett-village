@@ -152,7 +152,7 @@ def next_title(stage, en):
 
 def also(rows, en=False):
     """같이 보는 사이클: [[이름, 칸, 좋음·나쁨, 이유, 값과 날짜], ...] 두 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
-    word = {"좋음": ("이 회사에 좋음", "Good for this company"), "나쁨": ("이 회사에 나쁨", "Bad for this company")}
+    word = {"좋음": ("좋음", "Good", "g"), "나쁨": ("나쁨", "Bad", "r")}
     word.update(Good=word["좋음"], Bad=word["나쁨"])
     out = []
     if len(rows or []) > 2:
@@ -160,10 +160,10 @@ def also(rows, en=False):
     for name, stage, effect, why, *value in rows or []:
         ko = stage_ko(stage)
         if ko not in STAGES:   # 출처 없음
-            out.append([name, _none(stage, en), why, "", ""]); continue
+            out.append([name, _none(stage, en), why, "", "", "n"]); continue
         if effect not in word:
             raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음이나 나쁨이어야 한다")
-        out.append([name, STAGES_EN[STAGES.index(ko)] if en else ko, f"{word[effect][en]}: {why}", value[0] if value else "", ko])
+        out.append([name, word[effect][en], why, value[0] if value else "", ko, word[effect][2]])
     return out
 
 
@@ -345,6 +345,7 @@ def text_en(d):
     if c:
         now = stage_ko(c["stage"])
         out.append("  Industry cycle: " + (" → ".join(f"[●{e}]" if k == now else e for k, e in zip(STAGES, STAGES_EN)) + " → (repeats)" if now in STAGES else now))
+        out += [f"    Also watch {a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for a in also(c.get("also"), True)]
     if sig.get("buy"):
         b = sig["buy"]
         out.append("  Buy signals: " + "  ".join(f'{"●" if on else "○"} {n}' for n, on in (("price", b["s1"]), ("fear", b["s2_recent"]), ("fear fading", b["s3"]))))
@@ -371,6 +372,7 @@ def text(d):
     if d.get("cycle"):
         now = stage_ko(d["cycle"]["stage"])
         out.append("  업종 사이클: " + (" → ".join(f"[●{x}]" if x == now else x for x in STAGES) + " → (다시 처음)" if now in STAGES else now))
+        out += [f"    같이 보는 사이클 {a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for a in also(d["cycle"].get("also"))]
     if sig.get("buy"):
         b = sig["buy"]
         out.append("  매수 신호: " + "  ".join(f'{"●" if on else "○"} {n}' for n, on in (("가격", b["s1"]), ("겁에 질림", b["s2_recent"]), ("가라앉기 시작", b["s3"]))))

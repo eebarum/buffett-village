@@ -129,6 +129,6 @@ Write a new row by asking "what raises and lowers supply, and how do price and p
 - `cycle.why`: the latest headline number and its date, why it is in that stage, and the supply clock, in plain words.
 - `cycle.signals`: signals for the current stage as `[name, on or off, why it matters to this company, latest value and date]`. Use true, false, or null if not found. The card shows words such as "Bottom signal / Not yet / Unknown". Write the name as a statement that is true when the signal is on.
 - `cycle.chart`: at least two years of **the headline number that set the stage**. Leave out missing months. Add `cost` for industries with a cost line. Without this chart nobody can check the stage.
-- `cycle.also`: up to two added cycles as `[name, stage, Good or Bad, one-line reason, latest value and date]`. The reason must show at once what gets dearer or cheaper, or what sells more or less, for this company.
+- `cycle.also`: up to two added cycles as `[name, stage, Good or Bad, one-line reason, latest value and date]`. The badge shows only Good or Bad; the stage is the orange dot in the small drawing. The reason must show at once what gets dearer or cheaper, or what sells more or less, for this company.
 - `cycle.next`: one line on what would move it to the next stage.
 - Use industry numbers, not one company's. Give the source and date.
