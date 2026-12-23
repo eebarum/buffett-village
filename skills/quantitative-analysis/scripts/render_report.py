@@ -264,9 +264,10 @@ def ruler(J, en):
         return min(230, 200 + math.log(pts[-1][0] / v) / math.log(1.1) * 24)
 
     f = lambda v: f"{v:,.0f}" if v >= 1000 else f"{v:,.2f}"
+    mx = lambda v, x, y: "" if dcf or not L.get("tbvps") else f'<text x="{x}" y="{y+20}" style="text-anchor:end">{v / L["tbvps"]:.2f}{_("배", "x")}</text>'
     def line(y, n, v, ok, txt, c, eq=""):
         g = (v / p - 1) * 100
-        return (f'<line x1="122" x2="142" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2.5"/><text x="152" y="{y+5}" class="rn"{" style=font-size:13px" if en else ""}>{n}</text><text x="296" y="{y+5}" class="rv">{f(v)}</text>'
+        return (f'<line x1="122" x2="142" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2.5"/><text x="152" y="{y+5}" class="rn"{" style=font-size:13px" if en else ""}>{n}</text><text x="296" y="{y+5}" class="rv">{f(v)}</text>{mx(v, 296, y)}'
                 f'<text x="378" y="{y+5}" class="rs" style="fill:{c if ok else "var(--m)"}">{txt if ok else ("+" if g > 0 else "−") + f"{abs(g):.1f}%"}</text>' + (f'<text x="152" y="{y+20}" class="rg">= {eq}</text>' if eq else ""))
     mix = lambda k: f"color-mix(in srgb,var(--g) {k}%,var(--card))"
     s = '<rect x="126" y="6" width="12" height="232" rx="6" fill="var(--tr)"/>' + ('<rect x="126" y="6" width="12" height="28" rx="6" fill="color-mix(in srgb,var(--r) 25%,var(--card))"/>' if es else "")
@@ -278,16 +279,12 @@ def ruler(J, en):
     tag = _("실제 매수선", "actual buy line") if dcf else _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
     for k in range(3):
         s += line(ys[k], names[k], bg[k], p <= bg[k], _("지남 ✓", "passed ✓"), "var(--g)", tag if same == k else "")
-    F = L.get("fair")
-    if F or (L.get("adjusted") and same is None):
-        # 금융사: 모든 선을 값 순서대로 같은 간격의 가로선으로 세운다. 성장 반영선과 제값은 점선에 색만 다르다
+    if L.get("adjusted") and same is None:
+        # 금융사: 모든 선을 값 순서대로 같은 간격의 가로선으로 세운다. 성장 반영선은 보라 점선이다
         rows = [(v, names[n], "var(--g)", 0, tag if same == n else "") for n, v in enumerate(bg)]
         if es:
             rows.append((es, _("매도선", "Sell line"), "var(--r)", 0, ""))
-        if L.get("adjusted") and same is None:
-            rows.append((b, _("성장 반영선", "Growth line"), "var(--v)", 1, ""))
-        if F:
-            rows.append((F["price"], _("제값", "Fair value"), "var(--b)", 1, ""))
+        rows.append((b, _("성장 반영선", "Growth line"), "var(--v)", 1, ""))
         rows.sort(key=lambda x: -x[0])
         top, gap = 34 if es else 58, 46
         yy = [top + gap * n for n in range(len(rows))]
@@ -306,17 +303,11 @@ def ruler(J, en):
         for (v, n, c, dash, eq), y in zip(rows, yy):
             hit = p >= v if c == "var(--r)" else p <= v
             g = (v / p - 1) * 100
-            s += f'<line x1="118" x2="146" y1="{y}" y2="{y}" stroke="{c}" stroke-width="3"{" stroke-dasharray=" + chr(34) + "6 3" + chr(34) if dash else ""}/><text x="154" y="{y+5}" class="rn" style="font-size:{13 if en else 14}px{";fill:" + c if dash else ""}">{n}</text><text x="300" y="{y+5}" class="rv">{f(v)}</text>' + \
+            s += f'<line x1="118" x2="146" y1="{y}" y2="{y}" stroke="{c}" stroke-width="3"{" stroke-dasharray=" + chr(34) + "6 3" + chr(34) if dash else ""}/><text x="154" y="{y+5}" class="rn" style="font-size:{13 if en else 14}px{";fill:" + c if dash else ""}">{n}</text><text x="300" y="{y+5}" class="rv">{f(v)}</text>{mx(v, 300, y)}' + \
                  f'<text x="378" y="{y+5}" class="rs" style="fill:{c if hit else "var(--m)"}">{(_("넘음", "above") if c == "var(--r)" else _("지남 ✓", "passed ✓")) if hit else ("+" if g > 0 else "−") + f"{abs(g):.1f}%"}</text>' + (f'<text x="154" y="{y+20}" class="rg">= {eq}</text>' if eq else "")
         y = at2(p)
         s += f'<rect x="6" y="{y-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{y+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
-        svg = f'<svg viewBox="0 0 384 {H}" style="margin:14px 0 4px">{s}</svg>'
-        if not F:
-            return svg
-        q = lambda v: f"{v*100:.1f}%"
-        why = _(f'<b>제값</b> = 회사 재산의 {F["x"]:.2f}배, {f(F["price"])}. 지금은 {p/L["tbvps"]:.2f}배예요. 재산으로 1년에 번 비율({F["years"]}년 가운데 값) {q(F["rote"])}에서 먼 미래 성장 {F["terminal"]*100:g}%를 빼고, 바라는 수익률 {F["r"]*100:g}%에서 {F["terminal"]*100:g}%를 뺀 값으로 나눴어요. 같은 식으로 보면 지금 값에 사서 벌 수익은 1년에 <b>{q(F["return_now"])}</b>예요.' + (" 성장 반영선이 제값보다 높아서, 그 사이 값에 사면 바라는 수익률보다 적게 벌 수 있어요." if b > F["price"] else ""),
-                f'<b>Fair value</b> = {F["x"]:.2f}x tangible book, {f(F["price"])}. Today it is {p/L["tbvps"]:.2f}x. That is the {F["years"]}-year middle return on tangible equity, {q(F["rote"])}, minus {F["terminal"]*100:g}% long-run growth, divided by your required {F["r"]*100:g}% minus {F["terminal"]*100:g}%. By the same formula, buying today returns <b>{q(F["return_now"])}</b> a year.' + (" The growth-adjusted line is above fair value, so buying between the two may earn less than you require." if b > F["price"] else ""))
-        return svg + f'<p class="s">{why}</p>'
+        return f'<svg viewBox="0 0 384 {H}" style="margin:14px 0 4px">{s}</svg>'
     y = at(p)
     s += f'<rect x="6" y="{y-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{y+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
     return f'<svg viewBox="0 0 384 244" style="margin:14px 0 4px">{s}</svg>'
@@ -442,8 +433,7 @@ def self_test():
     assert [k(lines=N3, buy_line=110, price=x)["price"] for x in (99, 105, 130)] == ["싸다", "싼 편", "비싸다"]
     assert where(dict(lines=P3, price=99, buy_line=90), 0) == ("역대 최저 아래다", "g") and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
     assert all(ruler(dict(lines={**P3, **x}, price=y, buy_line=z), e) for x in ({}, dict(sell_line=None), dict(mode="역DCF")) for y in (20, 95, 130, 900) for z in (90, 125) for e in (0, 1))
-    FV = dict(x=1.2, price=140, rote=.138, years=10, r=.12, terminal=.03, return_now=.1)
-    assert all("제값" in ruler(dict(lines={**P3, "tbvps": 100, "fair": {**FV, "price": q}}, price=y, buy_line=z), 0) for q in (10, 140, 900) for y in (20, 95, 900) for z in (90, 125))
+    assert all("성장 반영선" in ruler(dict(lines={**P3, "tbvps": 100}, price=y, buy_line=125), 0) for y in (20, 95, 130, 900))
     d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
     cap = dict(name="CET1", now=.109, floor=.1, base=18240, mcap=3250, unit="억 달러", floor_next=[.105, "2027년 1월"])
     fin = render({**d, "judge": {**j, "financial": True, "capital": cap}})
