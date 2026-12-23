@@ -88,7 +88,7 @@ def judge(j):
         out["capital"] = NA, [("유보이익이 작아 해석 불가", "too little kept profit to judge")]
     else:
         out["capital"] = (WEAK, MIX, GOOD)[(d >= 1) + (i >= r)], [("1달러 테스트 통과", "passes the one-dollar test") if d >= 1 else ("1달러 테스트 미달", "fails the one-dollar test"),
-                                                                  ("증분 ROE 통과", "new money earns enough") if i >= r else ("증분 ROE 미달", "new money earns too little")]
+                                                                  ("유보이익 수익률 통과", "new money earns enough") if i >= r else ("유보이익 수익률 미달", "new money earns too little")]
     p, b = j.get("price"), j.get("buy_line")
     if not p or not b:
         out["price"] = NA, [("매수선 없음", "no buy line")]
@@ -222,7 +222,7 @@ def render(d):
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
     fl = d["judge"].get("cover_floor", 4)
-    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC, 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 증분 ROE {pr:g}%, 가격은 매수선과 그 10% 위",
+    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC, 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 유보이익 수익률(증분 ROE) {pr:g}%, 가격은 매수선과 그 10% 위",
              f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC, five-year sales growth, interest cover and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
     o += (f'<section class="c"><h2>{_("아직 모르는 것", "Not known yet")}</h2>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
