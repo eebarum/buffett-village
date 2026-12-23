@@ -20,7 +20,7 @@ Investigates a company's **economics, bargaining power in its industry, the sour
 - Unclear information is `not known yet`. Say when filings or earlier reports can't be reached, or data is old.
 
 ## Required order
-0. **Is this a business I can understand?** Before going deep, show three sentences: ① who pays ② why they buy from this company ③ what would make them stop. Then ask once, "Does this make sense so far? Shall I go on?", and stop if the answer is no. If the user already knows the company, or asking is impossible, write the three sentences and carry on. If even the filings don't allow these sentences, say it is `a business that is hard to understand` and stop.
+0. **Is this a business I can understand?** Before going deep, show three sentences: ① what it sells to make money ② why customers buy from this company ③ what would make them stop. If the payer and the user differ (advertising, insurance and so on), say so in ①. Then ask once, "Does this make sense so far? Shall I go on?", and stop if the answer is no. If the user already knows the company, or asking is impossible, write the three sentences and carry on. If even the filings don't allow these sentences, say it is `a business that is hard to understand` and stop.
 1. Confirm the legal entity, listing, ticker, scope of consolidation, publication date and as-of date. Separate product, customer, payer, user and decision maker.
 2. Latest final annual, half-year and quarterly reports, notes, governance, IR → exchanges, regulators, industry bodies → contracts, products, licenses → rivals' own documents → reliable independent sources. Give period and source for each number.
 3. How the core segments earn (sales, subscription, royalty, fee), who really pays, and their place in the value chain. Split broad industries into sub-markets.
@@ -64,14 +64,18 @@ Assume the reader has just started investing and is hearing of this company for 
 **Headings are questions**, with the name of the framework small behind them.
 | Framework | Report heading |
 |---|---|
-| 5 Forces | Is this an easy market to make money in? |
-| VCPF | Who keeps the money in this industry? (value chain) |
-| 7 Moats | What can't rivals easily copy? |
+| 5 Forces | Is this an easy market to make money in? (how much do five forces eat into profit) |
+| VCPF | Who shares the customer's $100? (value chain) |
+| 7 Moats | Are customers unable to leave? Are rivals unable to copy it? (moat) |
 | CLC | How old is this business? |
-| Management and ordinary shareholders | Is management on my side? |
+| Management and ordinary shareholders | How are management's ability, interests and integrity? |
 | Final check | If I'm wrong, why? |
 
 **The value chain section must include**: ① one line of arrows from raw materials and equipment to the person who finally pays, with this company's place marked ② **a table splitting the $100 the final customer pays across the steps**: pick one typical product, use `step | leading company | share of the $100 | source`, and make the shares add up to $100. Share = what the step receives minus what it pays the step before. Label estimates as estimates and group steps without data as `unknown`. Say whether the share is before or after wages and R&D. What each company keeps out of $100 of its own sales (operating margin) has a different denominator, so it can't replace this table; show it beside the table for reference only ③ who sets the price and whose absence would stop everything ④ where the money may move in 3 to 5 years. Profit by segment within this company doesn't replace ① to ④.
+
+**Show the moat section as two questions**: are customers unable to leave (network, lock-in, brand) / are rivals unable to copy it (cost, technology, exclusive resources, process power)? Answer each group in one sentence first, then put the seven rows in that order. The groups only make it easier to read; the seven definitions and the test (benefit and barrier) don't change. End by saying the quantitative analysis checks whether it really earns more because of this.
+
+**The company age section must include**: which of the six stages it is in, and where its money should go now. Start-up and young growth = time to put money in / high growth and mature growth = time to reinvest what it earns / mature stable and decline = time to return cash to shareholders. The three groups are a simplified explanation; judge by `references/clc.md`. Say in one sentence whether the company actually spends that way.
 
 **How to write**
 - Answer in the first sentence of each part, then give reasons, then the table. Never leave a table by itself.
@@ -90,7 +94,7 @@ Assume the reader has just started investing and is hearing of this company for 
 3. **VCPF**: arrows of the actual value chain and its bottlenecks, control over customer contact, decision, payment and price, how much of the profit pool could be verified, scenarios for profit moving in 3 to 5 years.
 4. **7 Moats**: seven-row table `level of proof / benefit / barrier / durability and threats`, with key evidence for and against.
 5. **CLC**: stage and evidence for the company and segments, signs of the next stage, reinvestment, cash returns and conditions for failure.
-6. **Management and ordinary shareholders**: table of the seven checks `item | level of proof | evidence (period, source) | evidence against` + one line each on skill, whose side, words and actions + table of major events. Then incentives and actual outcomes in governance, stock compensation, subsidiaries, related-party deals, share issues, cancellations and dividends.
+6. **Management and ordinary shareholders**: table of the seven checks `item | level of proof | evidence (period, source) | evidence against` + one line each on ability, interests, integrity + table of major events. Then incentives and actual outcomes in governance, stock compensation, subsidiaries, related-party deals, share issues, cancellations and dividends.
 7. **Final check**: confirmed facts, main hypotheses, three events that would break the edge, what to watch, and the `rc-analysis-bridge/v1` block (`references/bridge.md`).
 Don't repeat the same strength in five sections. Connect **cause of competition → the company's defense → what reaches shareholders**.
 

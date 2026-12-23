@@ -8,6 +8,7 @@ Don't decide on age or a single accounting date. Weigh sales growth, margins, ca
 | Mature growth | slower growth, more cash | ROIIC, pricing power | reinvesting versus returning cash |
 | Mature stable | low growth, solid operating cash flow | keeping existing profitability | return cash if there is nothing good to invest in |
 | Decline | lasting shrinkage, weaker position | separate a cyclical dip from structural decline | recovering assets, avoiding reckless expansion |
+- In simple groups: start-up and young growth = time to put money in, high and mature growth = time to reinvest what it earns, mature stable and decline = time to return cash. For explanation only; judge by the table.
 - For the company and main segments: current stage, evidence in numbers and words, early signs of the next stage, and what would disprove it.
 - The life cycle doesn't advance by itself. Recovery and renewed growth are possible. Don't assume stages move mechanically.
 - R&D or customer acquisition may be an economic investment, but don't capitalize it or raise net income in the formulas. Ask the quantitative skill to check if needed.

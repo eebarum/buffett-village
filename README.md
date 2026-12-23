@@ -14,7 +14,7 @@ Name a company, and Claude works through it in the order a value investor would.
 
 | | Question | What it does |
 |---|---|---|
-| 1 | Is it a good company? | Looks for an edge rivals can't easily copy (a moat), and whether management works for shareholders |
+| 1 | Is it a good company? | Looks for an edge rivals can't easily copy (a moat), and checks management's ability, interests and integrity |
 | 2 | Which yardstick? | A company with an edge is measured by its future earnings. One without an edge, but with plenty of factories or ships, is measured against what it owns |
 | 3 | Is it cheap? | Compares today's price with the company's own history |
 | 4 | Why is it cheap? | Separates a rough patch from a broken business |

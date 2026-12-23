@@ -7,6 +7,8 @@
 6. **Exclusive resources**: scarce assets, exclusive rights, patents and IP, licenses, data, locations, natural resources. Against: expiry, substitutes or workarounds, a rising price for the resource.
 7. **Process power**: defect rates, service quality, production speed, culture and operating systems built over years and hard to copy. Not the same as one leader's talent or best practice everyone copies.
 
+**Groups for display**: customers unable to leave = 2, 3, 5 / rivals unable to copy = 1, 4, 6, 7. Only the order changes, not the definitions or the test.
+
 **For every item**:
 `evidence (filings, comparison with rivals) | benefit (actual gain in price, cost, profit or productivity) | barrier (why rivals struggle to copy it) | duration, erosion, evidence against | level of proof`.
 Levels of proof: `confirmed / partly confirmed / not known yet / evidence against`.
