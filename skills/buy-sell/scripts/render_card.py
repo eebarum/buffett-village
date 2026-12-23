@@ -191,6 +191,18 @@ def render(d):
         r["bigL"] = "" if L["sell_ok"] else _(f'매도선 {money(L["sell_line"], cur)}까지', f'To the sell line ({money(L["sell_line"], cur)})')
         r["headSub"] = _("규칙상 비싸다고 보는 가격" + ("보다 위예요" if L["sell_ok"] else "에 거의 왔어요") + f'. 매수선까지는 {-L["gap_buy"]*100:.0f}% 내려가야 해요',
                          ("Above" if L["sell_ok"] else "Close to") + f' the price the rules call expensive. The buy line is {-L["gap_buy"]*100:.0f}% lower')
+    if not dcf and "big" not in r:  # P/TBV: 사라 말라가 아니라 지금 어느 선 밑인지를 크게 쓴다
+        near, low, under = L["buy"]
+        p, names = L["price"], r["bn"]
+        k = 3 if p <= under else 2 if p <= low else 1 if p <= near else 0
+        r["pos"] = [_("아직 세 선 위", "Above all three lines"), _("바닥 근처", "Near the low"), _("역대 최저 아래", "Under the record low"), _("바닥 밑", "Well under the low")][k]
+        r["posOk"] = k > 0 or L["buy_ok"]
+        gap = lambda v: f'{(v / p - 1) * 100:.1f}%'.replace("-", "−")
+        nxt = _(f'다음 선은 {names[k]} {money(L["buy"][k], cur)}, {gap(L["buy"][k])}', f'Next line: {names[k].lower()} {money(L["buy"][k], cur)}, {gap(L["buy"][k])}') if k < 3 else _("세 선을 모두 지났어요", "It has passed all three lines")
+        if L.get("adjusted") and L["buy_ok"] and k == 0:
+            r["pos"], nxt = _("성장 반영 매수선 아래", "Under the growth-adjusted line"), _("빨리 크는 회사라 매수선이 세 선보다 위에 있어요", "A fast grower, so its line sits above the three")
+        r["headSub"] = nxt + _(". 어느 선에서 살지는 스스로 정해요", ". Which line to act on is your call")
+        badges.pop(0)
     notes = [NOTES_EN.get(x, x) if en else x for x in L.get("notes", [])]
     if dcf:
         ig = L.get("implied_growth")
@@ -212,7 +224,7 @@ def render(d):
                           f'Tangible book = assets minus debts and intangibles. {money(L["tbvps"], cur)} per share as of {L["tbvps_asof"]}'))
         notes.append(_("역대 최저 = 최근 10년 중 가장 쌌던 배수(기록이 짧으면 있는 만큼) · 바닥 근처 = 역대 최저보다 10% 위 · 바닥 밑 = 역대 최저보다 10% 아래", "Record low = the lowest multiple of the last 10 years (or of the record so far) · Near the low = 10% above it · Under the low = 10% below it"))
         if L.get("adjusted"):
-            notes.append(_("성장 반영 매수선 = 회사가 크는 속도까지 넣은, 실제로 사는 기준. 빨리 크면 올라가고 느려지면 내려간다", "Growth-adjusted buy line = the price actually used. It rises for a fast grower and falls when growth slows"))
+            notes.append(_("성장 반영 매수선 = 회사가 크는 속도까지 넣은 선. 빨리 크면 올라가고 느려지면 내려간다", "Growth-adjusted buy line = a line that includes how fast the company grows. It rises for a fast grower and falls when growth slows"))
     r["bandNote"] = " · ".join(notes)
     if sig:
         b, ch, pt = sig["buy"], sig.get("chart"), sig["buy"]["parts"]

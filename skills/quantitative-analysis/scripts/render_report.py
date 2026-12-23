@@ -16,6 +16,7 @@ report.json:
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
+ "lines":"lines.json",                       price_lines.py가 저장한 파일(report.json과 같은 폴더). 마지막 칸의 세로 자와 가격 판정에 쓴다. 이것을 넣으면 judge의 price와 buy_line은 이 파일 값으로 바뀐다
  "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."], "sources":"..."}
 blocks (글에는 **굵게**만 쓸 수 있다):
  {"t":"lines","title":"","years":[2016],"series":[["장사 돈",[40.1],"b"]],"rule":12,"note":""}   색 b g r
@@ -25,7 +26,7 @@ blocks (글에는 **굵게**만 쓸 수 있다):
  {"t":"band","title":"","min":6.4,"med":10,"max":23.6,"now":15.2,"rank":0.93}
  {"t":"text","s":""} {"t":"note","s":""} {"t":"box","title":"","s":""} {"t":"more","title":"","blocks":[]}
 """
-import argparse, html, json, re, sys
+import argparse, html, json, math, os, re, sys
 
 W = 400
 COL = {"b": "var(--b)", "g": "var(--g)", "r": "var(--r)"}
@@ -93,6 +94,14 @@ def judge(j):
     if not p or not b:
         out["price"] = NA, [("매수선 없음", "no buy line", None)]
     else:
+        near = low = None
+        if (j.get("lines") or {}).get("mode") == "P/TBV":  # 재산으로 재는 회사는 역대 최저를 지났는지로 말한다
+            near, low, _u = j["lines"]["buy"]
+        cheap, close = max(b, low or 0), max(b * 1.1, near or 0)
+        if low:
+            out["price"] = (("싸다", "Cheap", "g") if p <= cheap else ("싼 편", "On the low side", "o") if p <= close else ("비싸다", "Expensive", "r")), [
+                ("역대 최저 아래", "under the record low", True) if p <= low else ("성장 반영 매수선 아래", "under the growth-adjusted buy line", True) if p <= b else ("바닥 근처", "near the low", None) if p <= close else ("바닥보다 위", "above the low", False)]
+            return out
         out["price"] = (("싸다", "Cheap", "g") if p <= b else ("거의 제값", "Near fair", "o") if p <= b * 1.1 else ("비싸다", "Expensive", "r")), [
             ("매수선 아래", "below the buy line", True) if p <= b else ("매수선에 거의 옴", "close to the buy line", None) if p <= b * 1.1 else ("매수선 위", "above the buy line", False)]
     return out
@@ -206,16 +215,78 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .tw{overflow-x:auto;margin:12px 0 0}table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--m);font-weight:500;font-size:12.5px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--l);vertical-align:top}tr:last-child td{border-bottom:0}.num th:not(:first-child),.num td:not(:first-child){text-align:right;white-space:nowrap;padding:8px 0 8px 6px}.num td:nth-child(2){font-weight:700}
 .gp{margin:18px 0 0;padding:7px 11px;border-radius:10px;background:var(--tr);font-size:13.5px;font-weight:700}.gp+.it{border-top:0}
 .vd{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;line-height:1.35;margin:12px 0 0;color:var(--k)}.vd i{width:15px;height:15px;border-radius:50%;background:var(--k);flex:none}.vd+.ans{font-size:15px;font-weight:500;margin-top:6px;text-wrap:pretty}
-.fk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.fk>div{border-radius:14px;padding:14px 8px;text-align:center;border:2px solid var(--l);color:var(--m)}.fk>div.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--card));color:var(--t)}.fk>div:not(.on){opacity:.5}.fk small{display:block;font-size:12.5px;font-weight:700}.fk .on small{color:var(--k)}.fk b{display:block;font-size:22px;line-height:1.4;font-weight:800}.fk span{display:block;font-size:12.5px;line-height:1.45}.fk em{display:block;font-style:normal;font-weight:700;font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--l);text-wrap:balance}
+svg .rn{font-size:15px;font-weight:700;fill:var(--t)}svg .rv{font-size:14px;fill:var(--t);text-anchor:end}svg .rs{font-size:13.5px;font-weight:700;text-anchor:end}svg .rg{font-size:12.5px;font-weight:700;fill:var(--g)}svg .rg.e{text-anchor:end}svg .rp{font-size:13px;font-weight:800;fill:#fff;text-anchor:middle}
 .kvs{margin-top:12px}.kvh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);padding-bottom:5px}
 svg text{font-size:12px;fill:var(--m)}svg .v{text-anchor:middle}svg .v.e{fill:var(--t);font-weight:700}.a{text-anchor:middle}svg .l{text-anchor:start;fill:var(--t);font-weight:700}
 .trk{height:12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,var(--card)) 22%,var(--tr) 22% 78%,color-mix(in srgb,var(--r) 20%,var(--card)) 78%);margin:32px 0 7px;position:relative}.trk i{position:absolute;top:-3px;width:2px;height:18px;background:var(--m)}.trk b{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}.trk em{position:absolute;bottom:17px;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}.bl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--m)}.bl span:nth-child(2){text-align:center}.bl span:last-child{text-align:right}.bd{margin:18px 0 0}
 .box{border-radius:12px;background:var(--tr);padding:12px 14px;margin-top:14px}.box p{margin:4px 0 0}"""
 
 
+def where(J, en):
+    """지금 가격이 어느 선 밑인가. (말, 색)"""
+    L, p, b = J.get("lines") or {}, J.get("price"), J.get("buy_line")
+    if not p or not b:
+        return ("no buy line could be set" if en else "매수선을 정하지 못했다"), "n"
+    buy, dcf = L.get("buy"), L.get("mode") != "P/TBV"
+    k = sum(p <= x for x in buy) if buy else int(p <= b)
+    if L.get("sell_line") and p >= L["sell_line"]:
+        return ("above the sell line" if en else "매도선 위다"), "r"
+    if k:
+        n = (("under buy line %d" if en else "매수 %d차 아래다") % k if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "under the record low", "well under the low") if en else ("바닥 근처다", "역대 최저 아래다", "바닥 밑이다"))[k - 1]
+        return n, "g" if dcf or k > 1 or p <= b else "o"
+    if p <= b:
+        return ("under the growth-adjusted buy line" if en else "성장 반영 매수선 아래다"), "g"
+    return ("still above the buy lines" if en else "아직 매수선 위다"), "o" if p <= b * 1.1 else "r"
+
+
+def ruler(J, en):
+    """세로 자. 매수매도 카드와 같은 그림: 선은 늘 같은 자리, 지금 가격과 성장 반영 매수선만 움직인다."""
+    L, p, b = J.get("lines") or {}, J.get("price"), J.get("buy_line")
+    if not L.get("buy") or not p:
+        return ""
+    _ = lambda ko, e: e if en else ko
+    dcf, bg, es = L["mode"] != "P/TBV", L["buy"], L.get("sell_line")
+    es = es if es and es > bg[0] * 1.01 else None
+    ys = [104, 152, 200]
+    pts = ([(es, 34)] if es else []) + list(zip(bg, ys))
+
+    def at(v):
+        if v >= pts[0][0]:
+            return 14 if es else max(20, 104 - math.log(v / pts[0][0]) / math.log(2) * 70)
+        for (a, y), (c, z) in zip(pts, pts[1:]):
+            if v >= c:
+                return y + math.log(a / v) / math.log(a / c) * (z - y)
+        return min(230, 200 + math.log(pts[-1][0] / v) / math.log(1.1) * 24)
+
+    f = lambda v: f"{v:,.0f}" if v >= 1000 else f"{v:,.2f}"
+    def line(y, n, v, ok, txt, c, eq=""):
+        g = (v / p - 1) * 100
+        return (f'<line x1="122" x2="142" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2.5"/><text x="152" y="{y+5}" class="rn"{" style=font-size:13px" if en else ""}>{n}</text><text x="296" y="{y+5}" class="rv">{f(v)}</text>'
+                f'<text x="378" y="{y+5}" class="rs" style="fill:{c if ok else "var(--m)"}">{txt if ok else ("+" if g > 0 else "−") + f"{abs(g):.1f}%"}</text>' + (f'<text x="152" y="{y+20}" class="rg">= {eq}</text>' if eq else ""))
+    mix = lambda k: f"color-mix(in srgb,var(--g) {k}%,var(--card))"
+    s = '<rect x="126" y="6" width="12" height="232" rx="6" fill="var(--tr)"/>' + ('<rect x="126" y="6" width="12" height="28" rx="6" fill="color-mix(in srgb,var(--r) 25%,var(--card))"/>' if es else "")
+    s += "".join(f'<rect x="126" y="{y}" width="12" height="{238-y}" rx="6" fill="{mix(k)}"/>' for y, k in zip(ys, (18, 38, 72)))
+    if es:
+        s += line(34, _("매도선", "Sell line"), es, p >= es, _("넘음", "above"), "var(--r)")
+    names = [_(f"매수 {k}차", f"Buy {k}") for k in (1, 2, 3)] if dcf else [_("바닥 근처", "Near the low"), _("역대 최저", "Record low"), _("바닥 밑", "Under the low")]
+    same = next((k for k, x in enumerate(bg) if abs(b / x - 1) < .003), None)
+    tag = _("실제 매수선", "actual buy line") if dcf else _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else _("매수선", "buy line")
+    for k in range(3):
+        s += line(ys[k], names[k], bg[k], p <= bg[k], _("지남 ✓", "passed ✓"), "var(--g)", tag if same == k else "")
+    y = at(p)
+    if same is None:
+        g = at(b); t = g if abs(g - y) >= 30 else y - 30 if g < y else y + 30
+        s += f'<text x="108" y="{t-1:.1f}" class="rg e">{_("성장 반영", "growth-adj.")}</text><text x="108" y="{t+13:.1f}" class="rg e">{f(b)}</text><path d="M112 {g-5:.1f}l9 5l-9 5z" fill="var(--g)"/>'
+    s += f'<rect x="6" y="{y-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{y+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
+    return f'<svg viewBox="0 0 384 244" style="margin:14px 0 4px">{s}</svg>'
+
+
 def render(d):
     en = d.get("lang", "ko") == "en"
     _ = lambda ko, e: e if en else ko
+    if isinstance(d.get("lines"), dict) and not d["lines"].get("error"):
+        L = d["lines"]
+        d = {**d, "judge": {**d["judge"], "lines": L, "price": L["price"], "buy_line": L["buy_line"]}}
     v, secs = judge(d["judge"]), d["sections"]
     miss = [k for k, *_n in NAMES if not (secs.get(k) or {}).get("answer")]
     if miss:
@@ -244,7 +315,7 @@ def render(d):
             lab, val = _("회사 값이 늘어난 만큼은 남긴 돈의", "Value added per $1 kept"), _(f"{J['dollar']:.2f}배", f"${J['dollar']:.2f}")
         elif k == "price" and J.get("price") and J.get("buy_line"):
             g = J["buy_line"] / J["price"] - 1
-            lab, val = _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
+            lab, val = _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
         return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' if val else ""
 
     def compare(k):
@@ -271,15 +342,12 @@ def render(d):
              f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC, five-year sales growth, interest cover and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
     # 질적분석의 마지막 칸과 같은 모양: 결론 → 두 갈래 → 아직 모르는 것
-    pv, last = v["price"][0], d["name"].split("(")[0].strip()
+    last = d["name"].split("(")[0].strip()
     ko = "가" <= last[-1:] <= "힣"
     sub = _(last + (("은 " if (ord(last[-1]) - 0xAC00) % 28 else "는 ") if ko else ": "), last + ": ")
-    say = {"g": _("규칙상 싸다", "cheap by the rules"), "o": _("매수선에 거의 왔다", "almost at the buy line"), "r": _("아직 비싸다", "still expensive"), "n": _("매수선을 정하지 못했다", "no buy line could be set")}[pv[2]]
-    here, cap = pv[2] == "g", v["capital"][0] is WEAK
-    end = f'<div class="vd {pv[2]}" style="font-size:20px"><i></i><span>{tx(sub)}{say}</span></div>'
-    if pv[2] != "n":
-        end += ('<div class="fk">' + f'<div class="{"on g" if here else ""}"><small>{_("매수선 아래면", "Below the buy line")}</small><b>{_("싸다", "Cheap")}</b><span>{_("규칙이 정한 가격에 왔다", "It has reached the price")}</span><em>{_("매수매도분석에서 때를 본다", "Check the timing in the buy/sell card")}</em></div>'
-                + f'<div class="{"" if here else "on " + pv[2]}"><small>{_("매수선 위면", "Above the buy line")}</small><b>{_("아직", "Not yet")}</b><span>{_("규칙이 정한 가격이 아니다", "It has not reached the price")}</span><em>{_("매수선까지 기다리며 지켜본다", "Watch and wait for the buy line")}</em></div></div>')
+    word, tone = where(J, en)
+    cap = v["capital"][0] is WEAK
+    end = f'<div class="vd {tone}" style="font-size:20px"><i></i><span>{tx(sub)}{word}</span></div>' + ruler(J, en)
     if d.get("handoff"):
         end += block({"t": "table", "head": ["", ""], "rows": d["handoff"]}, en)
     if cap:
@@ -306,7 +374,11 @@ def self_test():
     assert k(dollar=.5)["capital"] == "약함" and k(inc=.2)["capital"] == "좋음" and k(inc=None)["capital"] == "잴 수 없음"
     s = dict(summary="a", answer="**b** <x>", blocks=[dict(t="pair", years=[2020, 2021, 2022], eps=[1, 2, 3], oe=[-1, None, 2], ttm=dict(eps=4, oe=1, asof="2023-09-30")), dict(t="lines", years=[2020, 2021], series=[["A", [1, 2], "b"], ["B", [1, 2], "g"]], rule=1.5),
              dict(t="more", title="m", blocks=[dict(t="table", head=["h"], rows=[["1"]], num=True), dict(t="band", title="P", min=1, med=2, max=3, now=2, rank=.5)])])
-    d = dict(name="Test", headline="h", judge=j, sections={n[0]: s for n in NAMES})
+    P3 = dict(mode="P/TBV", buy=[110, 100, 90], sell=[200, 220, 240], buy_line=90, sell_line=200, adjusted=True)
+    assert [k(lines=P3, buy_line=90, price=x)["price"] for x in (89, 99, 105, 130)] == ["싸다", "싸다", "싼 편", "비싸다"] and k(lines=P3, buy_line=120, price=118)["price"] == "싸다"
+    assert where(dict(lines=P3, price=99, buy_line=90), 0) == ("역대 최저 아래다", "g") and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
+    assert all(ruler(dict(lines={**P3, **x}, price=y, buy_line=z), e) for x in ({}, dict(sell_line=None), dict(mode="역DCF")) for y in (20, 95, 130, 900) for z in (90, 125) for e in (0, 1))
+    d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
     e = render({**d, "lang": "en"})
     assert "&lt;x&gt;" in render(d) and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
     print("tests pass")
@@ -320,5 +392,10 @@ if __name__ == "__main__":
     elif not a.json:
         p.error("report.json이 필요하다")
     else:
-        d = json.load(open(a.json, encoding="utf-8")); open(a.out, "w", encoding="utf-8").write(render(d))
+        d = json.load(open(a.json, encoding="utf-8"))
+        if isinstance(d.get("lines"), str):
+            d["lines"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["lines"]), encoding="utf-8"))
+            if not d["lines"].get("error"):
+                d["judge"].update(lines=d["lines"], price=d["lines"]["price"], buy_line=d["lines"]["buy_line"])
+        open(a.out, "w", encoding="utf-8").write(render(d))
         print(json.dumps({k: v[0][0] for k, v in judge(d["judge"]).items()}, ensure_ascii=False)); print(a.out)
