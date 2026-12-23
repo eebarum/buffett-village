@@ -39,6 +39,7 @@ def growth(ix, y, n, avg):
 
 
 # P/TBV 세 선의 이름: 최저 배수의 1.1배 · 1.0배 · 0.9배
+DCF_ZONES = ("지금까지 속도 가격", "점점 식음 가격", "물가만큼 가격")
 LOW_ZONES = ("바닥 근처", "역대 최저 아래", "바닥 밑")
 
 
@@ -177,7 +178,7 @@ def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
         notes.append("ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인")
     sell = [per_high * norm_eps * k for k in (0.9, 1.0, 1.1)] if per_high and norm_eps else None
     if sell and sell[0] <= base:
-        notes.append("매도 1차가 매수 1차보다 낮음: 입력값과 잣대를 다시 확인")
+        notes.append("매도 1차가 '지금까지 속도' 매수선보다 낮음: 입력값과 잣대를 다시 확인")
     ig = implied_growth(c0, price, roic, r, gT)
     if ig is None:
         notes.append("지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함")
@@ -188,7 +189,7 @@ def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
 
 def finish(o, price):
     o["price"] = price
-    o["zone"] = zone(price, o["buy"], o["sell"], LOW_ZONES if o["mode"] == "P/TBV" else None)
+    o["zone"] = zone(price, o["buy"], o["sell"], LOW_ZONES if o["mode"] == "P/TBV" else DCF_ZONES)
     o["buy_ok"] = price <= o["buy_line"]
     o["sell_ok"] = bool(o["sell_line"]) and price >= o["sell_line"]
     o["gap_buy"] = o["buy_line"] / price - 1
@@ -204,7 +205,7 @@ def self_test():
         assert abs(implied_growth(10, value(10, g, .3), .3) - g) < 1e-6
     assert "error" in dcf(10, .3, .2, 100) and "error" in dcf(-1, .1, .2, 100)
     d = dcf(10, .1, .3, 50, per_high=30, norm_eps=11)
-    assert d["buy_line"] == d["buy"][0] > d["buy"][1] > d["buy"][2] and d["buy_ok"] and d["zone"] == "매수 3차 구간"
+    assert d["buy_line"] == d["buy"][0] > d["buy"][1] > d["buy"][2] and d["buy_ok"] and d["zone"] == "물가만큼 가격"
     assert abs(value(100, .03, .2, fade=.03) - value(100, .03, .2)) < 1e-9
     e = dcf(10, .02, .3, 150)
     assert e["buy"][0] == e["buy"][1] == e["buy"][2]  # 3%보다 느린 회사는 세 선이 같다

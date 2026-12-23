@@ -43,7 +43,7 @@ NOTES_EN = {
     "성장 반영 안 함(기록 부족 또는 성장률 2% 이하): '바닥 근처' 선 사용": "No growth adjustment (short record or growth of 2% or less): the 'near the low' line is used",
     "자사주 보정: 매수선을 '바닥 근처' 선으로 유지": "Buyback adjustment: the buy line is kept at the 'near the low' line",
     "ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인": "ROIC is at or below your required return, so growth destroys value: check whether reverse DCF is the right yardstick",
-    "매도 1차가 매수 1차보다 낮음: 입력값과 잣대를 다시 확인": "Sell 1 is below Buy 1: recheck the inputs and the yardstick",
+    "매도 1차가 '지금까지 속도' 매수선보다 낮음: 입력값과 잣대를 다시 확인": "Sell 1 is below the record-pace buy line: recheck the inputs and the yardstick",
     "지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함": "No growth rate within range explains the current price",
 }
 
@@ -54,7 +54,8 @@ def language(d):
     return "ko" if re.search("[가-힣]", json.dumps([d.get(k) for k in ("name", "steps", "warning")], ensure_ascii=False)) else "en"
 
 
-LOW_EN = {"바닥 근처": "Near the low", "역대 최저 아래": "Under the record low", "바닥 밑": "Well under the low"}
+DCF = (("지금까지 속도", "Record pace"), ("점점 식음", "Slowing down"), ("물가만큼", "Inflation only"))   # 역DCF 세 매수선의 이름
+LOW_EN = {**{f"{a} 가격": f"{b} price" for a, b in DCF}, "바닥 근처": "Near the low", "역대 최저 아래": "Under the record low", "바닥 밑": "Well under the low"}
 
 
 def zone_en(z):
@@ -208,7 +209,7 @@ def render(d):
          "headSub": (_("매도선 위에 있어요", "Above the sell line") if L["sell_ok"] else _("규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요", "Below the price the rules call cheap. That is not a recommendation to buy") if L["buy_ok"]
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
-         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": (["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"]) if dcf else ["Near the low", "Record low", "Under the low"] if en else ["바닥 근처", "역대 최저", "바닥 밑"],
+         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": [x[en] for x in DCF] if dcf else ["Near the low", "Record low", "Under the low"] if en else ["바닥 근처", "역대 최저", "바닥 밑"],
          "adj": bool(L.get("adjusted")), "bl": _("성장 반영 매수선", "growth-adjusted buy line") if L.get("adjusted") else _("매수선", "buy line") if dcf else _("바닥 근처", "near-the-low line"), **growth_part(d.get("growth"), dcf, en)}
     cp = (d.get("growth") or {}).get("compare")
     oe = dict((d.get("growth") or {}).get("oe_rows") or [])
@@ -261,8 +262,8 @@ def render(d):
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1=_("앞으로 벌 돈으로 계산", "measured by future earnings"))
-        notes.insert(0, _("1차 = 평소 속도로 10년 크면 맞는 가격 · 2차 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 3차 = 물가(3%)만큼만 커도 맞는 가격",
-                          "Buy 1 = fair if it keeps its usual pace for 10 years · Buy 2 = fair if that pace fades to 3% by year 10 · Buy 3 = fair even if it only grows 3% a year"))
+        notes.insert(0, _("지금까지 속도 = 지금까지 큰 속도로 10년 더 크면 맞는 가격 · 점점 식음 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 물가만큼 = 물가(3%)만큼만 커도 맞는 가격",
+                          "Record pace = fair if it keeps growing as it has for 10 more years · Slowing down = fair if that pace fades to 3% by year 10 · Inflation only = fair even if it only grows 3% a year"))
         notes.insert(0, _("위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도", "Bars = yearly growth today's price needs for 10 years vs. growth so far"))
     else:
         ser = L.get("series") or []
@@ -281,6 +282,8 @@ def render(d):
             notes.append(_("성장 속도는 선에 넣지 않는다. 업황을 타는 회사는 불황에 가장 느려 보이기 때문이다", "Growth is left out of the lines, because a cyclical company looks slowest in a downturn"))
         if L.get("adjusted"):
             notes.append(_("성장 반영 매수선 = 회사가 크는 속도까지 넣은 선. 빨리 크면 올라가고 느려지면 내려간다", "Growth-adjusted buy line = a line that includes how fast the company grows. It rises for a fast grower and falls when growth slows"))
+    if dcf:
+        notes.append(_("세 선 모두 매수선이에요. 어디서 살지는 직접 정하세요", "All three are buy lines. You decide where to buy"))
     r["bandNote"] = " · ".join(notes)
     if sig:
         b, ch, pt = sig["buy"], sig.get("chart"), sig["buy"]["parts"]
@@ -340,7 +343,9 @@ def text_en(d):
     out.append(f"  Cheap {ruler(L)} Expensive")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("Near the low", "Record low", "Under the low"), L["buy"])) + f' · now: {zone_en(L["zone"])}')
-    out.append(f'  {"Growth-adjusted buy line" if L.get("adjusted") else "Buy line"} {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+    if L["mode"] == "역DCF":
+        out.append("  " + " · ".join(f"{DCF[i-1][1]} {money(v, cur)} ({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · you decide where to buy")
+    out.append(f'  {"Growth-adjusted buy line" if L.get("adjusted") else "Nearest buy line (record pace)" if L["mode"] == "역DCF" else "Buy line"} {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · now below the buy line" if L["buy_ok"] else " · now above the sell line" if L["sell_ok"] else f' · must fall {-L["gap_buy"]*100:.0f}% more to reach the buy line'))
     if c:
         now = stage_ko(c["stage"])
@@ -367,8 +372,10 @@ def text(d):
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("바닥 근처", "역대 최저", "바닥 밑"), L["buy"])) + f' · 지금 위치: {L["zone"]}')
-    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "매수선" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
-               + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
+    if L["mode"] == "역DCF":
+        out.append("  " + " · ".join(f"{DCF[i-1][0]} {money(v, cur)}({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · 어디서 살지는 직접 정한다")
+    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+               + ((" · 지금 이 선 아래" if L["mode"] == "역DCF" else " · 지금 매수선 아래") if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · {"이 선" if L["mode"] == "역DCF" else "매수선"}까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle"):
         now = stage_ko(d["cycle"]["stage"])
         out.append("  업종 사이클: " + (" → ".join(f"[●{x}]" if x == now else x for x in STAGES) + " → (다시 처음)" if now in STAGES else now))

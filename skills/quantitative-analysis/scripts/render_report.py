@@ -245,6 +245,9 @@ svg text{font-size:12px;fill:var(--m)}svg .v{text-anchor:middle}svg .v.e{fill:va
 .box{border-radius:12px;background:var(--tr);padding:12px 14px;margin-top:14px}.box p{margin:4px 0 0}"""
 
 
+DCF = (("지금까지 속도", "Record pace"), ("점점 식음", "Slowing down"), ("물가만큼", "Inflation only"))   # 역DCF 세 매수선의 이름. render_card.py와 같다
+
+
 def where(J, en):
     """지금 가격이 어느 선 밑인가. (말, 색)"""
     L, p, b = J.get("lines") or {}, J.get("price"), J.get("buy_line")
@@ -255,7 +258,7 @@ def where(J, en):
     if L.get("sell_line") and p >= L["sell_line"]:
         return ("above the sell line" if en else "매도선 위다"), "r"
     if k:
-        n = (("under buy line %d" if en else "매수 %d차 아래다") % k if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "under the record low", "well under the low") if en else ("바닥 근처다", "역대 최저 아래다", "바닥 밑이다"))[k - 1]
+        n = ((f"under the {DCF[k-1][1].lower()} line" if en else f"'{DCF[k-1][0]}' 매수선 아래다") if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "under the record low", "well under the low") if en else ("바닥 근처다", "역대 최저 아래다", "바닥 밑이다"))[k - 1]
         return n, "g" if dcf or k > 1 or p <= b else "o"
     if p <= b:
         return ("under the growth-adjusted buy line" if en else "성장 반영 매수선 아래다"), "g"
@@ -285,16 +288,16 @@ def ruler(J, en):
     mx = lambda v, x, y: "" if dcf or not L.get("tbvps") else f'<text x="{x}" y="{y+20}" style="text-anchor:end">{v / L["tbvps"]:.2f}{_("배", "x")}</text>'
     def line(y, n, v, ok, txt, c, eq=""):
         g = (v / p - 1) * 100
-        return (f'<line x1="122" x2="142" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2.5"/><text x="152" y="{y+5}" class="rn"{" style=font-size:13px" if en else ""}>{n}</text><text x="296" y="{y+5}" class="rv">{f(v)}</text>{mx(v, 296, y)}'
+        return (f'<line x1="122" x2="142" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2.5"/><text x="152" y="{y+5}" class="rn"{" style=font-size:13px" if en or dcf else ""}>{n}</text><text x="{310 if dcf else 296}" y="{y+5}" class="rv">{f(v)}</text>{mx(v, 296, y)}'
                 f'<text x="378" y="{y+5}" class="rs" style="fill:{c if ok else "var(--m)"}">{txt if ok else ("+" if g > 0 else "−") + f"{abs(g):.1f}%"}</text>' + (f'<text x="152" y="{y+20}" class="rg">= {eq}</text>' if eq else ""))
     mix = lambda k: f"color-mix(in srgb,var(--g) {k}%,var(--card))"
     s = '<rect x="126" y="6" width="12" height="232" rx="6" fill="var(--tr)"/>' + ('<rect x="126" y="6" width="12" height="28" rx="6" fill="color-mix(in srgb,var(--r) 25%,var(--card))"/>' if es else "")
     s += "".join(f'<rect x="126" y="{y}" width="12" height="{238-y}" rx="6" fill="{mix(k)}"/>' for y, k in zip(ys, (18, 38, 72)))
     if es:
         s += line(34, _("매도선", "Sell line"), es, p >= es, _("넘음", "above"), "var(--r)")
-    names = [_(f"매수 {k}차", f"Buy {k}") for k in (1, 2, 3)] if dcf else [_("바닥 근처", "Near the low"), _("역대 최저", "Record low"), _("바닥 밑", "Under the low")]
+    names = [_(a, b) for a, b in DCF] if dcf else [_("바닥 근처", "Near the low"), _("역대 최저", "Record low"), _("바닥 밑", "Under the low")]
     same = next((k for k, x in enumerate(bg) if abs(b / x - 1) < .003), None)
-    tag = _("실제 매수선", "actual buy line") if dcf else _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
+    tag = _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
     for k in range(3):
         s += line(ys[k], names[k], bg[k], p <= bg[k], _("지남 ✓", "passed ✓"), "var(--g)", tag if same == k else "")
     if L.get("adjusted") and same is None:
@@ -370,7 +373,7 @@ def render(d):
             g, Q = J["buy_line"] / J["price"] - 1, J.get("lines") or {}
             if Q.get("mode") == "P/TBV" and not Q.get("adjusted"):  # 세 선만 쓰는 회사는 역대 최저와 견준다
                 g = J["price"] / Q["buy"][1] - 1
-            lab, val = _("역대 최저 가격과 견주면", "Compared with the record low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
+            lab, val = _("역대 최저 가격과 견주면", "Compared with the record low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 가장 가까운 매수선까지", "From today's price to the nearest buy line") if Q.get("mode") == "역DCF" else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
         return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' if val else ""
 
     def room():

@@ -107,7 +107,7 @@ The rules combine work by other people. The thresholds and the way it all fits t
 | Owner earnings, the one-dollar test | Warren Buffett, Berkshire Hathaway shareholder letters | Cash left for owners, and whether retained money created value |
 | Reading the growth built into a share price | Alfred Rappaport and Michael Mauboussin, *Expectations Investing* | Reverse DCF: how fast must profit grow to justify today's price? |
 | Normal earnings and maintenance spending | Bruce Greenwald, *Value Investing* | The starting profit in the reverse DCF |
-| H-model | Russell Fuller and Chi-Cheng Hsia, 1984 | Buy 2, where fast growth cools year by year |
+| H-model | Russell Fuller and Chi-Cheng Hsia, 1984 | the "slowing down" buy line, where fast growth cools year by year |
 | Five Forces | Michael Porter | Is this an easy market to make money in? |
 | Sources of lasting advantage | Hamilton Helmer, *7 Powers* (this list differs from his) | The seven moats |
 | Corporate life cycle, industry averages | Aswath Damodaran | How old is the business, and is it better than its industry? |
