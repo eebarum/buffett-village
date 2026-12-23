@@ -109,6 +109,7 @@ The rules combine work by other people. The thresholds and the way it all fits t
 | Five Forces | Michael Porter | Is this an easy market to make money in? |
 | Sources of lasting advantage | Hamilton Helmer, *7 Powers* (this list differs from his) | The seven moats |
 | Corporate life cycle, industry averages | Aswath Damodaran | How old is the business, and is it better than its industry? |
+| Measuring a company by profitability, stability, growth and financial position | Benjamin Graham, *The Intelligent Investor* | The basis of the five-part quantitative report |
 | Profitability, growth and safety as quality | Asness, Frazzini and Pedersen, *Quality Minus Junk* | The first three parts of the quantitative report |
 | Fear and turning-point signals | Larry Williams | The three stages on the card |
 
