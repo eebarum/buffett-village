@@ -29,6 +29,8 @@ def analyze(d, r=0.12):
     out.update(dollar_test=dollar, incremental_roe=raw)
     if len(ys) >= 6:  # 양 끝 3년 평균 (서로 겹치지 않을 때만)
         out["incremental_roe_3y_avg"] = (sum(ni[-3:]) - sum(ni[:3])) / 3 / kept
+    n = 3 if len(ys) >= 6 else 1
+    out["keep"] = {"from": fy[0], "to": fy[-1], "kept": kept, "mcap": [d["mcap_start"], d["mcap_end"]], "ni": [sum(ni[:n]) / n, sum(ni[-n:]) / n]}  # report.json의 judge.keep에 그대로 넣는다
     use = out.get("incremental_roe_3y_avg", raw)
     a, b = dollar >= 1, use >= r
     out["dollar_pass"], out["roe_pass"] = a, b

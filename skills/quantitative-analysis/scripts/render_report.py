@@ -13,6 +13,8 @@ report.json:
    "cover_worst":40, "cover_floor":4, "borrow_worst":0.10,   지금을 뺀 지난 10년 중 가장 낮았던 이자보상배율, 그 해에 넘어야 할 선(기본 4), 가장 높았던 빌린 돈 비율
    "capital":{"name":"CET1","now":0.109,"floor":0.10,"trend":[0.116,0.114,0.112,0.112,0.109], "floor_next":[0.105,"2027년 1월"], "base":18240, "mcap":3250, "unit":"억 달러"},   금융사만: 지금 자본비율, 그 회사가 지켜야 할 최소 비율, 최근 분기 흐름(오래된 것부터). 최소 비율의 1.1배 이상이면 넉넉함. base는 위험가중자산(보험은 요구자본), mcap은 같은 단위의 시가총액이고 넣으면 주주환원 여력이 나온다. floor_next는 곧 바뀔 최소 비율
    "dollar":1.35, "inc":0.084,            1달러 테스트, 증분 ROE
+   "keep":{"from":2020,"to":2025,"kept":100,"mcap":[300,435],"ni":[30,45],"unit":"억 원"},   자본배분 그림. capital_allocation.py가 찍어 주는 keep을 그대로 넣고 unit만 적는다. dollar, inc와 안 맞으면 멈춘다
+   "loss_years":[2020], "span":[2016,2025],   안전성 그림의 10년 적자 칸. 적자였던 해와 살펴본 첫 해·마지막 해
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
@@ -234,6 +236,12 @@ svg .rn{font-size:15px;font-weight:700;fill:var(--t)}svg .rv{font-size:14px;fill
 .kvs{margin-top:12px}.kvh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);padding-bottom:5px}
 svg text{font-size:12px;fill:var(--m)}svg .v{text-anchor:middle}svg .v.e{fill:var(--t);font-weight:700}.a{text-anchor:middle}svg .l{text-anchor:start;fill:var(--t);font-weight:700}
 .trk{height:12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,var(--card)) 22%,var(--tr) 22% 78%,color-mix(in srgb,var(--r) 20%,var(--card)) 78%);margin:32px 0 7px;position:relative}.trk i{position:absolute;top:-3px;width:2px;height:18px;background:var(--m)}.trk b{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}.trk em{position:absolute;bottom:17px;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}.bl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--m)}.bl span:nth-child(2){text-align:center}.bl span:last-child{text-align:right}.bd{margin:18px 0 0}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc{background:var(--tr);border-radius:14px;padding:12px 10px 10px;margin-top:12px}.mc>b{display:block;font-size:15px}.mc small{display:block;font-size:12px;color:var(--m)}.mc>p{margin:8px 0 0;font-size:12.5px}.mc>.ok,.mc>.bad{font-size:16px;font-weight:800;color:var(--g)}.mc>.bad{color:var(--r)}
+.cv{position:relative;display:flex;gap:7px;align-items:flex-end;height:122px;margin-top:8px;border-bottom:2px solid var(--m)}.cv>div{flex:1;text-align:center}.cv em{display:block;font-style:normal;font-size:13px;font-weight:800;margin-bottom:3px;white-space:nowrap}.cv i{display:block;border-radius:6px 6px 0 0;background:var(--m)}.cv .me i{background:var(--bd)}.cv .in i{background:color-mix(in srgb,var(--b) 32%,var(--card))}.cv s{position:absolute;left:0;right:0;border-top:2px dashed var(--r);z-index:1}
+.cn{display:flex;gap:7px;margin-top:5px}.cn span{flex:1;text-align:center;font-size:12px;line-height:1.3;color:var(--m)}.cn .me{color:var(--b);font-weight:700}
+.yr{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}.yr i{font-style:normal;text-align:center;padding:9px 0;border-radius:8px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--b) 20%,var(--card));color:var(--b)}.yr .bad{background:var(--r);color:#fff}
+.kt{margin-top:14px;border-radius:14px;padding:13px 14px;background:#191f28;color:#f9fafb;border:1px solid var(--l)}.kt span{display:block;font-size:12.5px;opacity:.8}.kt b{font-size:23px}
+.kp{display:grid;grid-template-columns:1.15fr 1fr;gap:0 16px;align-items:end}.kc{display:flex;gap:16px;align-items:flex-end;height:136px;border-bottom:2px solid var(--m)}.kc>div{flex:1;text-align:center}.kc em{display:block;font-style:normal;font-size:14px;font-weight:800;margin-bottom:3px}.kc i{display:block;background:color-mix(in srgb,var(--m) 38%,var(--card))}.kc div>i:first-of-type{border-radius:6px 6px 0 0}.kc .up{background:var(--bd)}.kr span{display:block;font-size:12.5px;line-height:1.5;color:var(--m)}.kr b{display:block;font-size:27px;line-height:1.3;color:var(--k)}
 .box{border-radius:12px;background:var(--tr);padding:12px 14px;margin-top:14px}.box p{margin:4px 0 0}"""
 
 
@@ -389,11 +397,64 @@ def render(d):
         top = max(x[1] for x in rows) or 1
         return '<div class="hbs">' + "".join(f'<div class="hb"><span>{a}</span><i><u style="width:{max(2, max(0, x) / top * 100):.0f}%;background:var(--{c})"></u></i><b>{pc(x)}</b></div>' for a, x, c in rows) + "</div>"
 
+    money = lambda x: _(f"{x:,.0f}" if abs(x) >= 10 else f"{x:,.1f}", f"{x:,.0f}" if abs(x) >= 10 else f"{x:,.1f}")
+
+    def cols(title, sub, vals, f, line=None, foot=""):
+        """최악의 해 · 지금 · 같은 업종을 세운 막대로 견준다."""
+        vals = [x for x in vals if x[1] is not None]
+        if len(vals) < 2:
+            return ""
+        top = max([x[1] for x in vals] + [line or 0]) or 1
+        h = lambda x: max(3, max(0, x) / top * 92)
+        return (f'<div class="mc"><b>{title}</b><small>{sub}</small><div class="cv">' + (f'<s style="bottom:{h(line):.0f}px"></s>' if line else "")
+                + "".join(f'<div class="{c}"><em>{f(x)}</em><i style="height:{h(x):.0f}px{";background:var(--r)" if line and x < line else ""}"></i></div>' for _n, x, c in vals)
+                + '</div><div class="cn">' + "".join(f'<span class="{c}">{n}</span>' for n, _x, c in vals) + f'</div><p class="s">{foot}</p></div>')
+
+    def safe():
+        """안전성 그림: 이자보상배수, 부채비율, 10년 적자."""
+        N = (_("최악의 해", "Worst year"), _("지금", "Now"), _("같은 업종", "Industry")); C = ("w", "me", "in")
+        out = ""
+        if not J.get("financial"):
+            debt = lambda x: None if x is None or x >= 1 else x / (1 - x) * 100
+            fl = J.get("cover_floor", 4)
+            cov = "" if J.get("no_interest") else cols(_("이자보상배수", "Interest cover"), _("번 돈이 이자의 몇 배", "Profit ÷ interest"), list(zip(N, (J.get("cover_worst"), J.get("cover"), ind.get("cover")), C)),
+                       lambda x: (f"{x:.0f}" if abs(x) >= 20 else f"{x:.1f}").replace("-", "−") + _("배", "x"), fl, _(f"높을수록 안전. 점선 {fl:g}배 밑이면 주의", f"Higher is safer. Below the {fl:g}x line is a warning"))
+            deb = cols(_("부채비율", "Debt"), _("내 돈 100원에 빚이 몇 원", "Debt per $100 of own money"), list(zip(N, (debt(J.get("borrow_worst")), debt(J.get("borrow")), debt(ind.get("borrow"))), C)),
+                       lambda x: _(f"{x:.0f}원", f"${x:.0f}"), None, _("낮을수록 안전. 이자 내는 빚만 센다", "Lower is safer. Counts only debt that bears interest"))
+            out = f'<div class="m2">{cov}{deb}</div>' if cov or deb else ""
+        a, z = J.get("span") or (None, None); bad = J.get("loss_years")
+        if a and bad is not None:
+            if J.get("losses") is not None and len(bad) != J["losses"]:
+                raise SystemExit("loss_years의 개수와 losses가 다르다")
+            out += (f'<div class="mc"><b>{_(f"{z-a+1}년 적자", f"Loss years in {z-a+1}")}</b><small>{_("손해 본 해가 있었나", "Did it ever lose money?")}</small><div class="yr">' + "".join(f'<i class="{"bad" if y in bad else ""}">{y % 100:02d}</i>' for y in range(a, z + 1))
+                    + f'</div><p class="{"bad" if bad else "ok"}">{_(f"적자 {len(bad)}번", f"{len(bad)} loss years")}</p></div>')
+        return out
+
+    def kept():
+        """자본배분 그림: 남긴 돈 → 시가총액·순이익이 늘어난 만큼 → 결과."""
+        q = J.get("keep")
+        if not q or J.get("dollar") is None or J.get("inc") is None:
+            return ""
+        K, (m0, m1), (n0, n1), u = q["kept"], q["mcap"], q["ni"], q.get("unit", "")
+        if abs((m1 - m0) / K - J["dollar"]) > max(.05, abs(J["dollar"]) * .03) or abs((n1 - n0) / K - J["inc"]) > .005:
+            raise SystemExit("keep의 숫자와 dollar, inc가 안 맞는다")
+        r = J.get("r", .12); Y = [_(f"{q['from']}년", str(q["from"])), _(f"{q['to']}년", str(q["to"]))]
+        def step(name, a, b, res, ok, line):
+            top = max(a, b, 0) or 1; h = lambda x: max(2, max(0, x) / top * 104); up = b - a
+            grow = f'<i class="up" style="height:{h(up):.0f}px"></i>' if up > 0 else ""
+            return (f'<h3>{name}</h3><div class="kp"><div class="kc"><div><em>{money(a)}</em><i style="height:{h(a):.0f}px"></i></div><div><em>{money(b)}</em>{grow}<i style="height:{h(min(a, b)):.0f}px"></i></div></div>'
+                    f'<div class="kr {"g" if ok else "r"}"><span>{_("늘어난 만큼", "Increase")} {"+" if up >= 0 else "−"}{money(abs(up))}<br>÷ {_("남긴 돈", "money kept")} {money(K)}</span><b>{res}</b><span>{line}</span></div>'
+                    f'<div class="cn"><span>{Y[0]}</span><span>{Y[1]}</span></div></div>')
+        return (f'<div class="kt"><span>{_(f"{q["to"]-q["from"]}년 동안 배당과 자사주를 빼고 회사에 남긴 돈", f"Kept in the business over {q["to"]-q["from"]} years, after dividends and buybacks")}</span><b>{money(K)}{_("", " ")}{tx(u)}</b></div>'
+                + step(_("시가총액(회사 전체의 값)이 얼마나 늘었나", "How much did market value grow?"), m0, m1, _(f"{J['dollar']:.1f}배", f"{J['dollar']:.1f}x"), J["dollar"] >= 1, _("1배를 넘으면 통과", "Above 1x passes"))
+                + step(_("순이익(1년에 번 돈)이 얼마나 늘었나", "How much did yearly profit grow?"), n0, n1, f"{J['inc']*100:.0f}%", J["inc"] >= r, _(f"바라는 {r*100:g}%를 넘으면 통과", f"Above your {r*100:g}% passes"))
+                + f'<p class="s">{_("단위는 ", "In ")}{tx(u)}{_(". 순이익은 처음과 마지막 3년 평균이에요.", ". Profit is the average of the first and last three years.")}</p>')
+
     o = f'<section class="c"><h1>{tx(d["name"])} {_("양적분석", "in numbers")}</h1>{cuts(d.get("code", "") + " · " + d.get("sub", ""))}<p class="ans">{tx(d["headline"])}</p></section>'
     o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><div class="hd"><b>{name(n)}</b>{chip(n[0])}</div><p class="s">{tx(secs[n[0]].get("summary", ""))}</p></a>' for n in NAMES) + "</div></section>"
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
-        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{room() if n[0] == "safety" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{safe() + room() if n[0] == "safety" else kept() if n[0] == "capital" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
     src = lambda n, u, t: (f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)) + (f" · {tx(t)}" if t else "")
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
@@ -447,6 +508,14 @@ def self_test():
     assert all("성장 반영선" in ruler(dict(lines={**P3, "tbvps": 100}, price=y, buy_line=125), 0) for y in (20, 95, 130, 900))
     d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
     cap = dict(name="CET1", now=.109, floor=.1, base=18240, mcap=3250, unit="억 달러", floor_next=[.105, "2027년 1월"])
+    pic = render({**d, "lang": "en", "judge": {**j, "inc": .15, "loss_years": [], "span": [2016, 2025], "keep": dict([("from", 2020), ("to", 2025)], kept=100, mcap=[300, 435], ni=[30, 45], unit="X")}})
+    assert all(x in pic for x in ('class="kt"', 'class="yr"', 'class="m2"')) and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", pic, flags=re.S)), "영어판에 한글"
+    for bad in (dict(keep=dict([("from", 2020), ("to", 2025)], kept=100, mcap=[300, 400], ni=[30, 45])), dict(loss_years=[2020], span=[2016, 2025])):
+        try:
+            render({**d, "judge": {**j, "inc": .15, **bad}})
+        except SystemExit:
+            continue
+        raise AssertionError(bad)
     fin = render({**d, "judge": {**j, "financial": True, "capital": cap}})
     assert "약 164억 달러" in fin and "약 73억 달러" in fin and "지켜야 할 선 위로" not in render(d)
     e = render({**d, "lang": "en"})
