@@ -72,12 +72,51 @@ In the two signal columns, the part before the slash belongs to the first stage 
 - For a bank that earns in several countries, use the country with the most loans.
 
 ## Forces that cut across industries
-For reference only. They don't set the stage.
+Never used as the main cycle of another industry. Add them only where the table "Cycles to watch alongside" says so. For El Niño, a rising index counts as Rising.
 | Force | Headline number | Industries affected | Where to look |
 |---|---|---|---|
 | Dollar | monthly average of the broad dollar index | commodities, emerging markets, exporters | [FRED DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) |
 | Yen | gap between US and Japanese 10-year yields | Japanese exporters, investments funded by borrowing yen | [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), Japan's [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm) |
+| Feed grain ⚗ | monthly average corn price. Soybean meal for reference only | livestock, eggs, grain and fertilizer companies | Maize in the [World Bank Pink Sheet](https://www.worldbank.org/commodities) |
 | El Niño, La Niña | NOAA's sea temperature index (RONI, ±0.5) | grains and feed, livestock, natural gas, hurricanes and insurance | [NOAA RONI](https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt) |
+
+## Cycles to watch alongside
+When several cycles affect a company, **draw only the main one large and add up to two from this table, one line each.** Neither the main nor the added cycles ever move the buy line. Good or bad in brackets means the effect on this company's profit **while that cycle is rising**. The table is **on trial**, chosen for this skill, and doesn't predict anything.
+
+| Main | Added 1 | Added 2 |
+|---|---|---|
+| Memory chips | **Corporate profits (US)** (good): the big tech companies that buy most memory have more to invest | **Dollar** (good): a company that sells in dollars and pays costs at home earns more |
+| Hogs (China) | **Feed grain** (bad): feed, over half the cost of raising a hog, gets dearer | **Consumer spending (China)** (good): people eat out and shop more, so more meat is sold |
+| Cattle, hogs, chicken (US) | **Feed grain** (bad): feed gets dearer | **Dollar** (bad): US meat costs more abroad, so exports fall |
+| Eggs (US) | **Feed grain** (bad): feed gets dearer | none |
+| Copper | **Property (China)** (good): homes need a lot of copper wire and pipe | **Dollar** (bad): it is priced in dollars, so a strong dollar weighs on it |
+| Lithium | **Consumer spending (China)** (good): spending recovers in the largest market for electric cars | none |
+| Crude oil | **Consumer spending (China)** (good): spending grows in a country that buys a lot of oil | **Dollar** (bad): it is priced in dollars, so a strong dollar weighs on it |
+| Natural gas (US) | **El Niño** (bad): winters in the northern US turn milder, so less gas is burned for heating | **Crude oil** (bad): more oil drilling brings up more gas with it, which weighs on the price |
+| Gold | **Dollar** (bad): a strong dollar weighs on a price set in dollars | **Credit (US)** (bad): when money is easy, fewer people look for safety |
+| Shipping | **Property (China)** (good): more iron ore to carry (dry bulk) | **Crude oil** (bad): ship fuel gets dearer |
+| Freight (US) | **Home building (US)** (good): more lumber, materials and furniture to move | **Crude oil** (bad): truck fuel gets dearer |
+| Banks (US, large) | **Credit (US)** (good): fewer borrowers fail, so losses shrink | **Corporate profits (US)** (good): companies borrow more and repay more easily |
+| Banks (US, small and regional) | **Credit (US)** (good): losses shrink | **Home building (US)** (good): local construction lending grows |
+| Banks (Korea) | **Credit (Korea)** (good): losses shrink | **Dollar** (bad): foreign-currency loans grow in won terms and lower the capital ratio |
+| Banks (Japan) | **Yen** (good): a wider rate gap weakens the yen, so profit earned abroad is worth more yen | none |
+| Banks (China) | **Property (China)** (good): bad property loans shrink | **Consumer spending (China)** (good): lending to households and shops recovers |
+| Banks (India) | **Crude oil** (bad): the country imports most of its oil, so prices and rates rise | none |
+| Reinsurance | **El Niño** (good): fewer Atlantic hurricanes mean fewer claims, though low losses also tend to push the next prices down | none |
+| Property and casualty insurance (commercial) | **Reinsurance** (bad): the cover the insurer buys gets dearer | **El Niño** (good): fewer Atlantic hurricanes mean fewer claims |
+| Property and casualty insurance (Korea) | **Reinsurance** (bad): the cover the insurer buys gets dearer | none |
+| Life insurance | **Credit (by country)** (good): losses on the corporate bonds it holds shrink | none |
+| Brokers | **Credit (by country)** (good): property loan losses shrink and more bonds are issued | none |
+| Home building (US) | **Credit (US)** (good): it is easier to borrow to buy and to build | none |
+| Property (China) | **Consumer spending (China)** (good): people can afford to buy | **Dollar** (bad): debt borrowed in dollars gets heavier |
+| Consumer spending (China) | **Property (China)** (good): people spend more when home prices rise | none |
+| Corporate profits (US) | **Credit (US)** (good): companies borrow cheaply to invest | **Dollar** (bad): profit earned abroad is worth fewer dollars |
+
+- **Add only what is in the table.** Don't pick new ones on the spot. Industries not listed here (credit, European banks) get no added cycle.
+- Set the added cycle's stage by the same method as above. If nothing under "Where to look" opens, write `No source` as its stage.
+- **Good or bad follows the direction now, not the stage.** If the last three-reading average is rising, use the word in brackets; if it is falling, reverse it. The stage can lag, because it needs the same reading twice. Reword the reason to match. Example: once corn starts to fall it is `Good` even if the stage is still `Near the top`: "feed gets cheaper, so raising a hog costs less".
+- **If the company's situation is the opposite, follow the company** (an exporter with large dollar debt, a company that sells grain) and give the reason.
+- El Niño affects crops differently by region: it tends to help soybeans and often hurts corn. For companies that buy feed, use the feed grain price instead.
 
 ## Industries not in the table
 Write a new row by asking "what raises and lowers supply, and how do price and profit follow", and **show it to the user first**.
@@ -90,5 +129,6 @@ Write a new row by asking "what raises and lowers supply, and how do price and p
 - `cycle.why`: the latest headline number and its date, why it is in that stage, and the supply clock, in plain words.
 - `cycle.signals`: signals for the current stage as `[name, on or off, why it matters to this company, latest value and date]`. Use true, false, or null if not found. The card shows words such as "Bottom signal / Not yet / Unknown". Write the name as a statement that is true when the signal is on.
 - `cycle.chart`: at least two years of **the headline number that set the stage**. Leave out missing months. Add `cost` for industries with a cost line. Without this chart nobody can check the stage.
+- `cycle.also`: up to two added cycles as `[name, stage, Good or Bad, one-line reason, latest value and date]`. The reason must show at once what gets dearer or cheaper, or what sells more or less, for this company.
 - `cycle.next`: one line on what would move it to the next stage.
 - Use industry numbers, not one company's. Give the source and date.

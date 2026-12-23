@@ -16,6 +16,7 @@ card.json:
  "lines":"lines.json", "signals":"signals.json",
   "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]],
           "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 2년치 이상, 못 구한 달은 뺀다. cost는 원가선이 있을 때만
+          "also":[["사료 곡물","내리막","좋음","사료값이 싸져 키우는 값이 줄어든다","옥수수 1톤 212달러(2026년 11월)"]],   같이 보는 사이클, 두 개까지. references/cycles.md의 표에 있는 것만
           "next":"다음 칸으로 가려면 무엇이 바뀌어야 하나 한 줄"}}
 
 steps의 셋째·넷째 값은 결론과 색이다. 색: g 좋음, o 보통·주의, r 나쁨, b 정보, n 모름·해당 없음. signals의 켜짐은 true, false, null(확인 불가).
@@ -149,6 +150,27 @@ def next_title(stage, en):
     return f"What would move it to {STAGES_EN[k].lower()}" if en else f"{STAGES[k]}{'으로' if k in (1, 3) else '로'} 가려면"
 
 
+def also(rows, en=False):
+    """같이 보는 사이클: [[이름, 칸, 좋음·나쁨, 이유, 값과 날짜], ...] 두 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
+    word = {"좋음": ("이 회사에 좋음", "Good for this company"), "나쁨": ("이 회사에 나쁨", "Bad for this company")}
+    word.update(Good=word["좋음"], Bad=word["나쁨"])
+    out = []
+    if len(rows or []) > 2:
+        raise SystemExit("cycle.also는 두 개까지다")
+    for name, stage, effect, why, *value in rows or []:
+        ko = stage_ko(stage)
+        if ko not in STAGES:   # 출처 없음
+            out.append([name, _none(stage, en), why, "", ""]); continue
+        if effect not in word:
+            raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음이나 나쁨이어야 한다")
+        out.append([name, STAGES_EN[STAGES.index(ko)] if en else ko, f"{word[effect][en]}: {why}", value[0] if value else "", ko])
+    return out
+
+
+def _none(stage, en):
+    return ("No source" if en else "출처 없음") if stage in ("출처 없음", "No source") else str(stage)
+
+
 def cycle_chart(c):
     """달(YYYY-MM)이나 분기(YYYY-Qn) 자료. 빠진 때는 자리를 비워 둔다."""
     rows = sorted([str(k), v] for k, v in (c or {}).get("rows", []) if v is not None)
@@ -275,7 +297,7 @@ def render(d):
     if c.get("stage") in STAGES:
         r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycMean=c.get("why", ""),
                  sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
-                 cycC=cycle_chart(c.get("chart")), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
+                 cycC=cycle_chart(c.get("chart")), subs=also(c.get("also"), en), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
     elif c.get("stage"):   # 출처 없음 · 확인 불가: 칸이 말없이 사라지지 않게 보여 준다
         r.update(cycNo=_("출처 없음", "No source") if c["stage"] in ("출처 없음", "No source") else str(c["stage"]), cycMean=c.get("why", ""))
