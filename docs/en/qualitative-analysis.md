@@ -71,7 +71,7 @@ Assume the reader has just started investing and is hearing of this company for 
 | Management and ordinary shareholders | Is management on my side? |
 | Final check | If I'm wrong, why? |
 
-**The value chain section must include**: ① one line of arrows from raw materials and equipment to the person who finally pays, with this company's place marked ② for each step, leading companies and what they keep out of every $100 of sales (same quarter, with source) ③ who sets the price and whose absence would stop everything ④ where the money may move in 3 to 5 years. Profit by segment within this company doesn't replace ① to ④.
+**The value chain section must include**: ① one line of arrows from raw materials and equipment to the person who finally pays, with this company's place marked ② **a table splitting the $100 the final customer pays across the steps**: pick one typical product, use `step | leading company | share of the $100 | source`, and make the shares add up to $100. Share = what the step receives minus what it pays the step before. Label estimates as estimates and group steps without data as `unknown`. Say whether the share is before or after wages and R&D. What each company keeps out of $100 of its own sales (operating margin) has a different denominator, so it can't replace this table; show it beside the table for reference only ③ who sets the price and whose absence would stop everything ④ where the money may move in 3 to 5 years. Profit by segment within this company doesn't replace ① to ④.
 
 **How to write**
 - Answer in the first sentence of each part, then give reasons, then the table. Never leave a table by itself.
