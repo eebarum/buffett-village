@@ -42,6 +42,11 @@ End with one line naming the yardstick for the next step, with the reason. **The
 | No moat, tangible assets produce the profit (shipping, steel, chemicals and so on) | P/TBV |
 | No moat, few tangible assets | None. Stop here and say why |
 | Moat, and book value also acts as a floor (much cash or assets) | Reverse DCF is the main one, P/TBV checks the floor |
+**When in doubt, ask who sets the price.** If the company does, use reverse DCF. If the market does, use P/TBV.
+- The market sets it: the product sells at the going rate whoever made it (hogs, steel, freight). Making it more cheaply means lower costs, not power over the price. If factories, farms or ships earn the profit, use P/TBV even with a cost moat.
+- The company sets it: customers stay even when it charges more than rivals (Coca-Cola), or it chooses to charge less (Costco).
+- Check it in the numbers: if margins held in the industry's worst year, the company sets the price. If it fell into losses along with the industry, the market does.
+
 If the moat is `not known yet`, calculate both and say `yardstick not settled`.
 
 ## Grades of evidence

@@ -16,6 +16,7 @@ Shows where the price stands under the rules. Speak of it as **a check against t
 - Use the yardstick chosen by `qualitative-analysis`. If there is none, choose here.
   - **P/TBV**: financial companies, or companies without a moat whose tangible assets produce the profit.
   - **Reverse DCF**: companies with a moat, whose profit comes from outside the balance sheet (brand, patents, licenses, store network).
+  - When in doubt, ask who sets the price. The company: reverse DCF. The market (sold at the going rate whoever made it): P/TBV, even with a cost advantage.
   - With neither a moat nor tangible assets, draw no price lines and say why.
 - Don't use P/TBV if TBV per share has been zero or negative for several years.
 - If the two methods disagree widely, write "The two methods disagree. Main one: ___" on the card.
