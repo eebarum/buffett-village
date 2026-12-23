@@ -17,5 +17,6 @@ Paths such as `references/five-forces.md` inside the rules are in the folder of 
 2. Script checks:
    ```
    python3 skills/quantitative-analysis/scripts/render_report.py --self-test
+   python3 skills/qualitative-analysis/scripts/render_quality.py --self-test
    ```
 3. Don't change formulas or thresholds without saying why in the pull request.

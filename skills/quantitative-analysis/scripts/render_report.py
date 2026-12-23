@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""정량분석 보고서 한 장을 만든다: 수익성 · 성장성 · 안전성 · 자본배분 · 가격.
+"""양적분석 보고서 한 장을 만든다: 수익성 · 성장성 · 안전성 · 자본배분 · 가격.
 칸 이름, 순서, 판정은 이 파일이 정한다. 숫자와 글은 report.json에서 온다.
   python3 render_report.py report.json --out report.html
   python3 render_report.py --self-test
@@ -44,7 +44,7 @@ def judge(j):
 
     def two(own, own_txt, peer, peer_txt):
         """own·peer: True/False/None(모름)"""
-        why = [own_txt[0 if own else 1] if own is not None else own_txt[2], peer_txt[0 if peer else 1] if peer is not None else ("업종 비교 안 함", "industry not compared")]
+        why = [(*(own_txt[0 if own else 1] if own is not None else own_txt[2]), own), (*(peer_txt[0 if peer else 1] if peer is not None else ("업종 비교 안 함", "industry not compared")), peer)]
         if own is None:
             return NA, why
         if peer is None:
@@ -57,7 +57,7 @@ def judge(j):
                         cmp_(a, ind.get("ret"), lambda x, y: x > y), (("업종보다 높음", "above the industry"), ("업종보다 낮음", "below the industry")))
     g = [x for x in (j.get("eps_g10"), j.get("eps_g5")) if x is not None]
     out["growth"] = two(None if len(g) < 2 else min(g) > inf, (("물가보다 빠름", "faster than inflation"), ("물가보다 느림", "slower than inflation"), ("성장률 확인 불가", "growth not verified")),
-                        cmp_(j.get("rev_g5"), ind.get("rev_g5"), lambda x, y: x > y), (("업종보다 빠름", "faster than the industry"), ("업종보다 느림", "slower than the industry")))
+                        cmp_(j.get("rev_g5"), ind.get("rev_g5"), lambda x, y: x > y), (("매출은 업종보다 빠름", "sales growing faster than the industry"), ("매출은 업종보다 느림", "sales growing slower than the industry")))
     loss = j.get("losses")
     if j.get("financial"):
         ok = j.get("capital_ok"); own = None if ok is None or loss is None else bool(ok and loss == 0)
@@ -85,17 +85,16 @@ def judge(j):
     out["safety"] = two(own, txt, peer, ptxt)
     d, i = j.get("dollar"), j.get("inc")
     if d is None or i is None:
-        out["capital"] = NA, [("유보이익이 작아 해석 불가", "too little kept profit to judge")]
+        out["capital"] = NA, [("유보이익이 작아 해석 불가", "too little kept profit to judge", None)]
     else:
-        out["capital"] = (WEAK, MIX, GOOD)[(d >= 1) + (i >= r)], [("1달러 테스트 통과", "passes the one-dollar test") if d >= 1 else ("1달러 테스트 미달", "fails the one-dollar test"),
-                                                                  ("유보이익 수익률 통과", "new money earns enough") if i >= r else ("유보이익 수익률 미달", "new money earns too little")]
+        out["capital"] = (WEAK, MIX, GOOD)[(d >= 1) + (i >= r)], [("1달러 테스트 통과", "passes the one-dollar test", True) if d >= 1 else ("1달러 테스트 미달", "fails the one-dollar test", False),
+                                                                  ("유보이익 수익률 통과", "new money earns enough", True) if i >= r else ("유보이익 수익률 미달", "new money earns too little", False)]
     p, b = j.get("price"), j.get("buy_line")
     if not p or not b:
-        out["price"] = NA, [("매수선 없음", "no buy line")]
+        out["price"] = NA, [("매수선 없음", "no buy line", None)]
     else:
-        gap = abs(p / b - 1) * 100
         out["price"] = (("싸다", "Cheap", "g") if p <= b else ("거의 제값", "Near fair", "o") if p <= b * 1.1 else ("비싸다", "Expensive", "r")), [
-            (f"매수선보다 {gap:.1f}% 아래", f"{gap:.1f}% below the buy line") if p <= b else (f"매수선보다 {gap:.1f}% 위", f"{gap:.1f}% above the buy line")]
+            ("매수선 아래", "below the buy line", True) if p <= b else ("매수선에 거의 옴", "close to the buy line", None) if p <= b * 1.1 else ("매수선 위", "above the buy line", False)]
     return out
 
 
@@ -125,8 +124,8 @@ def bars(xs, vs, col, top=None):
             continue
         h = max(1, abs(v) * k); y = z - h if v >= 0 else z
         s += f'<rect x="{X:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{COL[col] if v >= 0 else COL["r"]}"{dark if x == "TTM" else ""}/>'
-        if len(vs) <= 11:
-            s += f'<text class="v" x="{mid:.1f}" y="{(y - 6) if v >= 0 else y + h + 15:.1f}">{num(v)}</text>'
+        if len(vs) <= 11 or i == len(vs) - 1:
+            s += f'<text class="v{" e" if i == len(vs) - 1 else ""}" x="{mid:.1f}" y="{(y - 6) if v >= 0 else y + h + 15:.1f}">{num(v)}</text>'
     return f'<svg viewBox="0 0 {W} {z + low + (42 if low else 26):.0f}">{s}</svg>'
 
 
@@ -170,15 +169,18 @@ def block(b, en):
         return (f'<h3>{_("한 주당 순이익", "Earnings per share")}</h3>' + bars(b["years"], b["eps"], "b", top)
                 + f'<h3>{_("한 주당 주주이익 (실제로 남은 돈)", "Owner earnings per share (cash actually left)")}</h3>' + bars(b["years"], b["oe"], "g", top)
                 + f'<p class="s">{same}{tx(b.get("note", ""))}</p>')
+    if t == "table" and len(b["head"]) == 2:  # 두 칸 표는 왼쪽 이름, 오른쪽 값
+        h = b["head"]
+        return title + '<div class="kvs">' + (f'<div class="kvh"><span>{tx(h[0])}</span><span>{tx(h[1])}</span></div>' if any(h) else "") + "".join(f'<div class="kv"><span>{tx(x)}</span><b>{tx(y)}</b></div>' for x, y in b["rows"]) + "</div>" + note
     if t == "table":
         cell = lambda tag, r: "<tr>" + "".join(f"<{tag}>{tx(c)}</{tag}>" for c in r) + "</tr>"
         return title + f'<div class="tw"><table class="{"num" if b.get("num") else ""}">{cell("th", b["head"])}{"".join(cell("td", r) for r in b["rows"])}</table></div>' + note
     if t == "band":
         p = lambda v: 3 + 94 * min(1, max(0, (v - b["min"]) / ((b["max"] - b["min"]) or 1)))
         x = _("배", "x")
-        return (f'<div class="bd"><div class="s">{tx(b["title"])}</div><div class="trk"><i style="left:{p(b["med"]):.1f}%"></i><b style="left:{p(b["now"]):.1f}%"></b></div>'
+        return (f'<div class="bd"><div class="s">{tx(b["title"])}</div><div class="trk"><i style="left:{p(b["med"]):.1f}%"></i><b style="left:{p(b["now"]):.1f}%"></b><em style="left:{min(88, max(12, p(b["now"]))):.1f}%">{_("지금", "now")} {b["now"]:.1f}{x}</em></div>'
                 f'<div class="bl"><span>{_("가장 쌌을 때", "low")} {b["min"]:.1f}{x}</span><span>{_("보통", "usual")} {b["med"]:.1f}{x}</span><span>{_("가장 비쌌을 때", "high")} {b["max"]:.1f}{x}</span></div>'
-                + f'<p>{_("지금", "Now")} <b>{b["now"]:.1f}{x}</b> · ' + _(f'이 기간의 <b>{b["rank"]*100:.0f}%</b>가 지금보다 쌌거나 같았어요.', f'at or below today on <b>{b["rank"]*100:.0f}%</b> of days.') + '</p></div>')
+                + '<p class="s">' + _(f'이 기간의 <b>{b["rank"]*100:.0f}%</b>가 지금보다 쌌거나 같았어요.', f'At or below today on <b>{b["rank"]*100:.0f}%</b> of days.') + '</p></div>')
     if t in ("text", "note"):
         return f'<p class="{"s" if t == "note" else ""}">{tx(b["s"])}</p>'
     if t == "box":
@@ -188,17 +190,24 @@ def block(b, en):
     raise SystemExit("모르는 블록: " + t)
 
 
-CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#15171a);--card:light-dark(#fff,#1f2226);--t:light-dark(#191f28,#f1f3f5);--m:light-dark(#6b7684,#9aa3ad);--l:light-dark(#e5e8eb,#33383e);--b:light-dark(#3182f6,#5b9dff);--g:light-dark(#0f8a45,#3ecb7a);--r:light-dark(#d93a3f,#ff7a7d);--o:light-dark(#b85c00,#ffab57)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:720px;margin:auto;padding:20px 14px 40px}
-.c{background:var(--card);border-radius:20px;padding:22px 20px;margin:0 0 14px;scroll-margin-top:10px}h1{font-size:26px;margin:0 0 2px}h2{font-size:21px;margin:0 0 12px;line-height:1.4}h3{font-size:16px;margin:24px 0 8px}p{margin:10px 0}.s{color:var(--m);font-size:14px}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.hd h2{margin:0}.why{color:var(--t);font-size:14px;font-weight:600}.hd~.why{margin-top:6px}.ans{font-weight:700;font-size:17px;margin:12px 0}
-.ch{font-size:13px;font-weight:600;font-style:normal;padding:4px 10px;border-radius:99px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 14%,var(--card))}.g{--k:var(--g)}.o{--k:var(--o)}.r{--k:var(--r)}.n{--k:var(--m)}
-.ov a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--l);color:inherit;text-decoration:none;font-size:14.5px;line-height:1.45}.ov a:first-child{border:0}.ov b{font-size:16px}
-.tw{overflow-x:auto;margin:8px 0 12px}table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;color:var(--m);font-weight:500;font-size:13px}th,td{padding:9px 8px 9px 0;border-bottom:1px solid var(--l);vertical-align:top}.num th:not(:first-child),.num td:not(:first-child){text-align:right;white-space:nowrap;padding:9px 0 9px 8px}
-td b{white-space:nowrap}svg{width:100%;display:block}svg text{font-size:11.5px;fill:var(--m)}svg .v{fill:var(--t);font-weight:600;text-anchor:middle}.a{text-anchor:middle}svg .l{text-anchor:start}
-.trk{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--g),var(--l) 45%,var(--r));margin:14px 0 8px;position:relative}.trk i{position:absolute;top:-4px;width:2px;height:18px;background:var(--m)}.trk b{position:absolute;top:-5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--b);border:3px solid var(--card)}.bl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--m)}.bd{margin:18px 0}
-.box{border:1.5px solid var(--b);border-radius:14px;padding:14px 16px;margin-top:18px}.box p{margin:6px 0 0}ul{padding-left:20px;margin:6px 0}details{border-top:1px solid var(--l);margin-top:14px}summary{cursor:pointer;color:var(--b);padding:12px 0 4px;font-size:15px}
-@media(max-width:520px){.c{padding:20px 16px}.num{font-size:12.5px;letter-spacing:-.02em}.num th{font-size:11.5px}.num th:not(:first-child),.num td:not(:first-child){padding-left:5px}.ov a{grid-template-columns:1fr auto;gap:4px 10px}.ov span{grid-row:2;grid-column:1/3;color:var(--m)}}"""
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#101215);--card:light-dark(#fff,#1c1f24);--t:light-dark(#191f28,#eef0f3);--m:light-dark(#6b7684,#98a1ac);--l:light-dark(#e5e8eb,#2c3036);--tr:light-dark(#eef0f3,#2a2e34);--b:#3182f6;--bd:#1b64da;--g:light-dark(#0f8f47,#3ecb7a);--r:light-dark(#d93a3f,#ff7a7d);--o:light-dark(#c46a00,#ffb35c);--dot:#ff8a00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}main{max-width:460px;margin:auto;padding:12px 12px 32px}
+.c{background:var(--card);border-radius:18px;padding:18px 16px;margin:0 0 10px;scroll-margin-top:10px}h1{font-size:19px;margin:0 0 4px;line-height:1.4}h2{font-size:16px;margin:0;line-height:1.4}h3{font-size:14px;margin:18px 0 6px}p{margin:8px 0;text-wrap:pretty}.s{color:var(--m);font-size:13px}.s p,p.s{line-height:1.5}
+.ln{display:flex;flex-wrap:wrap;column-gap:14px}.ans{font-weight:700;font-size:17px;line-height:1.45;margin:10px 0 2px;text-wrap:balance}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.ch{flex:none;font-size:12px;font-weight:600;font-style:normal;padding:3px 9px;border-radius:99px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 13%,var(--card))}.g{--k:var(--g)}.o{--k:var(--o)}.r{--k:var(--r)}.n{--k:var(--m)}
+.it{padding:12px 0;border-top:1px solid var(--l)}.it:first-child{border-top:0}.it:last-child{padding-bottom:0}.it b.h{font-size:14.5px}.it p{margin:4px 0 0}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid var(--l)}.kv span{flex:none;max-width:58%;color:var(--m)}.kv b{text-align:right;text-wrap:balance}
+.q{padding:10px 0;border-top:1px solid var(--l)}.q:first-child{border-top:0}.q:last-child{padding-bottom:0}.q span{display:block;font-size:12.5px;color:var(--m);margin-bottom:1px}
+svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{margin:4px 0;text-wrap:pretty}details{border-top:1px solid var(--l);margin-top:14px}summary{cursor:pointer;color:var(--b);padding:11px 0 2px;font-size:13.5px}a{color:var(--b)}
+.why{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:10px;font-size:13px}.why span:before{content:"●";color:var(--k);font-size:9px;margin-right:5px;vertical-align:1.5px}
+.big{margin-top:12px}.big b{display:block;font-size:28px;line-height:1.25;letter-spacing:-.01em}.txt{margin:10px 0 0}
+.ov a{display:block;color:inherit;text-decoration:none;padding:11px 0;border-top:1px solid var(--l)}.ov a:first-child{border:0}.ov a:last-child{padding-bottom:0}.ov p{margin:2px 0 0}
+.hb{display:grid;grid-template-columns:112px 1fr 52px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hb i{height:10px;background:var(--tr);border-radius:5px;overflow:hidden}.hb i u{display:block;height:100%;border-radius:5px}.hb b{text-align:right}.hbs{margin:14px 0 4px}
+.tw{overflow-x:auto;margin:12px 0 0}table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--m);font-weight:500;font-size:12.5px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--l);vertical-align:top}tr:last-child td{border-bottom:0}.num th:not(:first-child),.num td:not(:first-child){text-align:right;white-space:nowrap;padding:8px 0 8px 6px}.num td:nth-child(2){font-weight:700}
+.kvs{margin-top:12px}.kvh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);padding-bottom:5px}
+svg text{font-size:12px;fill:var(--m)}svg .v{text-anchor:middle}svg .v.e{fill:var(--t);font-weight:700}.a{text-anchor:middle}svg .l{text-anchor:start;fill:var(--t);font-weight:700}
+.trk{height:12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,var(--card)) 22%,var(--tr) 22% 78%,color-mix(in srgb,var(--r) 20%,var(--card)) 78%);margin:32px 0 7px;position:relative}.trk i{position:absolute;top:-3px;width:2px;height:18px;background:var(--m)}.trk b{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}.trk em{position:absolute;bottom:17px;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}.bl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--m)}.bl span:nth-child(2){text-align:center}.bl span:last-child{text-align:right}.bd{margin:18px 0 0}
+.box{border-radius:12px;background:var(--tr);padding:12px 14px;margin-top:14px}.box p{margin:4px 0 0}"""
 
 
 def render(d):
@@ -209,15 +218,50 @@ def render(d):
     if miss:
         raise SystemExit("빠진 칸: " + ", ".join(miss))
     chip = lambda k: f'<em class="ch {v[k][0][2]}">{_(v[k][0][0], v[k][0][1])}</em>'
-    why = lambda k: '<div class="why">' + " · ".join(tx(_(*w)) for w in v[k][1]) + "</div>"
+    why = lambda k: '<div class="why">' + "".join(f'<span class="{"n" if w[2] is None else "g" if w[2] else "r"}">{tx(_(w[0], w[1]))}</span>' for w in v[k][1]) + "</div>"
     name = lambda n: _(n[1], n[3])
-    o = f'<section class="c"><h1>{tx(d["name"])} {_("정량분석", "in numbers")}</h1><div class="s">{tx(d.get("code", ""))} · {tx(d.get("sub", ""))}</div><p class="ans">{tx(d["headline"])}</p></section>'
-    o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><b>{name(n)}</b><span>{why(n[0])}{tx(secs[n[0]].get("summary", ""))}</span>{chip(n[0])}</a>' for n in NAMES) + "</div></section>"
+    J, ind = d["judge"], d["judge"].get("industry") or {}
+    pc = lambda x: f"{x*100:.1f}%"
+    cuts = lambda s: '<div class="s ln">' + "".join(f"<span>{tx(x)}</span>" for x in str(s).split(" · ") if x.strip()) + "</div>"
+
+    def big(k):
+        """칸마다 가장 먼저 볼 숫자 하나. 판정에 쓴 값을 그대로 보여 준다."""
+        lab = val = None
+        if k == "profit" and J.get("ret") is not None:
+            lab, val = _("주주 돈으로 1년에 번 비율 (ROE)", "Return on shareholders' money (ROE)") if J.get("financial") else _("장사에 넣은 돈으로 1년에 번 비율 (ROIC)", "Return on money in the business (ROIC)"), pc(J["ret"])
+        elif k == "growth" and None not in (J.get("eps_g10"), J.get("eps_g5")):  # 판정은 둘 중 느린 쪽으로 한다
+            g, five = min(J["eps_g10"], J["eps_g5"]), J["eps_g5"] < J["eps_g10"]
+            lab, val = _("한 주당 순이익, ", "Earnings per share, ") + (_("최근 5년 동안", "last 5 years") if five else _("10년 동안", "10 years")), _(f"연 {pc(g)}", f"{pc(g)} a year").replace("-", "−")
+        elif k == "safety" and not J.get("financial"):
+            if J.get("no_interest"):
+                lab, val = _("내야 할 이자", "Interest to pay"), _("없음", "None")
+            elif J.get("cover_worst") is not None:
+                lab, val = _("가장 나빴던 해에 번 돈은 이자의", "Interest cover in the worst year"), f"{J['cover_worst']:.1f}{_('배', 'x')}".replace("-", "−")
+        elif k == "capital" and J.get("dollar") is not None and J.get("inc") is not None:
+            lab, val = _("회사 값이 늘어난 만큼은 남긴 돈의", "Value added per $1 kept"), _(f"{J['dollar']:.2f}배", f"${J['dollar']:.2f}")
+        elif k == "price" and J.get("price") and J.get("buy_line"):
+            g = J["buy_line"] / J["price"] - 1
+            lab, val = _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
+        return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' if val else ""
+
+    def compare(k):
+        """이 회사, 업종, 바라는 선을 막대로 견준다."""
+        me = _("이 회사", "This company")
+        rows = {"profit": [(me, J.get("ret"), "b"), (_("업종", "Industry"), ind.get("ret"), "m"), (_("내가 바라는 선", "My required return"), J.get("r", .12), "dot")],
+                "growth": [(_("최근 5년", "Last 5 years"), J.get("eps_g5"), "b"), (_("10년", "10 years"), J.get("eps_g10"), "b"), (_("물가", "Inflation"), J.get("inflation", .03), "dot")]}.get(k, [])
+        rows = [x for x in rows if x[1] is not None]
+        if len(rows) < 2:
+            return ""
+        top = max(x[1] for x in rows) or 1
+        return '<div class="hbs">' + "".join(f'<div class="hb"><span>{a}</span><i><u style="width:{max(2, max(0, x) / top * 100):.0f}%;background:var(--{c})"></u></i><b>{pc(x)}</b></div>' for a, x, c in rows) + "</div>"
+
+    o = f'<section class="c"><h1>{tx(d["name"])} {_("양적분석", "in numbers")}</h1>{cuts(d.get("code", "") + " · " + d.get("sub", ""))}<p class="ans">{tx(d["headline"])}</p></section>'
+    o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><div class="hd"><b>{name(n)}</b>{chip(n[0])}</div><p class="s">{tx(secs[n[0]].get("summary", ""))}</p></a>' for n in NAMES) + "</div></section>"
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
-        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{why(n[0])}<p class="ans">{tx(s["answer"])}</p>{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
     if d.get("handoff"):
-        o += f'<section class="c"><h2>{_("매수매도분석으로 넘기는 것", "Handed to the buy/sell card")}</h2>' + block({"t": "table", "head": [_("무엇", "What"), _("값", "Value")], "rows": d["handoff"]}, en) + "</section>"
+        o += f'<section class="c"><h2>{_("매수매도분석으로 넘기는 것", "Handed to the buy/sell card")}</h2>' + block({"t": "table", "head": ["", ""], "rows": d["handoff"]}, en) + "</section>"
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
@@ -227,7 +271,7 @@ def render(d):
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
     o += (f'<section class="c"><h2>{_("아직 모르는 것", "Not known yet")}</h2>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
           f'<p class="s">{_("투자 권유가 아니라 공시 숫자를 점검한 결과예요.", "This is a check of reported numbers, not investment advice.")}</p></section>')
-    return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("정량분석", "in numbers")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
+    return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("양적분석", "in numbers")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
 
 
 def self_test():
