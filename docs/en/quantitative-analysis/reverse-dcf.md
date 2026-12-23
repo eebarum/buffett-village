@@ -1,7 +1,7 @@
 # Reverse DCF
 The user sets the required return r. 10%, 12% and 14% below are the example for r = 12% (r−2 points, r, r+2 points).
 Model: discounting **owner earnings per share (C0)**. This isn't company FCFF with WACC; the return on equity r is 10%, 12% or 14% (default 12%). Taxes, fees and currency changes aren't forecast.
-- C0 is **final OE divided by shares outstanding at the current price**, starting from net income, with depreciation and non-cash adjustments, after all capex, working capital and lease principal. Latest TTM first; otherwise the latest final year, marked as such. If the part belonging to minorities is unclear, use a simplified value only.
+- C0 is **Greenwald owner earnings per share** (SKILL.md 6-1): normal net income + attributable D&A − **maintenance capex** − lease principal, divided by weighted average diluted shares. Growth capex and increases in working capital are not subtracted here. The cost of growing is taken out once, through g ÷ ROIC in the formula below. Latest TTM first; otherwise the latest final year, marked as such. If the part belonging to minorities is unclear, use a simplified value only.
 - If C0 ≤ 0 or key components are missing, the model doesn't apply, or only simple sensitivity is shown. Growth of sales or EPS isn't the same as growth of owner earnings.
 - For t = 1..10, C_t = C_(t−1) × (1+g), owners' share = C_t × (1 − max(g,0) ÷ ROIC). TV10 = C10 × (1+gT) × (1 − gT ÷ ROIC) ÷ (r − gT). P0 = Σ (owners' share ÷ (1+r)^t) + TV10 ÷ (1+r)^10. Same formula as the buy-sell buy line.
 - Terminal growth gT = 3% by default, 0% for reference (not a forecast for the company). The user can set it. r > gT. Terminal cash flow is at the end of year 10, and the first payment comes after one year.
