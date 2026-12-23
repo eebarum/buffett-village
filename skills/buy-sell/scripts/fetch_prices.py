@@ -6,6 +6,9 @@ python3 fetch_prices.py 069500.KS --market 069500.KS --out data/
 import argparse, datetime as dt, json, os, time, urllib.parse, urllib.request
 
 
+ALT = {"000300.SS": "510300.SS"}  # CSI300 지수 → CSI300 ETF
+
+
 def chart(sym, rng, itv):
     u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={itv}"
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
@@ -14,7 +17,8 @@ def chart(sym, rng, itv):
     rows = []
     for t, h, l, c in zip(r["timestamp"], q["high"], q["low"], q["close"]):
         if None not in (h, l, c):
-            d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()  # 거래소 현지 날짜
+            # 거래소 현지 날짜. 월봉 시각은 그 달 1일 0시라, 서머타임이 끼면 지난달로 밀리므로 반나절을 더한다
+            d = dt.datetime.fromtimestamp(t + off + (43200 if itv == "1mo" else 0), dt.timezone.utc).date()
             rows.append((d, h, l, c))
     # 장이 아직 안 끝난 오늘 값은 종가가 아니므로 뺀다
     reg = r["meta"].get("currentTradingPeriod", {}).get("regular", {})
@@ -38,6 +42,12 @@ if __name__ == "__main__":
     last = dt.date.today()
     # 아직 끝나지 않은 이번 달은 뺀다
     monthly = {str(month_end(d)): c for d, _, _, c in chart(a.symbol, "10y", "1mo") if month_end(d) < last}
-    for name, v in (("daily", daily), ("monthly", list(monthly.items())), ("market", day(a.market))):
+    market = day(a.market)
+    if len(market) < 100 and a.market in ALT:  # Yahoo가 지난 값을 주지 않는 지수는 그 지수를 따라가는 ETF로 대신한다
+        print(a.market, "지난 값이 없어", ALT[a.market], "로 대신함")
+        market = day(ALT[a.market])
+    if not daily or not monthly or not market:
+        raise SystemExit("주가를 받지 못함: 심볼을 확인하거나 잠시 뒤 다시 시도")
+    for name, v in (("daily", daily), ("monthly", list(monthly.items())), ("market", market)):
         json.dump(v, open(os.path.join(a.out, name + ".json"), "w"))
         print(name, len(v), "개", v[0][0], "~", v[-1][0])
