@@ -17,6 +17,7 @@ card.json:
   "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]],
           "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 2년치 이상, 못 구한 달은 뺀다. cost는 원가선이 있을 때만
           "also":[["사료 곡물","내리막","좋음","사료값이 싸져 키우는 값이 줄어든다","옥수수 1톤 212달러(2026년 11월)"]],   같이 보는 사이클, 두 개까지. references/cycles.md의 표에 있는 것만
+          역DCF 회사는 stage 없이 also를 세 개까지 넣고 영향이 가장 큰 것을 맨 앞에 둔다. 근거는 "lead":{"why":"...","hits":[6,9]}, 맨 앞 것의 그래프는 chart
           "next":"다음 칸으로 가려면 무엇이 바뀌어야 하나 한 줄"}}
 
 steps의 셋째·넷째 값은 결론과 색이다. 색: g 좋음, o 보통·주의, r 나쁨, b 정보, n 모름·해당 없음. signals의 켜짐은 true, false, null(확인 불가).
@@ -151,25 +152,35 @@ def next_title(stage, en):
     return f"What would move it to {STAGES_EN[k].lower()}" if en else f"{STAGES[k]}{'으로' if k in (1, 3) else '로'} 가려면"
 
 
-def also(rows, en=False):
-    """같이 보는 사이클: [[이름, 칸, 좋음·나쁨, 이유, 값과 날짜], ...] 두 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
-    word = {"좋음": ("좋음", "Good", "g"), "나쁨": ("나쁨", "Bad", "r")}
-    word.update(Good=word["좋음"], Bad=word["나쁨"])
+def also(rows, en=False, most=2):
+    """같이 보는 사이클: [[이름, 칸, 좋음·나쁨·제자리, 이유, 값과 날짜], ...] 메인이 있으면 두 개, 역DCF는 세 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
+    word = {"좋음": ("좋음", "Good", "g"), "나쁨": ("나쁨", "Bad", "r"), "제자리": ("제자리", "Flat", "n")}
+    word.update(Good=word["좋음"], Bad=word["나쁨"], Flat=word["제자리"])
     out = []
-    if len(rows or []) > 2:
-        raise SystemExit("cycle.also는 두 개까지다")
+    if len(rows or []) > most:
+        raise SystemExit(f"cycle.also는 {most}개까지다")
     for name, stage, effect, why, *value in rows or []:
         ko = stage_ko(stage)
         if ko not in STAGES:   # 출처 없음
             out.append([name, _none(stage, en), why, "", "", "n"]); continue
         if effect not in word:
-            raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음이나 나쁨이어야 한다")
+            raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음, 나쁨, 제자리 중 하나여야 한다")
         out.append([name, word[effect][en], why, value[0] if value else "", ko, word[effect][2]])
     return out
 
 
 def _none(stage, en):
     return ("No source" if en else "출처 없음") if stage in ("출처 없음", "No source") else str(stage)
+
+
+def lead_line(c, en):
+    """영향이 가장 큰 보조에 붙이는 근거 한 줄. lead = {"why": ..., "hits": [맞은 해, 견준 해]}"""
+    k = c.get("lead") or {}
+    h = k.get("hits")
+    n = "" if not h else (f"Profit growth moved the same way in {h[0]} of {h[1]} years" if en else f"견준 {h[1]}년 가운데 {h[0]}년은 영업이익도 같은 쪽으로 움직였다")
+    if h and h[0] * 2 <= h[1]:
+        n += ". No clear link" if en else ". 뚜렷한 관계는 아니다"
+    return [x for x in (k.get("why"), n) if x]
 
 
 def cycle_chart(c):
@@ -196,6 +207,8 @@ def render(d):
     dcf, won = L["mode"] == "역DCF", cur in WON
     num = lambda v: None if v is None else round(v) if won else round(v, 2)
     c = dict(d.get("cycle") or {})
+    if dcf and c.get("stage"):
+        raise SystemExit("역DCF 회사에는 메인 사이클(cycle.stage)을 넣지 않는다. cycle.also에 보조를 세 개까지 넣는다")
     if c.get("stage"):
         c["stage"] = stage_ko(c["stage"])
     stage = STAGES_EN[STAGES.index(c["stage"])] if en and c.get("stage") in STAGES else c.get("stage")
@@ -302,6 +315,9 @@ def render(d):
                  sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
                  cycC=cycle_chart(c.get("chart")), subs=also(c.get("also"), en), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
+    elif dcf and c.get("also"):
+        r.update(alone=True, subs=also(c["also"], en, 3), lead=lead_line(c, en), cycC=cycle_chart(c.get("chart")),
+                 cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "Cycles are context only. They never move the buy lines")])
     elif c.get("stage"):   # 출처 없음 · 확인 불가: 칸이 말없이 사라지지 않게 보여 준다
         r.update(cycNo=_("출처 없음", "No source") if c["stage"] in ("출처 없음", "No source") else str(c["stage"]), cycMean=c.get("why", ""))
     req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
@@ -347,7 +363,9 @@ def text_en(d):
         out.append("  " + " · ".join(f"{DCF[i-1][1]} {money(v, cur)} ({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · you decide where to buy")
     out.append(f'  {"Growth-adjusted buy line" if L.get("adjusted") else "Nearest buy line (record pace)" if L["mode"] == "역DCF" else "Buy line"} {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · now below the buy line" if L["buy_ok"] else " · now above the sell line" if L["sell_ok"] else f' · must fall {-L["gap_buy"]*100:.0f}% more to reach the buy line'))
-    if c:
+    if c and L["mode"] == "역DCF":
+        out += [("  Matters most " if i == 0 else "  Also watch ") + f"{a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for i, a in enumerate(also(c.get("also"), True, 3))]
+    elif c:
         now = stage_ko(c["stage"])
         out.append("  Industry cycle: " + (" → ".join(f"[●{e}]" if k == now else e for k, e in zip(STAGES, STAGES_EN)) + " → (repeats)" if now in STAGES else now))
         out += [f"    Also watch {a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for a in also(c.get("also"), True)]
@@ -376,7 +394,9 @@ def text(d):
         out.append("  " + " · ".join(f"{DCF[i-1][0]} {money(v, cur)}({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · 어디서 살지는 직접 정한다")
     out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + ((" · 지금 이 선 아래" if L["mode"] == "역DCF" else " · 지금 매수선 아래") if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · {"이 선" if L["mode"] == "역DCF" else "매수선"}까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
-    if d.get("cycle"):
+    if d.get("cycle") and L["mode"] == "역DCF":
+        out += [("  영향이 가장 큰 사이클 " if i == 0 else "  같이 보는 사이클 ") + f"{a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for i, a in enumerate(also(d["cycle"].get("also"), False, 3))]
+    elif d.get("cycle"):
         now = stage_ko(d["cycle"]["stage"])
         out.append("  업종 사이클: " + (" → ".join(f"[●{x}]" if x == now else x for x in STAGES) + " → (다시 처음)" if now in STAGES else now))
         out += [f"    같이 보는 사이클 {a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for a in also(d["cycle"].get("also"))]

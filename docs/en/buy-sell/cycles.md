@@ -72,16 +72,21 @@ In the two signal columns, the part before the slash belongs to the first stage 
 - For a bank that earns in several countries, use the country with the most loans.
 
 ## Forces that cut across industries
-Never used as the main cycle of another industry. Add them only where the table "Cycles to watch alongside" says so. For El Niño, a rising index counts as Rising.
+Never used as the main cycle of another industry. Add them only where the table "Cycles to watch alongside" says so, or to a reverse-DCF company. For consumer spending, look at whether the published growth rate is getting bigger or smaller. For El Niño, a rising index counts as Rising.
 | Force | Headline number | Industries affected | Where to look |
 |---|---|---|---|
+| Household wealth (US) ⚗ | net worth of US households (stocks and homes minus debt), year on year (quarterly) | luxury goods, yachts, premium travel: things the rich buy | [FRED TNWBSHNO](https://fred.stlouisfed.org/series/TNWBSHNO). Federal Reserve data, two to three months late |
+| Consumer spending (US) ⚗ | retail and food service sales, year on year (monthly) | companies selling to US consumers | [FRED RSAFS](https://fred.stlouisfed.org/series/RSAFS). Original data: US Census Bureau |
+| Consumer spending (Korea) ⚗ | retail sales index, year on year (monthly) | companies selling to Korean consumers | Ministry of Data and Statistics, industrial activity report ([release list](https://eiec.kdi.re.kr/policy/materialList.do)) |
+| Consumer spending (euro area) ⚗ | retail sales volume, year on year (monthly) | companies selling to European consumers | [Eurostat sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/default/table) |
+| Consumer spending (Japan) ⚗ | retail sales value, year on year (monthly) | companies selling to Japanese consumers | Japan's [METI Current Survey of Commerce](https://www.meti.go.jp/statistics/tyo/syoudou/) |
 | Dollar | monthly average of the broad dollar index | commodities, emerging markets, exporters | [FRED DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) |
 | Yen | gap between US and Japanese 10-year yields | Japanese exporters, investments funded by borrowing yen | [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), Japan's [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm) |
 | Feed grain ⚗ | monthly average corn price. Soybean meal for reference only | livestock, eggs, grain and fertilizer companies | Maize in the [World Bank Pink Sheet](https://www.worldbank.org/commodities) |
 | El Niño, La Niña | NOAA's sea temperature index (RONI, ±0.5) | grains and feed, livestock, natural gas, hurricanes and insurance | [NOAA RONI](https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt) |
 
 ## Cycles to watch alongside
-When several cycles affect a company, **draw only the main one large and add up to two from this table, one line each.** Neither the main nor the added cycles ever move the buy line. Good or bad in brackets means the effect on this company's profit **while that cycle is rising**. The table is **on trial**, chosen for this skill, and doesn't predict anything.
+This part is for P/TBV companies; for reverse DCF see the next part. When several cycles affect a company, **draw only the main one large and add up to two from this table, one line each.** Neither the main nor the added cycles ever move the buy line. Good or bad in brackets means the effect on this company's profit **while that cycle is rising**. The table is **on trial**, chosen for this skill, and doesn't predict anything.
 
 | Main | Added 1 | Added 2 |
 |---|---|---|
@@ -118,17 +123,34 @@ When several cycles affect a company, **draw only the main one large and add up 
 - **If the company's situation is the opposite, follow the company** (an exporter with large dollar debt, a company that sells grain) and give the reason.
 - El Niño affects crops differently by region: it tends to help soybeans and often hurts corn. For companies that buy feed, use the feed grain price instead.
 
+## Cycles for a reverse-DCF company
+A company measured by reverse DCF sets its own prices, so it gets **no main cycle.** Add up to three cycles instead and put **the one that matters most first.** The three buy lines never move. The cycles only hint at when a cheap price might come. This method is on trial too.
+
+1. **Ask three questions and pick one row for each.** Use only rows from the two tables above (industries, and forces that cut across industries). Leave a question empty if no row fits.
+
+| Question | Answer | Row to add |
+|---|---|---|
+| Where does it sell most? | the country with the most sales | that country's consumer spending. If the company reports regions only, the largest country in the largest region |
+| Who buys? | the rich / companies / people who build or buy homes / ordinary people | Household wealth (US) / Corporate profits (US) / Home building (US) / leave empty (same as the first question) |
+| What shakes profit? | over half of sales come in foreign money / one raw material costs over 10% of sales | Dollar (Yen for a Japanese company) / that raw material. If both, the one that is the larger share of sales |
+
+2. **Numbers decide which comes first.** Give `scripts/lead_cycle.py` ten years of operating profit, each cycle's yearly growth, and the share it touches (that country's sales, or that cost, divided by total sales). It counts the years in which profit growth sped up or slowed down together with the cycle. Within one year of the best count, the larger share goes first. Don't reorder by feel.
+3. If even the first one matches half the years or fewer, the card says "No clear link". Drinks and household goods, which barely notice a recession, often come out this way, and that is worth knowing.
+4. Set the stage and Good or Bad by the rules above. If the last three-reading average hardly moves, write `Flat` instead of Good or Bad.
+
+Example: Hermès earns 42% of sales in Asia outside Japan, and China has the most stores there (2025 report). With Consumer spending (China), Household wealth (US) and Dollar, profit growth moved the same way in 6, 6 and 4 of the nine years 2017 to 2025. The first two tie, so Consumer spending (China), which touches the larger share, goes first.
+
 ## Industries not in the table
 Write a new row by asking "what raises and lowers supply, and how do price and profit follow", and **show it to the user first**.
 - The headline number is one number that moves company profits most, comes out monthly, and can be checked in an official source.
 - Industries people often ask about, such as chemicals, steel, shipbuilding and construction, aren't in the table yet. New rows can be added.
-- Don't set a stage for companies without a clear cycle, such as brands, games and store networks.
+- Don't set a main stage for companies without a clear cycle, such as brands, games and store networks. If they are measured by reverse DCF, add only the cycles described above.
 
 ## On the card
 - `cycle.stage` takes one of the four common stage names exactly. The circle needs it.
 - `cycle.why`: the latest headline number and its date, why it is in that stage, and the supply clock, in plain words.
 - `cycle.signals`: signals for the current stage as `[name, on or off, why it matters to this company, latest value and date]`. Use true, false, or null if not found. The card shows words such as "Bottom signal / Not yet / Unknown". Write the name as a statement that is true when the signal is on.
 - `cycle.chart`: at least two years of **the headline number that set the stage**. Leave out missing months. Add `cost` for industries with a cost line. Without this chart nobody can check the stage.
-- `cycle.also`: up to two added cycles as `[name, stage, Good or Bad, one-line reason, latest value and date]`. The badge shows only Good or Bad; the stage is the orange dot in the small drawing. The reason must show at once what gets dearer or cheaper, or what sells more or less, for this company.
+- `cycle.also`: up to two added cycles as `[name, stage, Good, Bad or Flat, one-line reason, latest value and date]`. **A reverse-DCF company takes up to three, without `cycle.stage`**, in the order `lead_cycle.py` gives. Put the evidence for the first in `cycle.lead` as `{"why": the share it touches, "hits": [years matched, years compared]}` and its two-year chart in `cycle.chart`. The badge shows only Good or Bad; the stage is the orange dot in the small drawing. The reason must show at once what gets dearer or cheaper, or what sells more or less, for this company.
 - `cycle.next`: one line on what would move it to the next stage.
 - Use industry numbers, not one company's. Give the source and date.

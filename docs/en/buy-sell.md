@@ -71,9 +71,11 @@ Follow `references/sources.md` of `quantitative-analysis` for where each number 
 - If growth is at or above ROIC, the script refuses to calculate. Recheck the record or the ROIC.
 
 ## 5. Industry cycle
-Only for companies that ride a cycle. Where there is no clear industry cycle (brands, games, store networks), leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. If other cycles matter too, add up to two from the table "Cycles to watch alongside" as `cycle.also`. Look up fresh numbers each time, but never change what is looked at or where. Use the source in the "Where to look" column first. For an industry not in the table, write a new row the same way and show it to the user first.
+**A reverse-DCF company gets no main cycle but up to three added ones.** Pick them with the three questions in "Cycles for a reverse-DCF company" in `references/cycles.md`, and let `scripts/lead_cycle.py` put the one that matters most first. The rest of this part is for P/TBV companies.
+
+Only for companies that ride a cycle. Where there is no clear industry cycle, leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. If other cycles matter too, add up to two from the table "Cycles to watch alongside" as `cycle.also`. Look up fresh numbers each time, but never change what is looked at or where. Use the source in the "Where to look" column first. For an industry not in the table, write a new row the same way and show it to the user first.
 - Split financial companies into banks (by country, and large or small in the US), property and casualty, life, reinsurance and brokers. Say so when a row marked ⚗ is still on trial.
-- Always include the two-year chart of the headline number (`cycle.chart`) and what would move it to the next stage (`cycle.next`).
+- For P/TBV companies always include the two-year chart of the headline number (`cycle.chart`) and what would move it to the next stage (`cycle.next`).
 
 ## 6. Three stages to buy and sell: `scripts/signals.py`
 | | Buy | Sell (looked at only above the sell line) |
