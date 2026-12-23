@@ -22,7 +22,7 @@ Answer in the language the user writes in. The rules in these skills are written
 | 매수 1·2·3차 (역DCF만) | Buy 1 · 2 · 3 (reverse DCF only) | three levels, Buy 1 being the actual buy line |
 | 바닥 근처 / 역대 최저 / 바닥 밑 (P/TBV만) | Near the low / Record low / Under the low (P/TBV only) | the 10-year low multiple × 1.1 / 1.0 / 0.9 |
 | 역대 최저 아래 / 바닥 밑 (지금 위치) | Under the record low / Well under the low | where today's price sits |
-| 성장 반영 매수선 | growth-adjusted buy line | the actual buy line for P/TBV |
+| 성장 반영 매수선 | growth-adjusted buy line | the actual buy line for banks, insurers and brokers only |
 | 매수 N차 구간 / 매도 N차 구간 / 중간 | Buy zone N / Sell zone N / In between | |
 | 골짜기 근처 / 오르막 / 정상 근처 / 내리막 | Near the bottom / Rising / Near the top / Falling | industry cycle |
 | 1달러 테스트 | one-dollar test | did each dollar kept create more than a dollar of value? |

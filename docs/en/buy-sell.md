@@ -33,8 +33,9 @@ If the price is below the buy line, check the result of `quantitative-analysis` 
 
 ## 4. Price lines: `scripts/price_lines.py`
 ### P/TBV
-- Three reference lines: **near the low** = 10-year low P/TBV × 1.1, **record low** = × 1.0, **under the low** = × 0.9. "Record" means the last 10 years; if the history is shorter, say how long it is. They only show where today's price sits and aren't the price to act on. Don't use Buy 1, 2, 3 for P/TBV. Sell 1, 2, 3 = 10-year high × 0.9, 1.0, 1.1. Multiply by the latest TBV per share.
-- **The growth-adjusted lines are the actual buy and sell lines.** The card calls the first one the `growth-adjusted buy line`. If the price is near the low but hasn't reached this line, say in one line that the price is close to its cheapest but growth has slowed, so the rule gives a lower line. The card heading says **which line the price is under** (near the low / under the record low / well under the low), not the distance to the buy line. One vertical ruler shows the three lines and the growth-adjusted line together, and which line to act on is the user's decision. For cyclical companies recent growth looks slowest in a downturn, which pulls the growth-adjusted line down, so read the record low with it. The same multiple means different things for a fast grower and a slow one.
+- Three reference lines: **near the low** = 10-year low P/TBV × 1.1, **record low** = × 1.0, **under the low** = × 0.9. "Record" means the last 10 years; if the history is shorter, say how long it is. The card heading says **which line the price is under** (near the low / under the record low / well under the low), not the distance to a buy line. One vertical ruler shows all three, and which line to act on is the user's decision. Don't use Buy 1, 2, 3 for P/TBV. Sell 1, 2, 3 = 10-year high × 0.9, 1.0, 1.1. Multiply by the latest TBV per share.
+- **Companies that earn from factories, farms or ships use the three lines only.** Nearly all of them are cyclical. In a downturn recent growth looks slowest, so a growth-adjusted line would fall just when it is time to buy, and rise in a boom. Growth is therefore left out. For calculations the buy line is "near the low" and the sell line is Sell 1. Use the cycle part of the card to judge where the bottom is.
+- **Only banks, insurers and brokers use the growth-adjusted lines (`--financial`).** Their assets build up steadily, so a fast grower never returns to its old low. Here the growth-adjusted lines are the actual buy and sell lines, and the card says `growth-adjusted buy line`, shown as a green arrow on the ruler. The calculation:
   - Growth in a year = (year-end TBV per share + dividends per share that year) ÷ previous year-end TBV per share − 1. Buybacks are already inside TBV per share, so don't add them.
   - The big number in part ① of the card is this growth including dividends. Small text splits it into asset growth and dividends. The bar chart draws TBV per share only.
   - Compare the latest quarter with the same quarter of past years (trailing twelve months). Without that history, compare year-ends. Never mix different times of year, such as September and December.
@@ -43,7 +44,7 @@ If the price is below the buy line, check the result of `quantitative-analysis` 
   - Growth-adjusted multiple = P/TBV ÷ the 5-year growth rate (%) public at that time. Months with growth of 2% or less are dropped.
   - Buy line = lowest growth-adjusted multiple × g. It never goes below the "under the low" line or above the middle of the band.
   - Sell line = highest growth-adjusted multiple × g. It never goes below Sell 1 or above Sell 3.
-- If the share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
+- For a financial company whose share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
 
 ### Reverse DCF

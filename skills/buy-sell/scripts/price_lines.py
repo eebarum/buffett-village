@@ -53,7 +53,9 @@ def zone(price, buy, sell, names=None):
     return "중간"
 
 
-def ptbv(tbv, monthly, price, cyclical=False):
+def ptbv(tbv, monthly, price, cyclical=False, financial=False):
+    """financial: 은행·보험·증권. 이때만 성장 반영선을 쓴다. 공장·농장·배로 버는 회사는 불황에 성장이 가장 느려 보여
+    살 때 선이 내려가고 호황에 올라가므로, 세 선(바닥 근처·역대 최저·바닥 밑)만 쓰고 매수선은 '바닥 근처'로 둔다."""
     every = [x for x in tbv if x.get("tbvps") is not None]
     tbv = sorted((x for x in every if not x.get("quarter")), key=lambda x: x["fy"])
     avail = lambda x: dt.date.fromisoformat(x["end"]) + dt.timedelta(days=LAG_Q if x.get("quarter") else LAG)
@@ -108,7 +110,9 @@ def ptbv(tbv, monthly, price, cyclical=False):
     out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
            "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g, "long_ex_div": g10x},
-           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes, "series": series}
+           "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "financial": financial, "notes": notes, "series": series}
+    if not financial:
+        return finish(out, price)
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
         out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 '바닥 밑', 위는 중앙값에서 멈춤
@@ -193,6 +197,7 @@ def finish(o, price):
 
 
 def self_test():
+    F = lambda *a: ptbv(*a, financial=True)
     # 성장 0이면 C0/r 꼴이 되는지 (gT=0)
     assert abs(value(1, 0, 1, .12, 0) - 1 / .12) < 1e-9
     for g in (0, .05, .12):
@@ -210,28 +215,30 @@ def self_test():
         y, m = 2015 + (k + 3) // 12, (k + 3) % 12 + 1
         fy = y - 1 if m >= 4 else y - 2
         mo.append([f"{y}-{m:02d}-28", 100 * 1.1 ** (fy - 2005) * (1 + (k % 11) / 10)])
-    p = ptbv(tb, mo, 1000)
+    p = F(tb, mo, 1000)
     assert abs(p["growth"]["used"] - .1) < 1e-9 and p["adjusted"]
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
-    assert [ptbv(tb, mo, p["buy"][k] * .99)["zone"] for k in range(3)] == list(LOW_ZONES)
-    q = ptbv(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
+    assert [F(tb, mo, p["buy"][k] * .99)["zone"] for k in range(3)] == list(LOW_ZONES)
+    q = F(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
     assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"] and q["notes"]
     # 꾸준히 크는 회사는 3년 평균을 써도 성장률이 같고, 마지막 해만 뛴 회사는 덜 올라간다
-    assert abs(ptbv(tb, mo, 1000, True)["growth"]["used"] - .1) < 1e-9
+    assert abs(F(tb, mo, 1000, True)["growth"]["used"] - .1) < 1e-9
     boom = tb[:-1] + [dict(tb[-1], tbvps=tb[-1]["tbvps"] * 1.5)]
-    assert ptbv(boom, mo, 1000, True)["growth"]["used"] < ptbv(boom, mo, 1000)["growth"]["used"]
+    assert F(boom, mo, 1000, True)["growth"]["used"] < F(boom, mo, 1000)["growth"]["used"]
     qs = [{"end": f"{2006+i}-09-30", "tbvps": 108 * 1.1 ** i, "quarter": True} for i in range(20)]
-    assert ptbv(tb + qs, mo, 1000, True)["growth"]["basis"] == "2025년 09월"
+    assert F(tb + qs, mo, 1000, True)["growth"]["basis"] == "2025년 09월"
     tb2 = [dict(x, shares=100 * .95 ** i) for i, x in enumerate(tb)]
-    assert ptbv(tb2, mo, 1000)["buy_line"] >= p["buy"][0] - 1e-6
+    assert F(tb2, mo, 1000)["buy_line"] >= p["buy"][0] - 1e-6
+    n = ptbv(tb, mo, 1000)  # 금융사가 아니면 성장 반영 없이 세 선만
+    assert not n["adjusted"] and n["buy_line"] == n["buy"][0] and n["sell_line"] == n["sell"][0] and n["buy"] == p["buy"] and n["growth"] == p["growth"]
     return "tests pass"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true")
+    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--financial", action="store_true", help="은행·보험·증권만")
     b = sp.add_parser("dcf")
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
@@ -244,7 +251,7 @@ if __name__ == "__main__":
     if x.cmd == "self-test":
         print(self_test())
     else:
-        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical) if x.cmd == "ptbv" else \
+        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.financial) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
         if x.out:
             json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)

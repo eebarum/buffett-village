@@ -157,7 +157,7 @@ def render(d):
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
          "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": (["Buy 1", "Buy 2", "Buy 3"] if en else ["1차", "2차", "3차"]) if dcf else ["Near the low", "Record low", "Under the low"] if en else ["바닥 근처", "역대 최저", "바닥 밑"],
-         "bl": _("성장 반영 매수선", "growth-adjusted buy line") if L.get("adjusted") else _("매수선", "buy line"), **growth_part(d.get("growth"), dcf, en)}
+         "adj": bool(L.get("adjusted")), "bl": _("성장 반영 매수선", "growth-adjusted buy line") if L.get("adjusted") else _("매수선", "buy line") if dcf else _("바닥 근처", "near-the-low line"), **growth_part(d.get("growth"), dcf, en)}
     cp = (d.get("growth") or {}).get("compare")
     oe = dict((d.get("growth") or {}).get("oe_rows") or [])
     if dcf and oe and r.get("ty"):  # 연도별 주당 주주이익 막대: 순이익 막대와 같은 해
@@ -223,6 +223,8 @@ def render(d):
         notes.insert(0, _(f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)',
                           f'Tangible book = assets minus debts and intangibles. {money(L["tbvps"], cur)} per share as of {L["tbvps_asof"]}'))
         notes.append(_("역대 최저 = 최근 10년 중 가장 쌌던 배수(기록이 짧으면 있는 만큼) · 바닥 근처 = 역대 최저보다 10% 위 · 바닥 밑 = 역대 최저보다 10% 아래", "Record low = the lowest multiple of the last 10 years (or of the record so far) · Near the low = 10% above it · Under the low = 10% below it"))
+        if not L.get("adjusted") and not L.get("financial"):
+            notes.append(_("성장 속도는 선에 넣지 않는다. 업황을 타는 회사는 불황에 가장 느려 보이기 때문이다", "Growth is left out of the lines, because a cyclical company looks slowest in a downturn"))
         if L.get("adjusted"):
             notes.append(_("성장 반영 매수선 = 회사가 크는 속도까지 넣은 선. 빨리 크면 올라가고 느려지면 내려간다", "Growth-adjusted buy line = a line that includes how fast the company grows. It rises for a fast grower and falls when growth slows"))
     r["bandNote"] = " · ".join(notes)
@@ -300,7 +302,7 @@ def text(d):
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("바닥 근처", "역대 최저", "바닥 밑"), L["buy"])) + f' · 지금 위치: {L["zone"]}')
-    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "매수선"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "매수선" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · 지금 매수선 아래" if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · 매수선까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle"):
         now = stage_ko(d["cycle"]["stage"])
