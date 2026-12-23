@@ -38,10 +38,14 @@ def growth(ix, y, n, avg):
     return (sum(ix[k] for k in a) / sum(ix[k] for k in b)) ** (1 / n) - 1
 
 
-def zone(price, buy, sell):
+# P/TBV 세 선의 이름: 최저 배수의 1.1배 · 1.0배 · 0.9배
+LOW_ZONES = ("바닥 근처", "역대 최저 아래", "바닥 밑")
+
+
+def zone(price, buy, sell, names=None):
     for k in (2, 1, 0):
         if price <= buy[k]:
-            return f"매수 {k+1}차 구간"
+            return names[k] if names else f"매수 {k+1}차 구간"
     if sell:
         for k in (2, 1, 0):
             if price >= sell[k]:
@@ -107,18 +111,18 @@ def ptbv(tbv, monthly, price, cyclical=False):
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "notes": notes, "series": series}
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
-        out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 3차, 위는 중앙값에서 멈춤
+        out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 '바닥 밑', 위는 중앙값에서 멈춤
         out["sell_line"] = max(hi * 0.9, min(max(adj) * G, hi * 1.1)) * t  # 매도선은 올리기만
         out["adjusted"] = True
     else:
-        out["notes"].append("성장 반영 안 함(기록 부족 또는 성장률 2% 이하): 1차 선 사용")
+        out["notes"].append("성장 반영 안 함(기록 부족 또는 성장률 2% 이하): '바닥 근처' 선 사용")
     s0 = next((x.get("shares") for x in tbv if x["fy"] == last["fy"] - 5), None)
     if s0 and last.get("shares"):
         sc = (last["shares"] / s0) ** 0.2 - 1
         out["share_cagr_5y"] = sc
         if sc < -0.03 and out["buy_line"] < buy[0]:
             out["buy_line"] = buy[0]
-            out["notes"].append("자사주 보정: 매수선을 1차로 유지")
+            out["notes"].append("자사주 보정: 매수선을 '바닥 근처' 선으로 유지")
     return finish(out, price)
 
 
@@ -180,7 +184,7 @@ def dcf(c0, growth, roic, price, r=0.12, gT=0.03, per_high=None, norm_eps=None):
 
 def finish(o, price):
     o["price"] = price
-    o["zone"] = zone(price, o["buy"], o["sell"])
+    o["zone"] = zone(price, o["buy"], o["sell"], LOW_ZONES if o["mode"] == "P/TBV" else None)
     o["buy_ok"] = price <= o["buy_line"]
     o["sell_ok"] = bool(o["sell_line"]) and price >= o["sell_line"]
     o["gap_buy"] = o["buy_line"] / price - 1
@@ -199,7 +203,7 @@ def self_test():
     assert abs(value(100, .03, .2, fade=.03) - value(100, .03, .2)) < 1e-9
     e = dcf(10, .02, .3, 150)
     assert e["buy"][0] == e["buy"][1] == e["buy"][2]  # 3%보다 느린 회사는 세 선이 같다
-    # 해마다 10% 크고 배수가 1~2배를 오가는 회사: 성장 반영선이 기존 1차 안쪽에 있어야 한다
+    # 해마다 10% 크고 배수가 1~2배를 오가는 회사: 성장 반영선이 '바닥 밑'과 중앙값 사이에 있어야 한다
     tb = [{"fy": 2005 + i, "end": f"{2005+i}-12-31", "tbvps": 100 * 1.1 ** i, "dps": 0, "shares": 100} for i in range(20)]
     mo = []
     for k in range(120):
@@ -210,6 +214,7 @@ def self_test():
     assert abs(p["growth"]["used"] - .1) < 1e-9 and p["adjusted"]
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
+    assert [ptbv(tb, mo, p["buy"][k] * .99)["zone"] for k in range(3)] == list(LOW_ZONES)
     q = ptbv(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
     assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"] and q["notes"]
     # 꾸준히 크는 회사는 3년 평균을 써도 성장률이 같고, 마지막 해만 뛴 회사는 덜 올라간다

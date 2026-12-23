@@ -32,17 +32,17 @@ If the price is below the buy line, check the result of `quantitative-analysis` 
 
 ## 4. Price lines: `scripts/price_lines.py`
 ### P/TBV
-- Reference points: Buy 1, 2, 3 = 10-year low P/TBV × 1.1, 1.0, 0.9. Sell 1, 2, 3 = 10-year high × 0.9, 1.0, 1.1. Multiply by the latest TBV per share.
-- **The growth-adjusted lines are the actual buy and sell lines.** The same multiple means different things for a fast grower and a slow one.
+- Three reference lines: **near the low** = 10-year low P/TBV × 1.1, **record low** = × 1.0, **under the low** = × 0.9. "Record" means the last 10 years; if the history is shorter, say how long it is. They only show where today's price sits and aren't the price to act on. Don't use Buy 1, 2, 3 for P/TBV. Sell 1, 2, 3 = 10-year high × 0.9, 1.0, 1.1. Multiply by the latest TBV per share.
+- **The growth-adjusted lines are the actual buy and sell lines.** The card calls the first one the `growth-adjusted buy line`. If the price is near the low but hasn't reached this line, say in one line that the price is close to its cheapest but growth has slowed, so the rules wait longer. The same multiple means different things for a fast grower and a slow one.
   - Growth in a year = (year-end TBV per share + dividends per share that year) ÷ previous year-end TBV per share − 1. Buybacks are already inside TBV per share, so don't add them.
   - The big number in part ① of the card is this growth including dividends. Small text splits it into asset growth and dividends. The bar chart draws TBV per share only.
   - Compare the latest quarter with the same quarter of past years (trailing twelve months). Without that history, compare year-ends. Never mix different times of year, such as September and December.
   - **Cyclical companies** (chips, banks, insurance, shipping, steel, chemicals, construction and so on) use 3-year averages at both ends (`--cyclical`). This keeps one boom year from lifting the buy line, though a boom lasting several years still raises the average. Most P/TBV companies belong here.
   - Current growth g = average of the 10-year and 5-year growth rates, never higher than the 10-year rate.
   - Growth-adjusted multiple = P/TBV ÷ the 5-year growth rate (%) public at that time. Months with growth of 2% or less are dropped.
-  - Buy line = lowest growth-adjusted multiple × g. It never goes below Buy 3 or above the middle of the band.
+  - Buy line = lowest growth-adjusted multiple × g. It never goes below the "under the low" line or above the middle of the band.
   - Sell line = highest growth-adjusted multiple × g. It never goes below Sell 1 or above Sell 3.
-- If the share count fell more than 3% a year over five years, don't let the buy line drop below Buy 1 (expensive buybacks make TBV growth look low).
+- If the share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
 
 ### Reverse DCF
