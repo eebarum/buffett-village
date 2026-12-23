@@ -41,7 +41,7 @@ Answer in the language the user writes in. The rules in these skills are written
 | 해석 불가 | Can't be judged |
 
 ## Headings
-좋은 회사인가 = Is it a good company? · 어떤 자로 잴까 = Which yardstick? · 싼가 = Is it cheap? · 왜 싼가 = Why is it cheap? · 지금인가 = Is now the time?
+좋은 회사인가 = Is it a good company? · 어떤 자로 잴까 = Which yardstick? · 싼가 = Is it cheap? · 왜 싼가 = Why is it cheap? · 함정은 아닌가 = Is it a trap? · 지금인가 = Is now the time?
 
 돈 벌기 쉬운 시장인가 = Is this an easy market to make money in? · 손님이 낸 100원, 누가 나눠 갖나 = Who shares the customer's $100? · 손님이 못 떠나나, 남이 못 따라 하나 = Are customers unable to leave? Are rivals unable to copy it? · 이 회사는 지금 몇 살쯤인가 = How old is this business? · 경영진의 능력, 이해관계, 신뢰는 어떤가 = How are management's ability, interests and integrity? · 그래서 어떻게 볼까 = So how should I look at it?
 

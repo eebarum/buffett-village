@@ -27,7 +27,7 @@ Don't ask again for anything already said. `buffett village Coca-Cola 10%` needs
 | Full analysis | Steps 1 to 4 below, in order |
 | Qualitative | `qualitative-analysis` only. The required return isn't used |
 | Quantitative | `quantitative-analysis` only, including "why is it cheap" (16-1) |
-| Buy/sell | `buy-sell` only. Earlier steps were skipped, so choose the yardstick by the `buy-sell` rules and write "Is it a good company: not checked" and "Why is it cheap: not checked" under "Checked first" on the card |
+| Buy/sell | `buy-sell` only. Earlier steps were skipped, so choose the yardstick by the `buy-sell` rules and write "Is it a good company: not checked" and "Is it a trap: not checked" under "Checked first" on the card |
 
 If the user picks a single analysis, run that one and stop. Suggest in one line what could come next, but don't continue by yourself. If the user does continue, reuse the same required return without asking again. When continuing after a qualitative analysis, ask question 2 then.
 

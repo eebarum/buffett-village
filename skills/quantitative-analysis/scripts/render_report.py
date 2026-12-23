@@ -11,7 +11,7 @@ report.json:
    "eps_g10":0.095, "eps_g5":0.06, "rev_g5":0.169, "inflation":0.03,   주당순이익 성장률, 매출 5년 성장률(처음 해 → 마지막 해). 못 구하면 null
    "cover":126, "no_interest":false, "losses":0, "borrow":0.03,   이자보상배율, 10년 중 적자 횟수, 빌린 돈 비율 = 이자 내는 빚(리스 포함) ÷ (그 빚 + 자본)
    "cover_worst":40, "cover_floor":4, "borrow_worst":0.10,   지금을 뺀 지난 10년 중 가장 낮았던 이자보상배율, 그 해에 넘어야 할 선(기본 4), 가장 높았던 빌린 돈 비율
-   "capital":{"name":"CET1","now":0.109,"floor":0.10,"trend":[0.116,0.114,0.112,0.112,0.109]},   금융사만: 지금 자본비율, 그 회사가 지켜야 할 최소 비율, 최근 분기 흐름(오래된 것부터). 최소 비율의 1.1배 이상이면 넉넉함
+   "capital":{"name":"CET1","now":0.109,"floor":0.10,"trend":[0.116,0.114,0.112,0.112,0.109], "floor_next":[0.105,"2027년 1월"], "base":18240, "mcap":3250, "unit":"억 달러"},   금융사만: 지금 자본비율, 그 회사가 지켜야 할 최소 비율, 최근 분기 흐름(오래된 것부터). 최소 비율의 1.1배 이상이면 넉넉함. base는 위험가중자산(보험은 요구자본), mcap은 같은 단위의 시가총액이고 넣으면 주주환원 여력이 나온다. floor_next는 곧 바뀔 최소 비율
    "dollar":1.35, "inc":0.084,            1달러 테스트, 증분 ROE
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
@@ -346,6 +346,18 @@ def render(d):
             lab, val = _("역대 최저 가격과 견주면", "Compared with the record low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
         return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' if val else ""
 
+    def room():
+        """주주환원 여력: 지켜야 할 자본비율 위로 남은 돈."""
+        q = J.get("capital") or {}
+        if not J.get("financial") or None in (q.get("now"), q.get("floor"), q.get("base"), q.get("mcap")):
+            return ""
+        u, f = q.get("unit", ""), lambda fl: (q["now"] - fl) * q["base"]
+        say = lambda x: (_("없음", "none") if x <= 0 else _(f"약 {x:,.0f}{u} (시가총액의 {x/q['mcap']*100:.1f}%)", f"about {x:,.0f} {u} ({x/q['mcap']*100:.1f}% of market cap)"))
+        rows = [[_("지켜야 할 선 위로 남은 돈", "Capital above the required minimum"), say(f(q["floor"]))]]
+        if q.get("floor_next"):
+            rows.append([_(f"{q['floor_next'][1]} 새 기준으로는", f"Under the {q['floor_next'][1]} rule"), say(f(q["floor_next"][0]))])
+        return block({"t": "table", "head": ["", ""], "rows": rows}, en) + f'<p class="s">{_("배당과 자사주로 돌려줄 수 있는 돈의 윗선이에요. 전부 돌려준다는 뜻은 아니에요.", "The upper limit for dividends and buybacks, not a promise to pay it all.")}</p>'
+
     def compare(k):
         """이 회사, 업종, 바라는 선을 막대로 견준다."""
         me, Q = _("이 회사", "This company"), J.get("capital") or {}
@@ -362,7 +374,7 @@ def render(d):
     o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><div class="hd"><b>{name(n)}</b>{chip(n[0])}</div><p class="s">{tx(secs[n[0]].get("summary", ""))}</p></a>' for n in NAMES) + "</div></section>"
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
-        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{room() if n[0] == "safety" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
@@ -415,6 +427,9 @@ def self_test():
     FV = dict(x=1.2, price=140, rote=.138, years=10, r=.12, terminal=.03, return_now=.1)
     assert all("제값" in ruler(dict(lines={**P3, "tbvps": 100, "fair": {**FV, "price": q}}, price=y, buy_line=z), 0) for q in (10, 140, 900) for y in (20, 95, 900) for z in (90, 125))
     d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
+    cap = dict(name="CET1", now=.109, floor=.1, base=18240, mcap=3250, unit="억 달러", floor_next=[.105, "2027년 1월"])
+    fin = render({**d, "judge": {**j, "financial": True, "capital": cap}})
+    assert "약 164억 달러" in fin and "약 73억 달러" in fin and "지켜야 할 선 위로" not in render(d)
     e = render({**d, "lang": "en"})
     assert "&lt;x&gt;" in render(d) and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
     print("tests pass")

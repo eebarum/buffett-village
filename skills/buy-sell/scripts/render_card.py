@@ -7,14 +7,18 @@
 card.json:
 {"name":"회사 이름", "code":"000000.KS", "icon":"💾", "currency":"원", "mcap":"1,186조 원",
  "sources":"DART, Yahoo", "sample":false,
- "steps":[["좋은 회사인가","..."],["어떤 자로 잴까","..."],["왜 싼가","..."]], "warning":"",
+ "steps":[["좋은 회사인가","이유 한 줄","보통","o"],["어떤 자로 잴까","...","P/TBV","b"],["함정은 아닌가","...","판정 흔들림","o"]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
            "oe_rows":[[2016,80],...],   역DCF 회사만. 연도별 주당 주주이익(못 구한 해는 뺀다)
            "ttm":{"eps":130,"oe":95,"asof":"2026-09-30"},   역DCF 회사만. 최근 12개월 한 주당 값. 마지막 해 뒤에 TTM 막대로 붙는다(성장률에는 쓰지 않는다). 사업보고서가 가장 최신이면 뺀다
            "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
- "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]]}}
+  "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]],
+          "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 2년치 이상, 못 구한 달은 뺀다. cost는 원가선이 있을 때만
+          "next":"다음 칸으로 가려면 무엇이 바뀌어야 하나 한 줄"}}
+
+steps의 셋째·넷째 값은 결론과 색이다. 색: g 좋음, o 보통·주의, r 나쁨, b 정보, n 모름·해당 없음. signals의 켜짐은 true, false, null(확인 불가).
 
 lines와 signals에는 price_lines.py, signals.py를 --out으로 저장한 파일 이름을 적는다(card.json과 같은 폴더 기준).
 숫자를 손으로 옮기지 않아도 되고, 그래프 자료도 함께 들어온다.
@@ -131,6 +135,32 @@ def growth_part(g, dcf, en):
             "gSub": (f"Last 5 years: {five*100:.1f}% a year" if en else f"최근 5년은 연 {five*100:.1f}%") if five is not None and n != 5 else "",
             "gNote": (g.get("note") or ("Per share, by year" if en else "연도별 한 주당 금액")),
             "ty": [f"{y % 100:02d}" for y, _ in rows], "tv": [round(v, digit) if digit else round(v) for _, v in rows]}
+
+
+def cycle_word(on, stage, en):
+    """동그라미 대신 말로: 이 신호가 지금 칸을 가리키나."""
+    if on is None:
+        return "Unknown" if en else "모름"
+    if not on:
+        return "Not yet" if en else "아직 아님"
+    k = STAGES.index(stage)
+    return ("Bottom signal", "Upswing signal", "Peak signal", "Downswing signal")[k] if en else ("골짜기 신호", "오르막 신호", "정상 신호", "내리막 신호")[k]
+
+
+def next_title(stage, en):
+    k = (STAGES.index(stage) + 1) % 4
+    return f"What would move it to {STAGES_EN[k].lower()}" if en else f"{STAGES[k]}{'으로' if k in (1, 3) else '로'} 가려면"
+
+
+def cycle_chart(c):
+    """달(YYYY-MM)이나 분기(YYYY-Qn) 자료. 빠진 때는 자리를 비워 둔다."""
+    rows = sorted([str(k), v] for k, v in (c or {}).get("rows", []) if v is not None)
+    if len(rows) < 2:
+        return None
+    at = lambda k: int(k[:4]) * 4 + int(k[6]) - 1 if "Q" in k else int(k[:4]) * 12 + int(k[5:7]) - 1
+    a = at(rows[0][0])
+    return {"label": c.get("label", ""), "v": [[at(k) - a, round(v, 3)] for k, v in rows], "n": at(rows[-1][0]) - a + 1, "a": rows[0][0], "z": rows[-1][0],
+            "cost": c.get("cost"), "cl": c.get("cost_label", ""), "note": c.get("note", "")}
 
 
 def render(d):
@@ -254,7 +284,8 @@ def render(d):
         r.update(what=[], sigTxt=_("신호 확인 불가", "Signals not verified"))
     if c.get("stage") in STAGES:
         r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycMean=c.get("why", ""),
-                 sigs=[[int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2]] for x in c.get("signals", [])],
+                 sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
+                 cycC=cycle_chart(c.get("chart")), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
     req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
     req += _(" · 10년 뒤 성장", " · growth after year 10:") + f' {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
@@ -282,7 +313,7 @@ def text_en(d):
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'market cap {d["mcap"]} · ' if d.get("mcap") else "") + MODE_EN.get(L["mode"], L["mode"]) + (" · fictional example" if d.get("sample") else "")]
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
-    out += [f"  {a} {b}" if a.endswith("?") else f"  {a}: {b}" for a, b in d.get("steps", [])]
+    out += [f"  {a}{'' if a.endswith('?') else ':'} " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
     if L["mode"] == "역DCF" and cash_note(d.get("cash"), True):
         out.append("  " + cash_note(d["cash"], True))
     out.append(f"  Cheap {ruler(L)} Expensive")
@@ -308,7 +339,7 @@ def text(d):
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'시가총액 {d["mcap"]} · ' if d.get("mcap") else "") + f'{MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
     if d.get("warning"):
         out.append("⚠ " + d["warning"])
-    out += [f"  {a}: {b}" for a, b in d.get("steps", [])]
+    out += [f"  {a}: " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
     if L["mode"] == "역DCF" and cash_note(d.get("cash"), False):
         out.append("  " + cash_note(d["cash"], False))
     out.append("  싸다 " + ruler(L, W) + " 비싸다")

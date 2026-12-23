@@ -23,6 +23,7 @@ Write `not verified` for numbers you can't find, and never invent them. Without 
 
 ## Industry table
 In the two signal columns, the part before the slash belongs to the first stage named and the part after it to the second. Numeric thresholds (such as 92 to 105%) are chosen values, not laws.
+**⚗ means on trial.** The row has not been checked against past numbers, so say "a rule still on trial" on the card and in the answer.
 
 | Industry | Headline number | Signals for Rising / Near the top | Signals for Falling / Near the bottom | Supply clock |
 |---|---|---|---|---|
@@ -37,13 +38,29 @@ In the two signal columns, the part before the slash belongs to the first stage 
 | Gold | monthly average spot gold | real rates falling, dollar weak, central banks buying, gold ETFs growing / speculative longs in the top 10%, ETFs stop growing | real rates and dollar rising, ETFs shrinking / speculative longs near a low, central banks still buying | not used |
 | Shipping | monthly average freight rate. Judge containers and dry bulk separately | detours, port congestion / surge of new ship orders, newbuild prices near record highs | wave of deliveries, contract rates falling, more idle ships / more scrapping, few orders | ships on order ÷ ships afloat |
 | Freight (US) | truck volumes and rail intermodal, year on year. Judge separately | rates rising, manufacturers restocking / more trucks added | rates falling / carriers closing, fewer licenses | net change in carrier licenses, heavy truck orders |
-| Banks (US) | industry net interest margin (quarterly) | delinquencies low and stable, deposits coming in / loan growth above 8%, surge in commercial property loans | delinquencies and provisions up, deposits leaving, bond losses / weak banks taken over by strong ones, bond losses shrinking | not used |
-| Reinsurance | renewal prices, year on year (Jan, Apr, Jun, Jul) | large disaster losses, industry capital shrinking, combined ratio 98% or more / record capital, combined ratio 92% or less | capital still growing, catastrophe bond yields falling / combined ratio back above 95%, capital growth slowing | reinsurance capital year on year, catastrophe bond issuance |
+| Banks (US, large) | industry net interest margin (quarterly) | delinquencies low and stable, deposits coming in / loan growth above 8%, surge in commercial property loans | delinquencies and provisions up, deposits leaving, bond losses / weak banks taken over by strong ones, bond losses shrinking | not used |
+| Banks (US, small and regional) ⚗ | net interest margin of smaller banks (quarterly). Judge separately from large banks | deposits coming in, commercial property delinquency falling / surge in commercial property loans, more deposits that need high rates | commercial property (above all office) delinquency rising, deposits leaving, bond losses / delinquency stops rising, weak banks taken over | not used |
+| Banks (Korea) ⚗ | net interest margin of domestic banks (quarterly) | delinquencies stable, provisions falling / household loans surge, government starts to restrict lending | delinquency on property project loans rising, AA- corporate spread widening / that delinquency falling, spread narrowing | not used |
+| Banks (Japan) ⚗ | net interest margin of Japanese banks (quarterly or half-yearly) | Bank of Japan raising rates, loan rates rising / signs the increases are ending, more bankruptcies | rate cuts, long rates falling / cuts stop | not used |
+| Banks (Europe) ⚗ | net interest margin of euro area banks (quarterly) | ECB raising rates, loan demand recovering / deposit rates rise faster than loan rates, bank taxes introduced | rate cuts, bad loans rising / cuts stop, loan demand recovering | not used |
+| Banks (China) ⚗ | net interest margin of commercial banks (quarterly) | margin has bottomed, fewer bad property loans / loan surge | loan prime rate cuts, bad property and local government debt / government capital injection, deposit rate cuts | not used |
+| Banks (India) ⚗ | bad-loan ratio (half-yearly). **When it falls, the cycle is Rising**, so read the direction in reverse | loans growing, bad loans falling / loans growing faster than deposits, central bank warns on household loans | bad loans and provisions rising / the rise slows | not used |
+| Reinsurance (insurance for insurers) | renewal prices, year on year (Jan, Apr, Jun, Jul) | large disaster losses, industry capital shrinking, combined ratio 98% or more / record capital, combined ratio 92% or less | capital still growing, catastrophe bond yields falling / combined ratio back above 95%, capital growth slowing | reinsurance capital year on year, catastrophe bond issuance |
+| Property and casualty insurance (commercial) ⚗ | commercial insurance rates, year on year (quarterly) | large disaster losses, reinsurance dearer, combined ratio above 100% / smaller increases, new entrants, combined ratio near record lows | price cutting, looser terms / combined ratio nears 100%, reserve shortfalls, some insurers leave | industry capital, the reinsurance stage |
+| Property and casualty insurance (Korea) ⚗ | car insurance loss ratio (monthly). **When it falls, the cycle is Rising**, so read the direction in reverse. The government influences premiums, so premiums are not used | premiums raised, fewer accidents / pressure to cut premiums | premiums cut, accidents and repair costs up, large disasters / premium increase announced | not used |
+| Life insurance ⚗ | monthly average long government bond yield (30-year in Korea, 10-year in the US) | solvency ratio rising, more profit in new contracts / more cancellations, rate cuts expected | solvency ratio falling, burden of old high-rate policies / yields stop falling, capital raised | not used |
+| Brokers ⚗ | average daily stock trading value, year on year (monthly) | customer deposits and margin loans growing / margin loans near a record, trading crowded into a few stocks | trading falling, bad property project loans and provisions up / customer deposits stop falling, that delinquency falling | not used |
 | Credit (by country) | US high-yield spread, Korean AA- corporate spread, Indian bad-loan ratio, Brazilian household delinquency. **When this number falls, credit is Rising**, so read the direction in reverse | money easy to borrow / spreads very low, loans growing faster than deposits, banks begin to tighten | delinquencies up, spreads widening / widening slows, government or central bank support | not used |
 | Home building (US) | single-family permits, 3-month average, year on year | mortgage rates falling, inventories falling / permit growth shrinks three months, new-home inventory rises three months | starts down year on year, nine months or more of new-home inventory / inventory falling, mortgage rates falling | months of new-home inventory |
 | Property (China) | new-home prices in 70 cities, year on year | resale prices up in tier-1 cities, inventories falling / inventories short while land sales and starts surge | sales and starts falling / policy easing, shorter time to clear inventory, rental yield above mortgage rate | time needed to clear inventory: 12 to 18 months is balanced, above 18 is excess |
 | Consumer spending (China) | retail sales, year on year (watch the change in the growth rate) | services inflation up, household loans up, confidence up / retail growth slowing | household loans falling, core inflation falling / retail growth levelling out | not used |
 | Corporate profits (US overall) | growth in S&P 500 EPS, four-quarter total | forecasts raised, margins rising / margins near record highs, smaller earnings beats, wages rising faster than sales | forecasts cut, margins falling / smaller cuts, cost savings | not used |
+
+### Choosing the row for a financial company
+- Don't treat financial companies as one group. Banks differ by country, and US banks are split into large and small or regional.
+- **Primary insurance** is sold directly to customers and splits into property and casualty (fire insurance included) and life. **Reinsurance** is insurance those insurers buy. Never judge a primary insurer by the reinsurance row: dearer reinsurance is a cost to it.
+- For a financial group, use the row of the business that earns the most and give the second one a single line for reference.
+- For a bank that earns in several countries, use the country with the most loans.
 
 ## Forces that cut across industries
 For reference only. They don't set the stage.
@@ -56,11 +73,13 @@ For reference only. They don't set the stage.
 ## Industries not in the table
 Write a new row by asking "what raises and lowers supply, and how do price and profit follow", and **show it to the user first**.
 - The headline number is one number that moves company profits most, comes out monthly, and can be checked in an official source.
-- Industries people often ask about, such as brokers, life insurance, chemicals, steel, shipbuilding and construction, aren't in the table yet. New rows can be added.
+- Industries people often ask about, such as chemicals, steel, shipbuilding and construction, aren't in the table yet. New rows can be added.
 - Don't set a stage for companies without a clear cycle, such as brands, games and store networks.
 
 ## On the card
 - `cycle.stage` takes one of the four common stage names exactly. The circle needs it.
 - `cycle.why`: the latest headline number and its date, why it is in that stage, and the supply clock, in plain words.
-- `cycle.signals`: signals for the current stage as `[name, on or off, why it matters to this company, latest value and date]`.
+- `cycle.signals`: signals for the current stage as `[name, on or off, why it matters to this company, latest value and date]`. Use true, false, or null if not found. The card shows words such as "Bottom signal / Not yet / Unknown". Write the name as a statement that is true when the signal is on.
+- `cycle.chart`: at least two years of **the headline number that set the stage**. Leave out missing months. Add `cost` for industries with a cost line. Without this chart nobody can check the stage.
+- `cycle.next`: one line on what would move it to the next stage.
 - Use industry numbers, not one company's. Give the source and date.
