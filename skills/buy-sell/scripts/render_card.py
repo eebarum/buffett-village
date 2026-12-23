@@ -70,7 +70,7 @@ TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "assets" / "card_tem
 
 
 def money(v, cur):
-    return f"{v:,.0f}{cur}" if cur in ("원", "엔") else f"{cur}{v:,.0f}" if cur in WON else f"{cur}{v:,.2f}"
+    return f"{v:,.0f}{cur}" if cur in ("원", "엔") else f"{cur}{v:,.0f}" if cur in WON else f"{v:,.2f}{cur}" if re.fullmatch("[가-힣]+", cur) else f"{cur}{v:,.2f}"
 
 
 def rate(rows, years):

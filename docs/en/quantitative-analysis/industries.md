@@ -11,7 +11,7 @@ Use only the [94 industries of Professor Damodaran, NYU](https://pages.stern.nyu
 Follow this order so that a second analysis of the same company gives the same peers.
 1. Listed companies that the company itself **names as competitors** in its filings.
 2. Keep those listed in the same country that earn most of their profit from the same business.
-3. If fewer than 3 remain, fill up from the tool's list of the same industry and country, closest in sales first.
+3. If fewer than 3 remain, fill up from the tool's list of the same industry and country, closest in sales first. Skip companies with less than one tenth of this company's sales, and skip a holding company that consolidates another company on the list, since that counts the same numbers twice (example: Christian Dior is the parent of LVMH).
 4. If more than 3, take the 3 with the largest sales. If fewer than 2, use the industry table and say these are US numbers.
 5. In the report, give the names, why each was chosen (named by the company / same industry) and the year of the numbers. Never change peers after seeing the result.
 
