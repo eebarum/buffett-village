@@ -16,7 +16,8 @@ quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 �
  "life":{"answer":"", "stage":4, "text":"번 돈을 실제로 그렇게 쓰나"},                      0 창업 · 1 초기 성장 · 2 고성장 · 3 성숙 성장 · 4 성숙 안정 · 5 쇠퇴
  "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰. 결론은 자동으로 나온다(반대 증거가 하나라도 있으면 조심)
  화면에는 신호등 말로 바뀌어 나온다. 해자: 강함 · 약함 · 없음 · 모름 / 경영진: 좋음 · 보통 · 주의 · 모름 / 다섯 가지 힘: 안전 · 보통 · 위험
- "wrong":{"answer":"", "items":["우위를 깨뜨릴 사건"], "watch":["계속 볼 숫자"]},
+ "next":{"ruler":"역DCF", "why":"", "change":["무슨 일이 생기면 → 무엇을 다시 볼까", ...셋], "watch":["계속 볼 숫자"]},
+          ruler = 역DCF · P/TBV · 둘 다 · 멈춤. SKILL.md의 잣대 표로 정한다. 해자가 있는데 P/TBV면 why에 이유를 짧게 쓴다(은행이라서, 값을 시장이 정해서). 양적분석에서 볼 것은 ruler에 맞춰 저절로 나온다
  "sources":[["이름","https://..."]]}
 "lang":"en"이면 칸 이름이 영어로 나온다. 글도 영어로 넣고, 세기는 Low · Medium · High, 확인 정도는 Confirmed · Partly confirmed · Not known yet · Evidence against, 묶음은 Ability · Interests · Integrity, verdict는 Easy · Average · Hard와 Yes · No · Unknown으로 쓴다.
 """
@@ -54,8 +55,9 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .x5{display:grid;grid-template-columns:1fr 16px 1.12fr 16px 1fr;gap:3px 2px;align-items:center;text-align:center}.x5>i{font-style:normal;color:var(--m);font-size:12px;line-height:1}.x5 div{border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--k) 12%,var(--card));border:1px solid color-mix(in srgb,var(--k) 35%,var(--card))}.x5 b{display:block;font-size:13px;line-height:1.35}.x5 span{display:block;margin-top:2px;font-size:15px;font-weight:800;color:var(--k)}
 .bo{display:grid;gap:8px}.bo.two{grid-template-columns:1fr 1fr}.bo.tri{grid-template-columns:1fr 1.25fr 1fr}.bo>div{background:var(--tr);border-radius:14px;padding:11px 8px 8px}.bo h4{margin:0 2px 8px;font-size:13.5px;line-height:1.35}.bo h4 small{display:block;font-weight:500;font-size:11.5px;color:var(--b)}
 .tl{display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{font-size:13px;line-height:1.35}.tl span{flex:none;font-size:13px;font-weight:800;color:var(--k)}
-.tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}
-.wr{display:grid;grid-template-columns:22px 1fr;gap:8px;margin-top:10px}.wr i{font-style:normal;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--dot) 16%,var(--card));color:var(--o);font-size:12.5px;font-weight:700;text-align:center;line-height:22px}"""
+.fk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.fk>div{border-radius:14px;padding:14px 8px;text-align:center;border:2px solid var(--l);color:var(--m)}.fk>div.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--card));color:var(--t)}.fk>div:not(.on){opacity:.5}.fk small{display:block;font-size:12.5px;font-weight:700}.fk .on small{color:var(--k)}.fk b{display:block;font-size:22px;line-height:1.4;font-weight:800}.fk span{display:block;font-size:12.5px;line-height:1.45}.fk em{display:block;font-style:normal;font-weight:700;font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--l);text-wrap:balance}
+.ck{display:grid;grid-template-columns:20px 1fr;gap:8px;margin-top:9px}.ck i{font-style:normal;width:18px;height:18px;border:2px solid var(--b);border-radius:5px;margin-top:2px}.cg{padding:10px 0;border-top:1px solid var(--l)}.gp+.cg{border-top:0}.cg b{display:block;color:var(--o);font-size:13.5px}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}"""
 SHADE = ["var(--bd)", "#6aa8fb", "#bcd9fd", "var(--l)", "var(--tr)"]
 
 
@@ -131,7 +133,7 @@ def cross(rows, en):
 def render(d):
     en = int(d.get("lang", "ko") == "en")
     _ = lambda ko, e: e if en else ko
-    miss = [k for k in ("summary", "forces", "chain", "moat", "life", "people", "wrong") if not d.get(k)]
+    miss = [k for k in ("summary", "forces", "chain", "moat", "life", "people", "next") if not d.get(k)]
     if miss:
         raise SystemExit("빠진 칸: " + ", ".join(miss))
     if len(d["summary"]) != 5:
@@ -189,10 +191,32 @@ def render(d):
     if x.get("events"):
         b += f'<h3 style="margin:22px 0 10px">{_("큰 사건", "Major events")}</h3>' + "".join(f'<div class="ev"><div class="s">{tx(a)}</div><b>{tx(t)}</b>{p(s, "s")}</div>' for a, t, s in x["events"])
     o += sec(_("경영진의 능력, 이해관계, 신뢰는 어떤가", "How are management's ability, interests and integrity?"), _("능력 · 이해관계 · 신뢰", "Ability · Interests · Integrity"), x, b, verdict(tv, en))
-    x = d["wrong"]; w = " · ".join(many(x.get("watch")))
-    b = "".join(f'<div class="wr"><i>{i}</i><span>{tx(t)}</span></div>' for i, t in enumerate(x.get("items", []), 1))
-    b += f'<div class="gp">{_("계속 볼 숫자", "Numbers to watch")}</div><ul>' + "".join(f"<li>{tx(t)}</li>" for t in many(x.get("watch"))) + "</ul>" if w else ""
-    o += sec(_("내 생각이 틀렸다면 무엇 때문일까", "If I'm wrong, why?"), _("통합 검증", "Final check"), x, b)
+    # 다음 단계: 두 갈래 가운데 이 회사가 어느 쪽인가
+    x = d["next"]; rl = {"Reverse DCF": "역DCF", "Both": "둘 다", "Stop": "멈춤"}.get(x.get("ruler"), x.get("ruler"))
+    if rl not in ("역DCF", "P/TBV", "둘 다", "멈춤"):
+        raise SystemExit("next.ruler는 역DCF · P/TBV · 둘 다 · 멈춤")
+    if (rl == "역DCF" and mv[2] != "g") or (rl == "P/TBV" and mv[2] == "g" and not x.get("why")):
+        raise SystemExit("해자 결론과 자가 안 맞는다. 해자가 있는데 P/TBV면 why에 이유를 쓴다")
+    a, z = rl in ("역DCF", "둘 다"), rl in ("P/TBV", "둘 다")
+    b = ('<div class="fk">' + f'<div class="{"on g" if a else ""}"><small>{_("해자가 있으면", "With a moat")}</small><b>{_("역DCF", "Reverse DCF")}</b><span>{_("앞으로 벌 돈으로 잰다", "Measured by future earnings")}</span><em>{_("값이 맞으면 오래 들고 갈 후보", "At the right price, a long-term candidate")}</em></div>'
+         + f'<div class="{"on o" if z else ""}"><small>{_("해자가 없으면", "Without a moat")}</small><b>P/TBV</b><span>{_("가진 재산으로 잰다", "Measured by what it owns")}</span><em>{_("쌀 때 사서 비쌀 때 판다. 사이클을 본다", "Buy low, sell high. Watch the cycle")}</em></div></div>')
+    last = d["name"].split("(")[0].strip()[-1:]
+    nm = _(d["name"] + ("은 " if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "는 " if "가" <= last <= "힣" else ": "), d["name"] + ": ")
+    say = {"역DCF": _("역DCF로 잰다", "go to reverse DCF"), "P/TBV": _("P/TBV로 잰다", "go to P/TBV"), "둘 다": _("아직 몰라 둘 다 재 본다", "not settled, so measure both"), "멈춤": _("잴 자가 없어 여기서 멈춘다", "stop here, no yardstick fits")}[rl]
+    chk = {"역DCF": [("번 돈의 비율(ROIC)이 10년 내내 내가 바라는 수익률을 넘었나", "Did ROIC stay above my required return for 10 years?"), ("경쟁사보다 더 벌고, 나쁜 해에도 덜 떨어졌나", "Does it earn more than rivals and fall less in bad years?"), ("지금 가격에 필요한 성장이 지금까지 큰 속도보다 낮나", "Is the growth today's price needs below its record?")],
+           "P/TBV": [("지금 가격이 성장 반영 매수선까지 내려왔나", "Has the price come down to the growth-adjusted buy line?"), ("적자가 길어져도 버틸 돈이 있나", "Can it survive a long run of losses?"), ("업황이 골짜기 근처인가, 정상 근처인가", "Is the industry near the bottom or near the top?")]}
+    todo = chk.get(rl) or (chk["역DCF"][:2] + chk["P/TBV"][:1] if rl == "둘 다" else [])
+    if todo:
+        b += f'<div class="gp">{_("다음 단계에서 확인할 것", "What to check next")}</div>' + "".join(f'<div class="ck"><i></i><span>{q[en]}</span></div>' for q in todo)
+    if many(x.get("change")):
+        b += f'<div class="gp">{_("이럴 땐 생각을 바꾼다", "When to change my mind")}</div>'
+        for s in many(x["change"]):
+            q, _m, r = s.partition("→")
+            b += f'<div class="cg">{tx(q.strip())}{f"<b>→ {tx(r.strip())}</b>" if r else ""}</div>'
+    if many(x.get("watch")):
+        b += p(_("계속 볼 숫자: ", "Numbers to watch: ") + ", ".join(many(x["watch"])), "s")
+    vd = f'<div class="vd {"g" if rl == "역DCF" else "o" if rl != "멈춤" else "r"}" style="font-size:20px"><i></i><span>{tx(nm)}{say}</span></div>'
+    o += sec(_("그래서 어떻게 볼까", "So how should I look at it?"), _("질적분석의 결론, 양적분석으로 넘어가기", "From quality to numbers"), {"answer": x.get("why", "")}, b, vd)
     src = d.get("sources") or []
     link = lambda n, u: f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)
     o += (f'<section class="c"><h2>{_("출처", "Sources")}</h2><ul>' + "".join(f'<li>{link(n, u)}</li>' for n, u in src) + "</ul>"
@@ -204,12 +228,12 @@ def self_test():
     P, L = ["Confirmed", "Partly confirmed", "Not known yet", "Evidence against"], ["Low", "Medium", "High"]
     d = dict(name="Test", code="T", date="2026-01-02", lang="en", headline="**h** <x>", summary=["a"] * 5, forces=dict(verdict="Easy", answer="a", rows=[["f", l, "w", "b"] for l in L]),
              chain=dict(answer="a", flow=["x", "y"], me=0, split=[["x", 60, "s"], ["y", 40, "s"]], text="t", note="n"), moat=dict(verdict="Yes", answer="a", stay=[["m", v, "g", ""] for v in P], copy=[], table=dict(title="t", head=["a", "b"], rows=[["1", "2"]])),
-             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), wrong=dict(answer="a", items=["i"], watch=["w"]), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
+             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), next=dict(ruler="Reverse DCF", change=["x → y"], watch=["w"]), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
     e = render(d)
     assert "&lt;x&gt;" in e and "javascript" not in e and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
     assert team([["", "", "Evidence against"]])[2] == "r" and team([["", "", "Confirmed"]] * 4)[2] == "g" and team([["", "", "Not known yet"]])[2] == "o"
     assert "질적분석" in render({**d, "lang": "ko"})
-    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
+    for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"next": {"ruler": "P/TBV"}}, {"next": {"ruler": "?"}}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
         try:
             render({**d, **bad})
         except SystemExit:

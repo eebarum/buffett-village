@@ -74,7 +74,7 @@ Assume the reader has just started investing and is hearing of this company for 
 | 7 Moats | Are customers unable to leave? Are rivals unable to copy it? (moat) |
 | CLC | How old is this business? |
 | Management and ordinary shareholders | How are management's ability, interests and integrity? |
-| Final check | If I'm wrong, why? |
+| Final check | So how should I look at it? (which yardstick, what to check next, when to change my mind) |
 
 **The value chain section must include**: ① one line of arrows from raw materials and equipment to the person who finally pays, with this company's place marked ② **a table splitting the $100 the final customer pays across the steps**: pick one typical product, use `step | leading company | share of the $100 | source`, and make the shares add up to $100. Share = what the step receives minus what it pays the step before. Label estimates as estimates and group steps without data as `unknown`. Say whether the share is before or after wages and R&D. What each company keeps out of $100 of its own sales (operating margin) has a different denominator, so it can't replace this table; show it beside the table for reference only ③ who sets the price and whose absence would stop everything ④ where the money may move in 3 to 5 years. Profit by segment within this company doesn't replace ① to ④.
 
@@ -92,6 +92,8 @@ Assume the reader has just started investing and is hearing of this company for 
 - Create the `rc-analysis-bridge/v1` block only when handing over to the quantitative analysis, and keep it at the very end, away from the text.
 
 **`scripts/render_quality.py` sets the look of the report.** If you can create files, fill in `quality.json`, run `python3 scripts/render_quality.py quality.json --out quality.html`, open it to check, and send it to the user. The input format is at the top of the script. Don't write the HTML by hand. The five forces appear as a cross, the seven moats and seven management checks as boards, and the reasons unfold on tap. Give a conclusion (`verdict`) for the market (Easy, Average, Hard) and the moat (Yes, No, Unknown). The moat verdict must match the yardstick table. Keep rows without evidence as `Not known yet` instead of deleting them. If you can't create files, write the same sections in the same order as text and tables. Avoid tables wider than four columns, which break up on a phone.
+
+**The last section says what to do next.** With a moat: measure with reverse DCF, and at the right price it is a candidate to hold for a long time. Without one: measure with P/TBV, watch the cycle, buy low and sell high. The decision to buy or sell is the reader's. Write the events that would break the edge as three lines in the form `if this happens → look at this again`.
 
 **Before sending**: after reading only the one-minute summary, could the reader tell a friend how this company makes money? Fix any unexplained jargon or abbreviation. If the user wants an expert version, that request comes before these rules.
 
