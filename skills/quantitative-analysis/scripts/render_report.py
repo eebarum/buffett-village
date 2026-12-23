@@ -204,6 +204,10 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .ov a{display:block;color:inherit;text-decoration:none;padding:11px 0;border-top:1px solid var(--l)}.ov a:first-child{border:0}.ov a:last-child{padding-bottom:0}.ov p{margin:2px 0 0}
 .hb{display:grid;grid-template-columns:112px 1fr 52px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hb i{height:10px;background:var(--tr);border-radius:5px;overflow:hidden}.hb i u{display:block;height:100%;border-radius:5px}.hb b{text-align:right}.hbs{margin:14px 0 4px}
 .tw{overflow-x:auto;margin:12px 0 0}table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--m);font-weight:500;font-size:12.5px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--l);vertical-align:top}tr:last-child td{border-bottom:0}.num th:not(:first-child),.num td:not(:first-child){text-align:right;white-space:nowrap;padding:8px 0 8px 6px}.num td:nth-child(2){font-weight:700}
+.gp{margin:18px 0 0;padding:7px 11px;border-radius:10px;background:var(--tr);font-size:13.5px;font-weight:700}.gp+.it{border-top:0}
+.vd{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;line-height:1.35;margin:12px 0 0;color:var(--k)}.vd i{width:15px;height:15px;border-radius:50%;background:var(--k);flex:none}.vd+.ans{font-size:15px;font-weight:500;margin-top:6px;text-wrap:pretty}
+.fk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.fk>div{border-radius:14px;padding:14px 8px;text-align:center;border:2px solid var(--l);color:var(--m)}.fk>div.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--card));color:var(--t)}.fk>div:not(.on){opacity:.5}.fk small{display:block;font-size:12.5px;font-weight:700}.fk .on small{color:var(--k)}.fk b{display:block;font-size:22px;line-height:1.4;font-weight:800}.fk span{display:block;font-size:12.5px;line-height:1.45}.fk em{display:block;font-style:normal;font-weight:700;font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--l);text-wrap:balance}
+.ck{display:grid;grid-template-columns:20px 1fr;gap:8px;margin-top:9px}.ck i{font-style:normal;width:18px;height:18px;border:2px solid var(--b);border-radius:5px;margin-top:2px}
 .kvs{margin-top:12px}.kvh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);padding-bottom:5px}
 svg text{font-size:12px;fill:var(--m)}svg .v{text-anchor:middle}svg .v.e{fill:var(--t);font-weight:700}.a{text-anchor:middle}svg .l{text-anchor:start;fill:var(--t);font-weight:700}
 .trk{height:12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,var(--card)) 22%,var(--tr) 22% 78%,color-mix(in srgb,var(--r) 20%,var(--card)) 78%);margin:32px 0 7px;position:relative}.trk i{position:absolute;top:-3px;width:2px;height:18px;background:var(--m)}.trk b{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}.trk em{position:absolute;bottom:17px;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}.bl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--m)}.bl span:nth-child(2){text-align:center}.bl span:last-child{text-align:right}.bd{margin:18px 0 0}
@@ -260,8 +264,6 @@ def render(d):
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
         o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
-    if d.get("handoff"):
-        o += f'<section class="c"><h2>{_("매수매도분석으로 넘기는 것", "Handed to the buy/sell card")}</h2>' + block({"t": "table", "head": ["", ""], "rows": d["handoff"]}, en) + "</section>"
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
@@ -269,7 +271,22 @@ def render(d):
     rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC, 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 유보이익 수익률(증분 ROE) {pr:g}%, 가격은 매수선과 그 10% 위",
              f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC, five-year sales growth, interest cover and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
-    o += (f'<section class="c"><h2>{_("아직 모르는 것", "Not known yet")}</h2>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
+    # 질적분석의 마지막 칸과 같은 모양: 결론 → 두 갈래 → 다음에 확인할 것 → 아직 모르는 것
+    pv, last = v["price"][0], d["name"].split("(")[0].strip()
+    ko = "가" <= last[-1:] <= "힣"
+    sub = _(last + (("은 " if (ord(last[-1]) - 0xAC00) % 28 else "는 ") if ko else ": "), last + ": ")
+    say = {"g": _("규칙상 싸다", "cheap by the rules"), "o": _("매수선에 거의 왔다", "almost at the buy line"), "r": _("아직 비싸다", "still expensive"), "n": _("매수선을 정하지 못했다", "no buy line could be set")}[pv[2]]
+    here, cap = pv[2] == "g", v["capital"][0] is WEAK
+    end = f'<div class="vd {pv[2]}" style="font-size:20px"><i></i><span>{tx(sub)}{say}</span></div>'
+    if pv[2] != "n":
+        end += ('<div class="fk">' + f'<div class="{"on g" if here else ""}"><small>{_("매수선 아래면", "Below the buy line")}</small><b>{_("싸다", "Cheap")}</b><span>{_("규칙이 정한 가격에 왔다", "It has reached the price")}</span><em>{_("매수매도분석에서 때를 본다", "Check the timing in the buy/sell card")}</em></div>'
+                + f'<div class="{"" if here else "on " + pv[2]}"><small>{_("매수선 위면", "Above the buy line")}</small><b>{_("아직", "Not yet")}</b><span>{_("규칙이 정한 가격이 아니다", "It has not reached the price")}</span><em>{_("매수선까지 기다리며 지켜본다", "Watch and wait for the buy line")}</em></div></div>')
+    if d.get("handoff"):
+        end += block({"t": "table", "head": ["", ""], "rows": d["handoff"]}, en)
+    todo = [_("1달러 테스트와 유보이익 수익률이 둘 다 미달이다. 왜 싼지부터 확인한다", "Both capital tests failed. Find out why it is cheap first")] if cap else []
+    todo += [_("오늘 가격이 매수선 아래인가", "Is today's price below the buy line?"), _("업황이 골짜기 근처인가, 정상 근처인가", "Is the industry near the bottom or near the top?"), _("사람들이 겁에 질렸나, 겁이 가라앉기 시작했나", "Are people scared, and is the fear starting to fade?")]
+    end += f'<div class="gp">{_("다음 단계에서 확인할 것", "What to check next")}</div>' + "".join(f'<div class="ck"><i></i><span>{x}</span></div>' for x in todo)
+    o += (f'<section class="c"><h2>{_("그래서 어떻게 볼까", "So how should I look at it?")}</h2><div class="s">{_("양적분석의 결론, 매수매도분석으로 넘어가기", "From numbers to the buy/sell card")}</div>{end}<div class="gp">{_("아직 모르는 것", "Not known yet")}</div>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
           f'<p class="s">{_("투자 권유가 아니라 공시 숫자를 점검한 결과예요.", "This is a check of reported numbers, not investment advice.")}</p></section>')
     return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("양적분석", "in numbers")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
 

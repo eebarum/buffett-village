@@ -230,7 +230,7 @@ Within the five parts, answer these questions without tables or abbreviations.
 6. **Can it survive a bad year?** If the worst of the last ten years came back, would its cash last, and how much debt is due soon (use needed cash from 13)? Financial companies answer with capital ratios.
 7. **Does the strength from the qualitative analysis show in the numbers?** Is the 10-year median ROE or ROIC above r, higher than rivals, and did it fall less in bad years? Answer `Visible / Not visible / Not known yet`. With under five years of records or no rival data, `Not known yet`. Without a qualitative result, write "qualitative analysis not done".
 
-Put the answer to question 7 at the very end, under what is handed to buy/sell, together with the yardstick.
+Put the answer to question 7 in the last section, "So how should I look at it?", together with the yardstick.
 
 **Explain jargon like this the first time**, then use plain words where possible.
 | Term | Plain words |
