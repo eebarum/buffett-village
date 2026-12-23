@@ -6,7 +6,7 @@
 quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 한두 문장):
 {"name":"회사", "code":"000000.KS", "date":"2026-01-02", "lang":"ko", "headline":"한 줄 결론",
  "summary":["무엇을 팔아 돈을 버나","왜 다른 데로 안 가나","무엇이 무너뜨릴 수 있나","경영진을 믿을 만한가","어떤 자로 재 볼까"],   다섯 답을 이 순서로
- "forces":{"verdict":"보통", "answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...]},      세기: 낮음 · 중간 · 높음. 그림 자리가 정해져 있으니 기존 경쟁, 새 경쟁자, 사 가는 쪽, 재료 파는 쪽, 대신할 것 순서로 다섯 줄.
+ "forces":{"verdict":"보통", "answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...]},      세기: 낮음 · 중간 · 높음 · 판단보류(기준은 references/five-forces.md). 그림 자리가 정해져 있으니 기존 경쟁, 새 경쟁자, 사 가는 쪽, 재료 파는 쪽, 대신할 것 순서로 다섯 줄.
           verdict = 돈 벌기: 쉬움 · 보통 · 어려움
  "chain":{"answer":"", "flow":["재료","이 회사","가게","손님"], "me":1,                     me = flow에서 이 회사의 자리(0부터)
           "split":[["단계 이름",25,"어디서 나온 숫자"], ...합계 100], "text":["누가 값을 정하나","3~5년 뒤 돈이 옮겨 갈 곳"], "note":"추정 방법"},   몫을 모르면 숫자 대신 null. 100원을 낸 쪽이 마지막 손님이 아니면 "title":"가게가 낸 100원, 누가 나눠 갖나"처럼 제목을 바꾼다
@@ -24,12 +24,12 @@ quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 �
 import argparse, html, json, re
 
 # 넣는 말 → (화면에 보이는 말, 영어, 색). 넣는 말은 근거가 얼마나 있나, 보이는 말은 좋은가 나쁜가
-LEVEL = {"낮음": ("안전", "Safe", "g"), "중간": ("보통", "Fair", "o"), "높음": ("위험", "Risky", "r")}
+LEVEL = {"낮음": ("안전", "Safe", "g"), "중간": ("보통", "Fair", "o"), "높음": ("위험", "Risky", "r"), "판단보류": ("모름", "Unknown", "n")}
 MOAT = {"확인됨": ("강함", "Strong", "g"), "일부만 확인": ("약함", "Weak", "o"), "반대 증거 있음": ("없음", "None", "r"), "아직 모름": ("모름", "Unknown", "n")}
 TEAM = {"확인됨": ("좋음", "Good", "g"), "일부만 확인": ("보통", "Fair", "o"), "반대 증거 있음": ("주의", "Caution", "r"), "아직 모름": ("모름", "Unknown", "n")}
 EASY = {"쉬움": ("돈 벌기 쉬운 시장", "Easy market", "g"), "보통": ("돈 벌기 보통인 시장", "Average market", "o"), "어려움": ("돈 벌기 어려운 시장", "Hard market", "r")}
 HAVE = {"있음": ("해자 있음", "Has a moat", "g"), "없음": ("해자 없음", "No moat", "r"), "모름": ("해자 아직 모름", "Moat unknown", "n")}
-for _t, _en in ((LEVEL, ("Low", "Medium", "High")), (MOAT, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")), (TEAM, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")),
+for _t, _en in ((LEVEL, ("Low", "Medium", "High", "Withheld")), (MOAT, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")), (TEAM, ("Confirmed", "Partly confirmed", "Evidence against", "Not known yet")),
                 (EASY, ("Easy", "Average", "Hard")), (HAVE, ("Yes", "No", "Unknown"))):
     _t.update(zip(_en, list(_t.values())))
 ASK = [("무엇을 팔아 돈을 버나", "How does it make money?"), ("왜 다른 데로 안 가나", "Why don't customers go elsewhere?"), ("무엇이 무너뜨릴 수 있나", "What could bring it down?"),
@@ -127,6 +127,18 @@ def cross(rows, en):
         return f'<div class="{v[2]}" style="grid-area:{area}"><b>{tx(rows[i][0])}</b><span>{v[en]}</span></div>'
     ar = lambda s, area: f'<i style="grid-area:{area}">{s}</i>'
     return '<div class="x5">' + box(1, "1/3") + ar("▼", "2/3") + box(3, "3/1") + ar("▶", "3/2") + box(0, "3/3") + ar("◀", "3/4") + box(2, "3/5") + ar("▲", "4/3") + box(4, "5/3") + "</div>"
+
+
+def check(d):
+    """정해 둔 증거 기준(references/seven-moat.md, five-forces.md)에 어긋나면 멈춘다."""
+    for r in d["moat"].get("stay", []) + d["moat"].get("copy", []):
+        if pick(MOAT, r[1], "확인 정도")[2] == "g" and not re.search(r"\d", " ".join(map(str, r[2:]))):
+            raise SystemExit(f"{r[0]}: 확인됨이면 이유에 숫자와 기간이 있어야 한다(references/seven-moat.md)")
+    lv = [pick(LEVEL, r[1], "세기")[2] for r in d["forces"]["rows"]]
+    if len(lv) == 5:
+        want = "o" if lv.count("n") > 1 else "gorrrr"[max(0, lv.count("r") - 1)]
+        if pick(EASY, d["forces"].get("verdict"), "forces.verdict")[2] != want:
+            raise SystemExit(f"다섯 가지 힘: 높음 {lv.count('r')}개, 판단보류 {lv.count('n')}개면 시장은 '{ {'g': '쉬움', 'o': '보통', 'r': '어려움'}[want] }'이어야 한다(references/five-forces.md)")
 
 
 def render(d):
@@ -231,6 +243,16 @@ def self_test():
         except SystemExit:
             continue
         raise AssertionError(bad)
+    F5 = lambda *l: {**d, "moat": dict(verdict="Yes", answer="a", stay=[["m", "Confirmed", "5 years", ""]]), "forces": {**d["forces"], "verdict": "Average", "rows": [["f", x, "w", "b"] for x in l]}}
+    check(F5("High", "High", "Low", "Low", "Medium")); check(F5("Withheld", "Withheld", "Low", "Low", "Low"))
+    G = lambda good: {**F5("High", "High", "Low", "Low", "Medium"), "moat": dict(verdict="Yes", answer="a", stay=[["m", "Confirmed", good, ""]])}
+    check(G("5 years"))
+    for bad in (F5("High", "High", "High", "Low", "Low"), F5("Low", "Low", "Low", "Low", "High"), G("strong")):
+        try:
+            check(bad)
+        except SystemExit:
+            continue
+        raise AssertionError("기준에 어긋난 보고서를 통과시켰다")
     print("tests pass")
 
 
@@ -242,4 +264,4 @@ if __name__ == "__main__":
     elif not v.json:
         a.error("quality.json이 필요하다")
     else:
-        d = json.load(open(v.json, encoding="utf-8")); open(v.out, "w", encoding="utf-8").write(render(d)); print(v.out)
+        d = json.load(open(v.json, encoding="utf-8")); check(d); open(v.out, "w", encoding="utf-8").write(render(d)); print(v.out)

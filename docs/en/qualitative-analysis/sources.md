@@ -1,7 +1,7 @@
 # Where to look first, question by question
 Anyone who analyzes the same company should start from the same documents. **Questions of fact are answered from the documents below. Questions of judgment start there and then widen.** If the first place has no answer, look elsewhere and say where you looked. If nothing turns up, write `Not known yet`.
 
-Order of trust: legally required filings → company presentations → government and trade statistics → competitors' filings → press. When two disagree, use the earlier one in this list.
+Order of trust: legally required filings → company presentations → government and trade statistics → competitors' filings → press. When two disagree, use the earlier one in this list. **Press alone never makes a moat or a force `Confirmed`.** Find the filing or statistic behind a number seen in the news and cite that instead; if you can't, go no higher than `Partly confirmed`. Only major events that can surface before filings, such as investigations and accidents, may rest on press.
 
 ## 1. Questions with a fixed answer (facts)
 | Question | US company | Korean company |
