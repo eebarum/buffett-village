@@ -6,9 +6,12 @@
 
 Name a company, and Claude works through it in the order a value investor would. Most people find a cheap stock first and then look for reasons to like it. Buffett Village goes the other way: is it a good company, is it cheap, *why* is it cheap, and only then, is the price right.
 
-<img src="examples/card.en.png" width="380" alt="A buy/sell card for a fictional shipping company">
+<table>
+<tr><th>Quality</th><th>Numbers</th><th>Buy/sell card</th></tr>
+<tr><td valign="top"><a href="examples/quality.en.png"><img src="examples/quality.en.top.png" width="260" alt="Quality page for a fictional shipping company"></a></td><td valign="top"><a href="examples/report.en.png"><img src="examples/report.en.top.png" width="260" alt="Numbers page for a fictional shipping company"></a></td><td valign="top"><a href="examples/card.en.png"><img src="examples/card.en.top.png" width="260" alt="Buy/sell card page for a fictional shipping company"></a></td></tr>
+</table>
 
-*A fictional company with made-up numbers.*
+*A fictional company with made-up numbers. Click a picture to see the whole page.*
 
 ## Five questions
 

@@ -6,9 +6,12 @@
 
 많은 사람이 싼 주식을 먼저 찾고 이유를 붙입니다. 버핏 빌리지는 거꾸로 갑니다. 좋은 회사인지 먼저 보고, 싸다면 왜 싼지 묻고, 가격은 그다음에 봅니다.
 
-<img src="examples/card.png" width="380" alt="가상의 해운회사로 만든 매수매도 카드">
+<table>
+<tr><th>질적분석</th><th>양적분석</th><th>매수매도분석</th></tr>
+<tr><td valign="top"><a href="examples/quality.png"><img src="examples/quality.top.png" width="260" alt="가상의 해운회사로 만든 질적분석 화면"></a></td><td valign="top"><a href="examples/report.png"><img src="examples/report.top.png" width="260" alt="가상의 해운회사로 만든 양적분석 화면"></a></td><td valign="top"><a href="examples/card.png"><img src="examples/card.top.png" width="260" alt="가상의 해운회사로 만든 매수매도분석 화면"></a></td></tr>
+</table>
 
-*가상의 회사, 지어낸 숫자로 만든 예시입니다.*
+*가상의 회사, 지어낸 숫자로 만든 예시입니다. 그림을 누르면 전체 화면이 나옵니다.*
 
 ## 다섯 가지 질문
 

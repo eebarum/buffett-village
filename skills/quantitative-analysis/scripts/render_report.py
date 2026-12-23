@@ -430,7 +430,7 @@ def render(d):
             if J.get("losses") is not None and len(bad) != J["losses"]:
                 raise SystemExit("loss_years의 개수와 losses가 다르다")
             out += (f'<div class="mc"><b>{_(f"{z-a+1}년 적자", f"Loss years in {z-a+1}")}</b><small>{_("손해 본 해가 있었나", "Did it ever lose money?")}</small><div class="yr">' + "".join(f'<i class="{"bad" if y in bad else ""}">{y % 100:02d}</i>' for y in range(a, z + 1))
-                    + f'</div><p class="{"bad" if bad else "ok"}">{_(f"적자 {len(bad)}번", f"{len(bad)} loss years")}</p></div>')
+                    + f'</div><p class="{"bad" if bad else "ok"}">{_(f"적자 {len(bad)}번", f"{len(bad)} loss year" + ("" if len(bad) == 1 else "s"))}</p></div>')
         return out
 
     def kept():
@@ -449,7 +449,7 @@ def render(d):
                     f'<div class="kr {"g" if ok else "r"}"><span>{_("늘어난 만큼", "Increase")} {"+" if up >= 0 else "−"}{money(abs(up))}<br>÷ {_("남긴 돈", "money kept")} {money(K)}</span><b>{res}</b><span>{line}</span></div>'
                     f'<div class="cn"><span>{Y[0]}</span><span>{Y[1]}</span></div></div>')
         return (f'<div class="kt"><span>{_(f"{q["to"]-q["from"]}년 동안 배당과 자사주를 빼고 회사에 남긴 돈", f"Kept in the business over {q["to"]-q["from"]} years, after dividends and buybacks")}</span><b>{money(K)}{_("", " ")}{tx(u)}</b></div>'
-                + step(_("시가총액(회사 전체의 값)이 얼마나 늘었나", "How much did market value grow?"), m0, m1, _(f"{J['dollar']:.1f}배", f"{J['dollar']:.1f}x"), J["dollar"] >= 1, _("1배를 넘으면 통과", "Above 1x passes"))
+                + step(_("시가총액(회사 전체의 값)이 얼마나 늘었나", "How much did market value grow?"), m0, m1, _(f"{J['dollar']:.{1 if abs(J['dollar']) >= 1 else 2}f}배", f"{J['dollar']:.{1 if abs(J['dollar']) >= 1 else 2}f}x"), J["dollar"] >= 1, _("1배를 넘으면 통과", "Above 1x passes"))
                 + step(_("순이익(1년에 번 돈)이 얼마나 늘었나", "How much did yearly profit grow?"), n0, n1, f"{J['inc']*100:.0f}%", J["inc"] >= r, _(f"바라는 {r*100:g}%를 넘으면 통과", f"Above your {r*100:g}% passes"))
                 + f'<p class="s">{_("단위는 ", "In ")}{tx(u)}{_(". 순이익은 처음과 마지막 3년 평균이에요.", ". Profit is the average of the first and last three years.")}</p>')
 
