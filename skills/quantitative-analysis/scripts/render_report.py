@@ -121,7 +121,8 @@ def sources(d, en=False):
     """출처를 [이름, 주소, 날짜] 목록으로. 옛 형식(글 한 줄)도 받는다. 빠진 것은 화면에 드러낸다."""
     s = d.get("sources") or []
     s = [["", s, "", None]] if isinstance(s, str) else s
-    out = [(f"{x[0]}: {x[1]}" if x[0] else x[1], x[2], x[3] if x[3] is None else x[3] or ("no date" if en else "날짜 없음")) for x in ((list(x) + ["", "", ""])[:4] for x in s)]
+    none = "No source" if en else "출처 없음"
+    out = [(f"{x[0]}: {x[1] or none}" if x[0] else x[1], x[2], x[3] if x[3] is None else x[3] or ("" if not x[1] else "no date" if en else "날짜 없음")) for x in ((list(x) + ["", "", ""])[:4] for x in s)]
     return out or [("No sources given" if en else "출처를 적지 않음", "", "")]
 
 
@@ -453,6 +454,7 @@ def self_test():
     assert sources({}) == [("출처를 적지 않음", "", "")] and sources({"sources": "a"}) == [("a", "", None)]
     g = render({**d, "sources": [["주가", "Yahoo", "https://x.y", "2026-01-02 종가"], ["재무제표", "<b>", "javascript:1", ""]]})
     assert '<a href="https://x.y">주가: Yahoo</a> · 2026-01-02 종가' in g and "javascript" not in g and "재무제표: &lt;b&gt; · 날짜 없음" in g
+    assert sources({"sources": [["주가", "", "", ""]]}) == [("주가: 출처 없음", "", "")]
     print("tests pass")
 
 

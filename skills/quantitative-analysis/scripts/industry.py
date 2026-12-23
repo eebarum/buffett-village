@@ -11,7 +11,7 @@ import argparse, html, json, os, re, sys, urllib.request
 BASE = "https://pages.stern.nyu.edu/~adamodar/"
 PAGES = {"ret": ("roc.html", "Lease Adjusted after-tax ROIC"), "rev_g5": ("histgr.html", "CAGR in Revenues- Last 5 years"), "borrow": ("dbtfund.html", "Book Debt to Capital"), "cover": ("dbtfund.html", "Interest Coverage Ratio")}
 
-EXCHANGE = {"KS": ("KOSE",), "KQ": ("KOSDAQ",), "SZ": ("SZSE",), "SS": ("SHSE",), "HK": ("SEHK",), "T": ("TSE",), "TW": ("TWSE",), "TWO": ("TPEX",), "L": ("LSE",)}
+EXCHANGE = {"KS": ("KOSE",), "KQ": ("KOSDAQ",), "SZ": ("SZSE",), "SS": ("SHSE",), "HK": ("SEHK",), "T": ("TSE",), "TW": ("TWSE",), "TWO": ("TPEX",), "L": ("LSE",), "DE": ("XTRA", "DB"), "PA": ("ENXTPA",), "AS": ("ENXTAM",), "SW": ("SWX",), "TO": ("TSX",), "AX": ("ASX",), "NS": ("NSEI",), "BO": ("BSE",), "SI": ("SGX",)}
 
 
 def get(url):

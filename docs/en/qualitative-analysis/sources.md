@@ -20,7 +20,8 @@ Order of trust: legally required filings → company presentations → governmen
 | Lawsuits, penalties, fraud | 10-K Item 3, 8-K | sanctions section, contingent liabilities note, material event reports |
 
 - US: [SEC EDGAR](https://www.sec.gov/edgar/search/). Korea: [DART](https://dart.fss.or.kr), plus [KIND](https://kind.krx.co.kr) for exchange filings and value-up plans.
-- Hong Kong: annual reports on [HKEXnews](https://www.hkexnews.hk) and [disclosure of interests](https://di.hkex.com.hk). Mainland China: annual reports on [CNINFO](https://www.cninfo.com.cn). Elsewhere: the exchange or regulator's filing site and the annual report.
+- Hong Kong: annual reports on [HKEXnews](https://www.hkexnews.hk) and [disclosure of interests](https://di.hkex.com.hk). Mainland China: annual reports on [CNINFO](https://www.cninfo.com.cn). Japan, Taiwan, Europe, India and others: find the filing site in table 3 of [the quantitative sources](../quantitative-analysis/sources.md), then read the business, segment, governance and pay, and related party sections of the annual report.
+- If nothing listed opens, don't fill the gap from somewhere else. Write `No source`; the verdict for that row is `Not known yet`.
 - A 10-K often leaves out the CEO's shares and pay. **Open the DEF 14A before writing that they are unknown.**
 - Market share and "number one" claims in filings are the company's own. Without a source for the statistic, label them `company claim`.
 

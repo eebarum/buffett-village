@@ -7,7 +7,7 @@
 - 시가총액은 주식 종류마다 그 주식의 값으로 따로 계산해 더한다.
 
 ## 2. 숫자별 출처
-| 숫자 | 한국 | 미국 | 홍콩·중국·그 밖 |
+| 숫자 | 한국 | 미국 | 그 밖의 나라 (3번 표) |
 |---|---|---|---|
 | 재무제표 10년 | DART 사업보고서의 연결재무제표. [OpenDART](https://opendart.fss.or.kr)는 2015년부터, 그 전은 보고서 원문 | SEC [companyfacts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), 빠진 해는 10-K 원문 | 거래소 공시의 연차보고서 |
 | 최근 12개월 | 최신 분기·반기보고서 | 최신 10-Q | 최신 분기·중간보고서 |
@@ -23,7 +23,35 @@
 - 연결 숫자끼리, 지배주주 몫끼리 견준다. 나중 보고서에서 고쳐 쓴 숫자가 있으면 고친 숫자를 쓰고 적는다.
 - 주당 숫자는 액면분할과 무상증자를 맞춘 뒤 견준다.
 
-## 3. 보고서에 적을 것
+## 3. 나라별로 공시를 보는 곳
+상장된 나라의 공시를 쓴다. 회사 홈페이지의 연차보고서(Annual Report)는 어느 나라든 함께 본다.
+| 상장된 나라 | 공시 | 종목코드 끝 |
+|---|---|---|
+| 한국 | [DART](https://dart.fss.or.kr) | `.KS` 코스피, `.KQ` 코스닥 |
+| 미국 | [SEC EDGAR](https://www.sec.gov/edgar/search/). 외국 회사는 10-K 대신 20-F | 없음 |
+| 일본 | [EDINET](https://disclosure2.edinet-fsa.go.jp/)의 유가증권보고서, [TDnet](https://www.release.tdnet.info/inbs/I_main_00.html)의 결산단신 | `.T` |
+| 중국 본토 | [CNINFO](https://www.cninfo.com.cn) | `.SS` 상하이, `.SZ` 선전 |
+| 홍콩 | [HKEXnews](https://www.hkexnews.hk) | `.HK` |
+| 대만 | [MOPS](https://mops.twse.com.tw/mops/web/index) | `.TW`, `.TWO` |
+| 영국 | [FCA 공시 저장소](https://data.fca.org.uk/) | `.L` |
+| 독일 | [기업등기부](https://www.unternehmensregister.de/) | `.DE` |
+| 프랑스 | [info-financiere](https://www.info-financiere.gouv.fr/) | `.PA` |
+| 캐나다 | [SEDAR+](https://www.sedarplus.ca/) | `.TO` |
+| 호주 | [ASX](https://www.asx.com.au/markets/trade-our-cash-market/historical-announcements) | `.AX` |
+| 인도 | [BSE](https://www.bseindia.com/corporates/ann.html) | `.NS`, `.BO` |
+| 싱가포르 | [SGX](https://www.sgx.com/securities/company-announcements) | `.SI` |
+| 그 밖 | 그 나라 거래소나 감독기관 공시. 없으면 회사 연차보고서만 쓰고 그렇게 적는다 | |
+
+- 연차보고서는 영어판이 있으면 영어판을 쓰되, 숫자가 다르면 그 나라 말로 된 원문이 맞다.
+- 반년마다만 실적을 내는 회사(영국, 홍콩, 호주에 많다)의 최근 12개월은 `지난 한 해 + 이번 반기 − 작년 같은 반기`로 만든다.
+- 보고서 통화와 주가 통화가 다르면(예: 위안으로 보고하고 홍콩달러로 거래) 재무 숫자를 주가 통화로 바꾼 뒤 계산하고, 쓴 환율과 날짜를 적는다.
+- 미국에 상장된 외국 회사의 주식(ADR)은 한 장이 원래 주식 몇 주인지 확인하고 맞춘 뒤 주당 숫자를 견준다.
+- 업종 값은 미국 회사 숫자라, 다른 나라 회사는 같은 나라 비교 회사를 먼저 쓴다.
+
+## 4. 안 열릴 때
+위에 적힌 곳이 하나도 안 열리면 다른 데서 찾아 채우지 않는다. 그 숫자 자리에 `출처 없음`이라고 쓰고, 보고서의 '아직 모르는 것'에 무엇을 못 받았는지 적는다. `sources`에서는 '어디서'를 비워 둔다. 그러면 보고서에 `출처 없음`이라고 나온다. 재무제표나 주가가 없으면 매수선을 계산하지 않고 거기서 멈춘다. 같은 기관 안에서 주소만 바뀐 것이면 새 주소로 받아도 된다.
+
+## 5. 보고서에 적을 것
 `report.json`의 `sources`에 `[무엇, 어디서, 주소, 자료 날짜]`를 한 줄씩 넣는다. 재무제표, 주가, 업종 비교 세 줄은 꼭 있어야 한다. `card.json`에도 같은 모양으로 넣는다.
 ```
 "sources": [["재무제표", "코카콜라 10-Q(SEC)", "https://...", "2026-10-28 제출"],

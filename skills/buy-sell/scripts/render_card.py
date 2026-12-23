@@ -23,7 +23,7 @@ steps의 셋째·넷째 값은 결론과 색이다. 색: g 좋음, o 보통·주
 lines와 signals에는 price_lines.py, signals.py를 --out으로 저장한 파일 이름을 적는다(card.json과 같은 폴더 기준).
 숫자를 손으로 옮기지 않아도 되고, 그래프 자료도 함께 들어온다.
 code, icon, mcap, steps, warning, growth, signals, cycle은 없어도 된다. 없는 칸은 비우거나 "확인 불가"로 나온다.
-cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나(영어로 Near the bottom · Rising · Near the top · Falling도 된다).
+cycle.stage는 골짜기 근처 · 오르막 · 정상 근처 · 내리막 중 하나(영어로 Near the bottom · Rising · Near the top · Falling도 된다). 정해 둔 자료가 안 열리면 "출처 없음"(No source)이라고 적고 why에 어느 자료인지 쓴다.
 "lang":"en"이면 카드 글자가 영어로 나온다. 적지 않으면 name·steps·warning에 한글이 있는지 보고 정한다.
 name, steps, warning, growth.label, cycle처럼 직접 쓰는 글은 그 언어로 써서 넣는다. 영어 카드의 currency는 "$", "₩", "€"처럼 기호로 적는다.
 English card: set "lang":"en" and write name/steps/warning/cycle text in English.
@@ -277,6 +277,8 @@ def render(d):
                  sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
                  cycC=cycle_chart(c.get("chart")), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
+    elif c.get("stage"):   # 출처 없음 · 확인 불가: 칸이 말없이 사라지지 않게 보여 준다
+        r.update(cycNo=_("출처 없음", "No source") if c["stage"] in ("출처 없음", "No source") else str(c["stage"]), cycMean=c.get("why", ""))
     req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
     req += _(" · 10년 뒤 성장", " · growth after year 10:") + f' {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
     r["foot"] = [_("매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격", "Buy line = the price the rules call cheap · Sell line = the price they call expensive") + req, _("투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "Not investment advice. This is the result of checking a company against fixed rules"), _("출처: ", "Sources: ") + src_line(d.get("sources"), en)]
@@ -289,7 +291,7 @@ def src_line(s, en=False):
     """[[무엇, 어디서, 주소, 자료 날짜], ...]를 카드 아래 한 줄로. 글로 적은 옛 형식도 받는다."""
     if not s:
         return "not given" if en else "미기재"
-    return s if isinstance(s, str) else " · ".join(f'{x[0]} {x[1]} ({(list(x) + ["", ""])[3] or ("no date" if en else "날짜 없음")})' for x in s)
+    return s if isinstance(s, str) else " · ".join(f'{x[0]} {x[1]} ({(list(x) + ["", ""])[3] or ("no date" if en else "날짜 없음")})' if x[1] else f'{x[0]}: {"no source" if en else "출처 없음"}' for x in s)
 
 
 def ruler(L, W=34):

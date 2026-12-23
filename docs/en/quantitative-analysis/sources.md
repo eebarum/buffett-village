@@ -7,7 +7,7 @@ A second analysis of the same company should give the same numbers. Take them fr
 - For market cap, value each share class at its own price and add them up.
 
 ## 2. Source for each number
-| Number | US | Korea | Hong Kong, China, elsewhere |
+| Number | US | Korea | Other countries (table in 3) |
 |---|---|---|---|
 | Ten years of statements | SEC [companyfacts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), the 10-K itself for missing years | consolidated statements in DART business reports. [OpenDART](https://opendart.fss.or.kr) starts in 2015; earlier years from the reports | annual reports on the exchange's site |
 | Last 12 months | latest 10-Q | latest quarterly or half-year report | latest quarterly or interim report |
@@ -23,7 +23,35 @@ A second analysis of the same company should give the same numbers. Take them fr
 - Compare consolidated with consolidated, and the owners' share with the owners' share. If a later report restated a number, use the restated one and say so.
 - Adjust per-share numbers for splits and bonus issues before comparing.
 
-## 3. What to record in the report
+## 3. Where to read filings, by country
+Use the filings of the country where the share is listed. Read the annual report on the company's own site too.
+| Listed in | Filings | Ticker ending |
+|---|---|---|
+| South Korea | [DART](https://dart.fss.or.kr) | `.KS` KOSPI, `.KQ` KOSDAQ |
+| United States | [SEC EDGAR](https://www.sec.gov/edgar/search/). Foreign companies file a 20-F instead of a 10-K | none |
+| Japan | annual securities reports on [EDINET](https://disclosure2.edinet-fsa.go.jp/), earnings summaries on [TDnet](https://www.release.tdnet.info/inbs/I_main_00.html) | `.T` |
+| Mainland China | [CNINFO](https://www.cninfo.com.cn) | `.SS` Shanghai, `.SZ` Shenzhen |
+| Hong Kong | [HKEXnews](https://www.hkexnews.hk) | `.HK` |
+| Taiwan | [MOPS](https://mops.twse.com.tw/mops/web/index) | `.TW`, `.TWO` |
+| United Kingdom | [FCA document store](https://data.fca.org.uk/) | `.L` |
+| Germany | [company register](https://www.unternehmensregister.de/) | `.DE` |
+| France | [info-financiere](https://www.info-financiere.gouv.fr/) | `.PA` |
+| Canada | [SEDAR+](https://www.sedarplus.ca/) | `.TO` |
+| Australia | [ASX](https://www.asx.com.au/markets/trade-our-cash-market/historical-announcements) | `.AX` |
+| India | [BSE](https://www.bseindia.com/corporates/ann.html) | `.NS`, `.BO` |
+| Singapore | [SGX](https://www.sgx.com/securities/company-announcements) | `.SI` |
+| Elsewhere | the exchange or regulator's filing site. If there is none, use only the annual report and say so | |
+
+- Use the English annual report if there is one. If its numbers differ, the original language is right.
+- For companies that report only every half year (common in the UK, Hong Kong and Australia), the last 12 months = last full year + this half − the same half a year earlier.
+- If the reporting currency differs from the price currency (reports in yuan, trades in Hong Kong dollars), convert the financials first and give the rate and date used.
+- For a foreign company's US-listed shares (ADRs), check how many ordinary shares one ADR stands for before comparing per-share numbers.
+- Industry values are US numbers, so for other countries use peers from the same country first.
+
+## 4. When a source won't open
+If nothing listed above opens, don't fill the gap from somewhere else. Write `No source` in place of the number and say under "Not known yet" what couldn't be obtained. In `sources`, leave "where" empty; the report then shows `No source`. Without financial statements or a share price, don't calculate a buy line; stop there. If the same publisher only moved the page, use the new address.
+
+## 5. What to record in the report
 In `report.json`, `sources` takes one line per item: `[what, where, address, date]`. Financial statements, share price and industry comparison are always required. Use the same form in `card.json`.
 ```
 "sources": [["Financial statements", "Coca-Cola 10-Q (SEC)", "https://...", "filed 2026-10-28"],

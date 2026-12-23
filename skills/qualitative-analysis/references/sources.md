@@ -20,7 +20,8 @@
 | 소송·제재·횡령 같은 큰 사건 | '제재 등과 관련된 사항', 주석 '우발부채', 주요사항보고서 | 10-K Item 3, 8-K |
 
 - 한국 공시는 [DART](https://dart.fss.or.kr), 거래소 공시와 기업가치 제고 계획은 [KIND](https://kind.krx.co.kr). 미국은 [SEC EDGAR](https://www.sec.gov/edgar/search/).
-- 홍콩 상장사는 [HKEXnews](https://www.hkexnews.hk)의 연차보고서와 [지분 공시](https://di.hkex.com.hk), 중국 본토 상장사는 [CNINFO](https://www.cninfo.com.cn)의 연차보고서에서 같은 항목을 찾는다. 그 밖의 나라는 그 나라 거래소나 감독기관 공시와 회사 연차보고서.
+- 홍콩 상장사는 [HKEXnews](https://www.hkexnews.hk)의 연차보고서와 [지분 공시](https://di.hkex.com.hk), 중국 본토 상장사는 [CNINFO](https://www.cninfo.com.cn)의 연차보고서에서 같은 항목을 찾는다. 일본, 대만, 유럽, 인도 등 다른 나라는 `quantitative-analysis`의 `references/sources.md` 3번 표에서 공시 사이트를 찾아, 연차보고서의 사업 설명, 사업부 주석, 지배구조·보수, 특수관계자 거래 부분을 본다.
+- 적힌 곳이 하나도 안 열리면 다른 데서 찾아 채우지 않고 `출처 없음`이라고 적는다. 그 칸의 판정은 `아직 모름`이다.
 - 미국 회사의 사장 주식과 보수는 10-K에 없을 때가 많다. **반드시 DEF 14A까지 열어 본 뒤에** 모른다고 적는다.
 - 회사 공시에 적힌 점유율과 '업계 1위'는 회사의 주장이다. 통계 출처가 없으면 `기업 주장`으로 적는다.
 
