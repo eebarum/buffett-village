@@ -204,7 +204,7 @@ def block(b, en):
     raise SystemExit("모르는 블록: " + t)
 
 
-CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#101215);--card:light-dark(#fff,#1c1f24);--t:light-dark(#191f28,#eef0f3);--m:light-dark(#6b7684,#98a1ac);--l:light-dark(#e5e8eb,#2c3036);--tr:light-dark(#eef0f3,#2a2e34);--b:#3182f6;--bd:#1b64da;--g:light-dark(#0f8f47,#3ecb7a);--r:light-dark(#d93a3f,#ff7a7d);--o:light-dark(#c46a00,#ffb35c);--dot:#ff8a00}
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#101215);--card:light-dark(#fff,#1c1f24);--t:light-dark(#191f28,#eef0f3);--m:light-dark(#6b7684,#98a1ac);--l:light-dark(#e5e8eb,#2c3036);--tr:light-dark(#eef0f3,#2a2e34);--b:#3182f6;--bd:#1b64da;--g:light-dark(#0f8f47,#3ecb7a);--r:light-dark(#d93a3f,#ff7a7d);--o:light-dark(#c46a00,#ffb35c);--dot:#ff8a00;--v:light-dark(#7c4dff,#a78bfa)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}main{max-width:460px;margin:auto;padding:12px 12px 32px}
 .c{background:var(--card);border-radius:18px;padding:18px 16px;margin:0 0 10px;scroll-margin-top:10px}h1{font-size:19px;margin:0 0 4px;line-height:1.4}h2{font-size:16px;margin:0;line-height:1.4}h3{font-size:14px;margin:18px 0 6px}p{margin:8px 0;text-wrap:pretty}.s{color:var(--m);font-size:13px}.s p,p.s{line-height:1.5}
 .ln{display:flex;flex-wrap:wrap;column-gap:14px}.ans{font-weight:700;font-size:17px;line-height:1.45;margin:10px 0 2px;text-wrap:balance}
@@ -278,28 +278,46 @@ def ruler(J, en):
     tag = _("실제 매수선", "actual buy line") if dcf else _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
     for k in range(3):
         s += line(ys[k], names[k], bg[k], p <= bg[k], _("지남 ✓", "passed ✓"), "var(--g)", tag if same == k else "")
-    y, F = at(p), L.get("fair")
-    if F:  # 금융사: 지금 가격, 성장 반영 매수선, 제값 세 이름표가 겹치지 않게 벌린다
-        it = sorted([[y, "now"], [at(F["price"]), "fair"]] + ([[at(b), "buy"]] if same is None else []))
-        true = {k: v for v, k in it}
-        for i in range(len(it)):
-            it[i][0] = max(it[i][0], it[i - 1][0] + 33 if i else 18)
-        for i in reversed(range(len(it))):
-            it[i][0] = min(it[i][0], it[i + 1][0] - 33 if i + 1 < len(it) else 226)
-        lab = {k: v for v, k in it}
-        for k, n, v, c in (("fair", _("제값", "fair value"), F["price"], "var(--b)"), ("buy", _("성장 반영", "growth-adj."), b, "var(--g)")):
-            if k in lab:
-                t, g = lab[k], true[k]
-                s += f'<text x="104" y="{t-1:.1f}" class="rg e" style="fill:{c}">{n}</text><text x="104" y="{t+13:.1f}" class="rg e" style="fill:{c}">{f(v)}</text><path d="M107 {t:.1f}L112 {g:.1f}" stroke="{c}" fill="none"/><path d="M112 {g-5:.1f}l9 5l-9 5z" fill="{c}"/>'
-        t = lab["now"]
-        s += f'<path d="M108 {t:.1f}L132 {y:.1f}" stroke="var(--dot)" stroke-width="2"/><rect x="6" y="{t-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{t+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
+    F = L.get("fair")
+    if F or (L.get("adjusted") and same is None):
+        # 금융사: 모든 선을 값 순서대로 같은 간격의 가로선으로 세운다. 성장 반영선과 제값은 점선에 색만 다르다
+        rows = [(v, names[n], "var(--g)", 0, tag if same == n else "") for n, v in enumerate(bg)]
+        if es:
+            rows.append((es, _("매도선", "Sell line"), "var(--r)", 0, ""))
+        if L.get("adjusted") and same is None:
+            rows.append((b, _("성장 반영선", "Growth line"), "var(--v)", 1, ""))
+        if F:
+            rows.append((F["price"], _("제값", "Fair value"), "var(--b)", 1, ""))
+        rows.sort(key=lambda x: -x[0])
+        top, gap = 34 if es else 58, 46
+        yy = [top + gap * n for n in range(len(rows))]
+        H = yy[-1] + 44
+        def at2(v):
+            if v >= rows[0][0]:
+                return top - 20 if v > rows[0][0] * 1.001 else top
+            for n in range(len(rows) - 1):
+                a, c = rows[n][0], rows[n + 1][0]
+                if v >= c:
+                    return yy[n] + (math.log(a / v) / math.log(a / c) if a > c else 0) * gap
+            return min(H - 14, yy[-1] + math.log(rows[-1][0] / v) / math.log(1.1) * 24)
+        Y = {n: yy[[r[1] for r in rows].index(n)] for n in names}
+        s = f'<rect x="126" y="6" width="12" height="{H-12}" rx="6" fill="var(--tr)"/>'
+        s += "".join(f'<rect x="126" y="{Y[n]}" width="12" height="{H-6-Y[n]}" rx="6" fill="{mix(w)}"/>' for n, w in zip(names, (18, 38, 72)))
+        for (v, n, c, dash, eq), y in zip(rows, yy):
+            hit = p >= v if c == "var(--r)" else p <= v
+            g = (v / p - 1) * 100
+            s += f'<line x1="118" x2="146" y1="{y}" y2="{y}" stroke="{c}" stroke-width="3"{" stroke-dasharray=" + chr(34) + "6 3" + chr(34) if dash else ""}/><text x="154" y="{y+5}" class="rn" style="font-size:{13 if en else 14}px{";fill:" + c if dash else ""}">{n}</text><text x="300" y="{y+5}" class="rv">{f(v)}</text>' + \
+                 f'<text x="378" y="{y+5}" class="rs" style="fill:{c if hit else "var(--m)"}">{(_("넘음", "above") if c == "var(--r)" else _("지남 ✓", "passed ✓")) if hit else ("+" if g > 0 else "−") + f"{abs(g):.1f}%"}</text>' + (f'<text x="154" y="{y+20}" class="rg">= {eq}</text>' if eq else "")
+        y = at2(p)
+        s += f'<rect x="6" y="{y-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{y+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
+        svg = f'<svg viewBox="0 0 384 {H}" style="margin:14px 0 4px">{s}</svg>'
+        if not F:
+            return svg
         q = lambda v: f"{v*100:.1f}%"
-        why = _(f'<b>제값</b> = 회사 재산의 {F["x"]:.2f}배, {f(F["price"])}. 지금은 {p/L["tbvps"]:.2f}배예요. 재산으로 1년에 번 비율({F["years"]}년 가운데 값) {q(F["rote"])}에서 먼 미래 성장 {F["terminal"]*100:g}%를 빼고, 바라는 수익률 {F["r"]*100:g}%에서 {F["terminal"]*100:g}%를 뺀 값으로 나눴어요. 같은 식으로 보면 지금 값에 사서 벌 수익은 1년에 <b>{q(F["return_now"])}</b>예요.' + (" 성장 반영 매수선이 제값보다 높아서, 그 사이 값에 사면 바라는 수익률보다 적게 벌 수 있어요." if b > F["price"] else ""),
+        why = _(f'<b>제값</b> = 회사 재산의 {F["x"]:.2f}배, {f(F["price"])}. 지금은 {p/L["tbvps"]:.2f}배예요. 재산으로 1년에 번 비율({F["years"]}년 가운데 값) {q(F["rote"])}에서 먼 미래 성장 {F["terminal"]*100:g}%를 빼고, 바라는 수익률 {F["r"]*100:g}%에서 {F["terminal"]*100:g}%를 뺀 값으로 나눴어요. 같은 식으로 보면 지금 값에 사서 벌 수익은 1년에 <b>{q(F["return_now"])}</b>예요.' + (" 성장 반영선이 제값보다 높아서, 그 사이 값에 사면 바라는 수익률보다 적게 벌 수 있어요." if b > F["price"] else ""),
                 f'<b>Fair value</b> = {F["x"]:.2f}x tangible book, {f(F["price"])}. Today it is {p/L["tbvps"]:.2f}x. That is the {F["years"]}-year middle return on tangible equity, {q(F["rote"])}, minus {F["terminal"]*100:g}% long-run growth, divided by your required {F["r"]*100:g}% minus {F["terminal"]*100:g}%. By the same formula, buying today returns <b>{q(F["return_now"])}</b> a year.' + (" The growth-adjusted line is above fair value, so buying between the two may earn less than you require." if b > F["price"] else ""))
-        return f'<svg viewBox="0 0 384 244" style="margin:14px 0 4px">{s}</svg><p class="s">{why}</p>'
-    if same is None:
-        g = at(b); t = g if abs(g - y) >= 30 else y - 30 if g < y else y + 30
-        s += f'<text x="108" y="{t-1:.1f}" class="rg e">{_("성장 반영", "growth-adj.")}</text><text x="108" y="{t+13:.1f}" class="rg e">{f(b)}</text><path d="M112 {g-5:.1f}l9 5l-9 5z" fill="var(--g)"/>'
+        return svg + f'<p class="s">{why}</p>'
+    y = at(p)
     s += f'<rect x="6" y="{y-14:.1f}" width="104" height="28" rx="14" fill="var(--dot)"/><text x="58" y="{y+5:.1f}" class="rp">{_("지금", "now")} {f(p)}</text><circle cx="132" cy="{y:.1f}" r="8" fill="var(--dot)" stroke="var(--card)" stroke-width="2.5"/>'
     return f'<svg viewBox="0 0 384 244" style="margin:14px 0 4px">{s}</svg>'
 
