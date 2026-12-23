@@ -6,7 +6,7 @@ No scores. For each item write `confirmed / partly confirmed / not known yet / e
 2. **Acquisitions**: price paid, goodwill impairment within about three years, and whether the acquired business earns r. No impairment doesn't prove the price was low.
 
 ## B. Interests: do they earn when shareholders earn?
-3. **Value of shares held ÷ yearly pay**: 10 times or more suggests the share price matters more to them, but it is a reference, not a pass mark. Separate shares they bought from free shares and options.
+3. **Value of shares held ÷ yearly pay**: 10 times or more suggests the share price matters more to them, but it is a reference, not a pass mark. Separate shares they bought from free shares and options. **List only shares held by the CEO and other executives themselves.** Large outside holders such as pension funds or investment companies are not management, so leave them out. Include a founding family that runs the company. Leave out options not yet exercised. Add employee holdings only if a filing gives them.
 4. **Open-market trades**: did they buy with their own money, or sell? Check insider filings. Note sales for tax or inheritance separately.
 5. **What pay is tied to**: do they get paid just for higher sales, or only when shareholders earn more? sales or size can encourage expensive acquisitions. Value per share or return on capital supports alignment.
 6. **Related-party transactions**: share of sales and profit, trend, and the controlling family's stake in the other company. If the share is large, don't confirm alignment even with a high ownership stake.
