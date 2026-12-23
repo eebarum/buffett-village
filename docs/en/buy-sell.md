@@ -44,6 +44,8 @@ If the price is below the buy line, check the result of `quantitative-analysis` 
   - Growth-adjusted multiple = P/TBV ÷ the 5-year growth rate (%) public at that time. Months with growth of 2% or less are dropped.
   - Buy line = lowest growth-adjusted multiple × g. It never goes below the "under the low" line or above the middle of the band.
   - Sell line = highest growth-adjusted multiple × g. It never goes below Sell 1 or above Sell 3.
+- **Fair value for financial companies**: fair P/TBV = (10-year middle return on tangible equity − 3%) ÷ (required return − 3%). Put `rote` (net income to common ÷ average tangible common equity; US banks report it as ROTCE) in each year of `tbv.json`. The script draws it as a blue arrow on the ruler and states the yearly return implied by today's price. Using ROE that includes goodwill does not match P/TBV and makes fair value look too low. Under 5 years of records it is not calculated. Use `--r` if the required return is not 12%.
+- Fair value is a reference and does not change the buy line or the verdict. If the growth-adjusted line is above fair value, a note is added automatically: buying between the two may earn less than the required return. Keep that note in the answer.
 - For a financial company whose share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """매수·매도 가격선. 자료를 내려받지 않고 계산만 한다.
 
-P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical]
+P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical] [--financial --r 0.12]
   --cyclical   업황을 타는 회사. 성장률의 시작과 끝을 3년 평균으로 잡아 호황 한 해에 덜 흔들리게 한다.
   tbv.json     [{"fy":2016,"end":"2016-12-31","tbvps":100,"dps":3,"shares":1000}, ...]
                tbvps·dps·shares는 지금 주식 수 기준(액면분할·무상증자 반영). shares는 선택.
+               금융사는 해마다 "rote":0.14(보통주 순이익 ÷ 평균 유형자본)도 넣는다. 제값 P/TBV를 계산한다.
                분기 값은 {"end":"2026-09-30","tbvps":120,"dps":4,"quarter":true}처럼 fy 없이 넣는다.
                지난 해들의 같은 분기 값도 넣으면(dps는 그 직전 12개월 배당) 성장률을 최근 12개월 기준으로
                잰다. 지난 해 분기 값은 성장률에만 쓰고 과거 배수에는 쓰지 않는다. 같은 분기 기록이 모자라면 연말 기록으로 재고 notes에 밝힌다.
@@ -38,6 +39,7 @@ def growth(ix, y, n, avg):
     return (sum(ix[k] for k in a) / sum(ix[k] for k in b)) ** (1 / n) - 1
 
 
+ABOVE_FAIR = "성장 반영 매수선이 제값보다 높음: 그 사이 가격에 사면 바라는 수익률보다 적게 벌 수 있음"
 # P/TBV 세 선의 이름: 최저 배수의 1.1배 · 1.0배 · 0.9배
 LOW_ZONES = ("바닥 근처", "역대 최저 아래", "바닥 밑")
 
@@ -53,7 +55,19 @@ def zone(price, buy, sell, names=None):
     return "중간"
 
 
-def ptbv(tbv, monthly, price, cyclical=False, financial=False):
+def fair(tbv, r=0.12, gT=0.03):
+    """금융사의 제값 P/TBV = (유형자본 수익률 10년 가운데 값 − 먼 미래 성장률) ÷ (요구수익률 − 먼 미래 성장률).
+    P/TBV와 짝을 맞추려고 영업권까지 든 ROE가 아니라 유형자본 수익률(rote)을 쓴다. 못 구하면 (None, 이유)."""
+    v = [x["rote"] for x in tbv[-10:] if x.get("rote") is not None]
+    if len(v) < 5:
+        return None, "제값 계산 안 함: 유형자본 수익률 기록이 5년 미만"
+    m = st.median(v)
+    if m <= gT or r <= gT:
+        return None, "제값 계산 안 함: 유형자본 수익률이 먼 미래 성장률 이하"
+    return {"x": (m - gT) / (r - gT), "rote": m, "years": len(v), "r": r, "terminal": gT}, None
+
+
+def ptbv(tbv, monthly, price, cyclical=False, financial=False, r=0.12):
     """financial: 은행·보험·증권. 이때만 성장 반영선을 쓴다. 공장·농장·배로 버는 회사는 불황에 성장이 가장 느려 보여
     살 때 선이 내려가고 호황에 올라가므로, 세 선(바닥 근처·역대 최저·바닥 밑)만 쓰고 매수선은 '바닥 근처'로 둔다."""
     every = [x for x in tbv if x.get("tbvps") is not None]
@@ -113,6 +127,13 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "financial": financial, "notes": notes, "series": series}
     if not financial:
         return finish(out, price)
+    out["fair"], why = fair(tbv, r)
+    if why:
+        notes.append(why)
+    else:
+        F = out["fair"]
+        F["price"] = F["x"] * t
+        F["return_now"] = F["terminal"] + (F["rote"] - F["terminal"]) / (price / t)  # 같은 식을 거꾸로: 지금 값에 사면 한 해 수익률
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
         out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 '바닥 밑', 위는 중앙값에서 멈춤
@@ -127,6 +148,8 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
         if sc < -0.03 and out["buy_line"] < buy[0]:
             out["buy_line"] = buy[0]
             out["notes"].append("자사주 보정: 매수선을 '바닥 근처' 선으로 유지")
+    if out["fair"] and out["buy_line"] > out["fair"]["price"]:
+        out["notes"].append(ABOVE_FAIR)
     return finish(out, price)
 
 
@@ -230,6 +253,11 @@ def self_test():
     assert F(tb + qs, mo, 1000, True)["growth"]["basis"] == "2025년 09월"
     tb2 = [dict(x, shares=100 * .95 ** i) for i, x in enumerate(tb)]
     assert F(tb2, mo, 1000)["buy_line"] >= p["buy"][0] - 1e-6
+    assert p["fair"] is None and any("제값" in x for x in p["notes"])
+    fr = F([dict(x, rote=.09) for x in tb], mo, 1000)
+    assert abs(fr["fair"]["x"] - .06 / .09) < 1e-9 and abs(fr["fair"]["price"] - fr["fair"]["x"] * fr["tbvps"]) < 1e-9 and fr["buy_line"] == p["buy_line"]
+    assert abs(F([dict(x, rote=.09) for x in tb], mo, fr["fair"]["price"])["fair"]["return_now"] - .12) < 1e-9 and (ABOVE_FAIR in fr["notes"]) == (fr["buy_line"] > fr["fair"]["price"])
+    assert fair([{"rote": .02}] * 10)[0] is None and "fair" not in ptbv([dict(x, rote=.09) for x in tb], mo, 1000)
     n = ptbv(tb, mo, 1000)  # 금융사가 아니면 성장 반영 없이 세 선만
     assert not n["adjusted"] and n["buy_line"] == n["buy"][0] and n["sell_line"] == n["sell"][0] and n["buy"] == p["buy"] and n["growth"] == p["growth"]
     return "tests pass"
@@ -238,7 +266,7 @@ def self_test():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--financial", action="store_true", help="은행·보험·증권만")
+    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--financial", action="store_true", help="은행·보험·증권만"); a.add_argument("--r", type=float, default=0.12, help="제값에 쓰는 요구수익률")
     b = sp.add_parser("dcf")
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
@@ -251,7 +279,7 @@ if __name__ == "__main__":
     if x.cmd == "self-test":
         print(self_test())
     else:
-        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.financial) if x.cmd == "ptbv" else \
+        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.financial, x.r) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
         if x.out:
             json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)
