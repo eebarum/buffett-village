@@ -90,7 +90,7 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
 
-The industry cycle uses a fixed table: [18 industries, one headline number each](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
+The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
 Price lines and signals are calculated by Python scripts, not guessed by the model. There is nothing extra to install. The skill instructions are written in Korean; Claude reads them and answers in your language.
 

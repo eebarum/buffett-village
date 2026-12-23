@@ -69,7 +69,7 @@ If the price is below the buy line, check the result of `quantitative-analysis` 
 - If growth is at or above ROIC, the script refuses to calculate. Recheck the record or the ROIC.
 
 ## 5. Industry cycle
-Only for companies that ride a cycle. Where there is no clear industry cycle (brands, games, store networks), leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. Look up fresh numbers each time, but never change what is looked at. For an industry not in the table, write a new row the same way and show it to the user first.
+Only for companies that ride a cycle. Where there is no clear industry cycle (brands, games, store networks), leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. Look up fresh numbers each time, but never change what is looked at or where. Use the source in the "Where to look" column first. For an industry not in the table, write a new row the same way and show it to the user first.
 - Split financial companies into banks (by country, and large or small in the US), property and casualty, life, reinsurance and brokers. Say so when a row marked ⚗ is still on trial.
 - Always include the two-year chart of the headline number (`cycle.chart`) and what would move it to the next stage (`cycle.next`).
 
