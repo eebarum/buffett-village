@@ -16,8 +16,8 @@ quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 �
  "life":{"answer":"", "stage":4, "text":"번 돈을 실제로 그렇게 쓰나"},                      0 창업 · 1 초기 성장 · 2 고성장 · 3 성숙 성장 · 4 성숙 안정 · 5 쇠퇴
  "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰. 결론은 자동으로 나온다(반대 증거가 하나라도 있으면 조심)
  화면에는 신호등 말로 바뀌어 나온다. 해자: 강함 · 약함 · 없음 · 모름 / 경영진: 좋음 · 보통 · 주의 · 모름 / 다섯 가지 힘: 안전 · 보통 · 위험
- "next":{"ruler":"역DCF", "why":"", "change":["무슨 일이 생기면 → 무엇을 다시 볼까", ...셋], "watch":["계속 볼 숫자"]},
-          ruler = 역DCF · P/TBV · 둘 다 · 멈춤. SKILL.md의 잣대 표로 정한다. 해자가 있는데 P/TBV면 why에 이유를 짧게 쓴다(은행이라서, 값을 시장이 정해서). 양적분석에서 볼 것은 ruler에 맞춰 저절로 나온다
+ "next":{"ruler":"역DCF", "why":""},
+          ruler = 역DCF · P/TBV · 둘 다 · 멈춤. SKILL.md의 잣대 표로 정한다. 해자가 있는데 P/TBV면 why에 이유를 짧게 쓴다(은행이라서, 값을 시장이 정해서).
  "sources":[["이름","https://..."]]}
 "lang":"en"이면 칸 이름이 영어로 나온다. 글도 영어로 넣고, 세기는 Low · Medium · High, 확인 정도는 Confirmed · Partly confirmed · Not known yet · Evidence against, 묶음은 Ability · Interests · Integrity, verdict는 Easy · Average · Hard와 Yes · No · Unknown으로 쓴다.
 """
@@ -56,7 +56,6 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .bo{display:grid;gap:8px}.bo.two{grid-template-columns:1fr 1fr}.bo.tri{grid-template-columns:1fr 1.25fr 1fr}.bo>div{background:var(--tr);border-radius:14px;padding:11px 8px 8px}.bo h4{margin:0 2px 8px;font-size:13.5px;line-height:1.35}.bo h4 small{display:block;font-weight:500;font-size:11.5px;color:var(--b)}
 .tl{display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{font-size:13px;line-height:1.35}.tl span{flex:none;font-size:13px;font-weight:800;color:var(--k)}
 .w3{margin-top:14px;display:grid;gap:7px}.w3>div{display:grid;grid-template-columns:42% 1fr;gap:10px;align-items:center;border-radius:14px;padding:11px 12px;border:2px solid var(--l);color:var(--m)}.w3>div:not(.on){opacity:.55}.w3>div.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--card));color:var(--t)}.w3 span{font-size:13.5px;font-weight:600;line-height:1.4;text-wrap:balance}.w3 b{display:block;font-size:19px;line-height:1.3;font-weight:800}.w3 .on b{color:var(--k)}.w3 small{display:block;font-size:12.5px;line-height:1.4;text-wrap:balance}
-.ck{display:grid;grid-template-columns:20px 1fr;gap:8px;margin-top:9px}.ck i{font-style:normal;width:18px;height:18px;border:2px solid var(--b);border-radius:5px;margin-top:2px}.cg{padding:10px 0;border-top:1px solid var(--l)}.gp+.cg{border-top:0}.cg b{display:block;color:var(--o);font-size:13.5px}
 .tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}"""
 SHADE = ["var(--bd)", "#6aa8fb", "#bcd9fd", "var(--l)", "var(--tr)"]
 
@@ -207,18 +206,6 @@ def render(d):
     last = d["name"].split("(")[0].strip()[-1:]
     nm = _(d["name"] + ("은 " if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "는 " if "가" <= last <= "힣" else ": "), d["name"] + ": ")
     say = {"역DCF": _("역DCF로 잰다", "go to reverse DCF"), "P/TBV": _("P/TBV로 잰다", "go to P/TBV"), "둘 다": _("아직 몰라 둘 다 재 본다", "not settled, so measure both"), "멈춤": _("잴 자가 없어 여기서 멈춘다", "stop here, no yardstick fits")}[rl]
-    chk = {"역DCF": [("번 돈의 비율(ROIC)이 10년 내내 내가 바라는 수익률을 넘었나", "Did ROIC stay above my required return for 10 years?"), ("경쟁사보다 더 벌고, 나쁜 해에도 덜 떨어졌나", "Does it earn more than rivals and fall less in bad years?"), ("지금 가격에 필요한 성장이 지금까지 큰 속도보다 낮나", "Is the growth today's price needs below its record?")],
-           "P/TBV": [("지금 가격이 성장 반영 매수선까지 내려왔나", "Has the price come down to the growth-adjusted buy line?"), ("적자가 길어져도 버틸 돈이 있나", "Can it survive a long run of losses?"), ("업황이 골짜기 근처인가, 정상 근처인가", "Is the industry near the bottom or near the top?")]}
-    todo = chk.get(rl) or (chk["역DCF"][:2] + chk["P/TBV"][:1] if rl == "둘 다" else [])
-    if todo:
-        b += f'<div class="gp">{_("다음 단계에서 확인할 것", "What to check next")}</div>' + "".join(f'<div class="ck"><i></i><span>{q[en]}</span></div>' for q in todo)
-    if many(x.get("change")):
-        b += f'<div class="gp">{_("이럴 땐 생각을 바꾼다", "When to change my mind")}</div>'
-        for s in many(x["change"]):
-            q, _m, r = s.partition("→")
-            b += f'<div class="cg">{tx(q.strip())}{f"<b>→ {tx(r.strip())}</b>" if r else ""}</div>'
-    if many(x.get("watch")):
-        b += p(_("계속 볼 숫자: ", "Numbers to watch: ") + ", ".join(many(x["watch"])), "s")
     vd = f'<div class="vd {"g" if rl == "역DCF" else "o" if rl != "멈춤" else "r"}" style="font-size:20px"><i></i><span>{tx(nm)}{say}</span></div>'
     o += sec(_("그래서 어떻게 볼까", "So how should I look at it?"), _("질적분석의 결론, 양적분석으로 넘어가기", "From quality to numbers"), {"answer": x.get("why", "")}, b, vd)
     src = d.get("sources") or []
@@ -232,7 +219,7 @@ def self_test():
     P, L = ["Confirmed", "Partly confirmed", "Not known yet", "Evidence against"], ["Low", "Medium", "High"]
     d = dict(name="Test", code="T", date="2026-01-02", lang="en", headline="**h** <x>", summary=["a"] * 5, forces=dict(verdict="Easy", answer="a", rows=[["f", l, "w", "b"] for l in L]),
              chain=dict(answer="a", flow=["x", "y"], me=0, split=[["x", 60, "s"], ["y", 40, "s"]], text="t", note="n"), moat=dict(verdict="Yes", answer="a", stay=[["m", v, "g", ""] for v in P], copy=[], table=dict(title="t", head=["a", "b"], rows=[["1", "2"]])),
-             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), next=dict(ruler="Reverse DCF", change=["x → y"], watch=["w"]), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
+             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), next=dict(ruler="Reverse DCF"), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
     e = render(d)
     assert "&lt;x&gt;" in e and "javascript" not in e and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
     assert team([["", "", "Evidence against"]])[2] == "r" and team([["", "", "Confirmed"]] * 4)[2] == "g" and team([["", "", "Not known yet"]])[2] == "o"
