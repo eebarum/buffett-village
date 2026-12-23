@@ -6,10 +6,10 @@
 quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 한두 문장):
 {"name":"회사", "code":"000000.KS", "date":"2026-01-02", "lang":"ko", "headline":"한 줄 결론",
  "summary":["무엇을 팔아 돈을 버나","왜 다른 데로 안 가나","무엇이 무너뜨릴 수 있나","경영진을 믿을 만한가","어떤 자로 재 볼까"],   다섯 답을 이 순서로
- "forces":{"answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...다섯 줄]},      세기: 낮음 · 중간 · 높음
+ "forces":{"answer":"", "rows":[["기존 경쟁","중간","왜","반대로 보면"], ...]},      세기: 낮음 · 중간 · 높음. 그림 자리가 정해져 있으니 기존 경쟁, 새 경쟁자, 사 가는 쪽, 재료 파는 쪽, 대신할 것 순서로 다섯 줄
  "chain":{"answer":"", "flow":["재료","이 회사","가게","손님"], "me":1,                     me = flow에서 이 회사의 자리(0부터)
           "split":[["단계 이름",25,"어디서 나온 숫자"], ...합계 100], "text":["누가 값을 정하나","3~5년 뒤 돈이 옮겨 갈 곳"], "note":"추정 방법"},   몫을 모르면 숫자 대신 null. 100원을 낸 쪽이 마지막 손님이 아니면 "title":"가게가 낸 100원, 누가 나눠 갖나"처럼 제목을 바꾼다
- "moat":{"answer":"", "stay":[["네트워크","아직 모름","무엇이 좋은가","왜 못 따라 하나 / 약한 점"], ...], "copy":[...같은 모양],
+ "moat":{"answer":"", "stay":[["네트워크","아직 모름","무엇이 좋은가","왜 못 따라 하나 / 약한 점"], 락인, 브랜드], "copy":[비용, 기술, 독점 자원, 일하는 방식],
          "table":{"title":"","head":["",""],"rows":[["",""]],"note":""}},                    확인 정도: 확인됨 · 일부만 확인 · 아직 모름 · 반대 증거 있음. table은 없어도 된다
  "life":{"answer":"", "stage":4, "text":"번 돈을 실제로 그렇게 쓰나"},                      0 창업 · 1 초기 성장 · 2 고성장 · 3 성숙 성장 · 4 성숙 안정 · 5 쇠퇴
  "people":{"answer":"", "rows":[["능력","자사주","확인됨","근거"], ...일곱 줄], "events":[["2026년 3월","무슨 일","어디까지 왔나"]]},   묶음: 능력 · 이해관계 · 신뢰
@@ -39,8 +39,13 @@ svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:6px 0}li{ma
 .sp{display:flex;gap:2px;height:46px;border-radius:10px;overflow:hidden;margin:14px 0 6px}.sp div{display:flex;align-items:center;justify-content:center;font-weight:700}.sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
 .gp{margin:18px 0 0;padding:7px 11px;border-radius:10px;background:var(--tr);font-size:13.5px;font-weight:700}.gp+.it{border-top:0}
 .ev{padding:0 0 14px 16px;border-left:2px solid var(--l);position:relative;margin-left:5px}.ev:last-child{padding-bottom:0}.ev:before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--dot)}.ev p{margin:2px 0 0}
+.cap{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:14px 0 8px}.cap b{font-size:15px}.cap span{font-size:12.5px;color:var(--m)}
+.x5{display:grid;grid-template-columns:1fr 16px 1.12fr 16px 1fr;gap:3px 2px;align-items:center;text-align:center}.x5>i{font-style:normal;color:var(--m);font-size:12px;line-height:1}.x5 div{border-radius:12px;padding:10px 4px;background:color-mix(in srgb,var(--k) 12%,var(--card));border:1px solid color-mix(in srgb,var(--k) 35%,var(--card))}.x5 b{display:block;font-size:13px;line-height:1.35}.x5 .lv{display:block;margin-top:5px}.x5 .mt{margin:0 5px 0 0}.x5 .mt i{width:11px;background:color-mix(in srgb,var(--k) 20%,var(--card))}.x5 .mt i.on{background:var(--k)}
+.bo{display:grid;gap:8px}.bo.two{grid-template-columns:1fr 1fr}.bo.tri{grid-template-columns:1fr 1.25fr 1fr}.bo>div{background:var(--tr);border-radius:14px;padding:11px 8px 8px}.bo h4{margin:0 2px 8px;font-size:13.5px;line-height:1.35}.bo h4 small{display:block;font-weight:500;font-size:11.5px;color:var(--b)}
+.tl{background:var(--card);border-radius:10px;padding:8px 9px;margin-top:6px;border-left:4px solid var(--k)}.tl.n{opacity:.72}.tl b{display:block;font-size:13px;line-height:1.35}.tl span{display:block;font-size:11.5px;font-weight:600;color:var(--k);line-height:1.4}
 .tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-weight:500;font-size:12.5px;color:var(--m)}.tb th,.tb td{padding:7px 0 7px 8px;border-bottom:1px solid var(--l);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}
-.wr{display:grid;grid-template-columns:22px 1fr;gap:8px;margin-top:10px}.wr i{font-style:normal;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--dot) 16%,var(--card));color:var(--o);font-size:12.5px;font-weight:700;text-align:center;line-height:22px}"""
+.wr{display:grid;grid-template-columns:22px 1fr;gap:8px;margin-top:10px}.wr i{font-style:normal;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--dot) 16%,var(--card));color:var(--o);font-size:12.5px;font-weight:700;text-align:center;line-height:22px}
+@media(max-width:360px){.x5 .mt{display:flex;justify-content:center;margin:0 0 2px}}"""
 SHADE = ["var(--bd)", "#6aa8fb", "#bcd9fd", "var(--l)", "var(--tr)"]
 
 
@@ -83,6 +88,34 @@ def item(name, level, good, but, but_label):
     return f'<div class="it"><div class="hd"><b class="h">{tx(name)}</b><em class="ch {c}">{tx(level)}</em></div>{p(good)}{p((but_label + ": " if but_label else "") + but, "s") if but else ""}</div>'
 
 
+def cap(name, right=""):
+    return f'<div class="cap"><b>{name}</b><span>{right}</span></div>'
+
+
+def tally(levels):
+    """확인 정도를 세어 "확인됨 1 · 일부만 확인 3"처럼 적는다."""
+    return " · ".join(f"{k} {levels.count(k)}" for k in PROOF if k in levels)
+
+
+def tile(name, level):
+    return f'<div class="tl {pick(PROOF, level, "확인 정도")}"><b>{tx(str(name).split("(")[0].strip())}</b><span>{tx(level)}</span></div>'
+
+
+def meter(k):
+    return '<span class="mt">' + "".join(f'<i class="{"on" if j < k else ""}"></i>' for j in range(3)) + "</span>"
+
+
+def cross(rows):
+    """가운데에 기존 경쟁, 위 새 경쟁자, 오른쪽 사 가는 쪽, 왼쪽 재료 파는 쪽, 아래 대신할 것."""
+    if len(rows) != 5:
+        return ""
+    def box(i, area):
+        k, c = pick(LEVEL, rows[i][1], "세기")
+        return f'<div class="{c}" style="grid-area:{area}"><b>{tx(rows[i][0])}</b><span class="lv">{meter(k)}{tx(rows[i][1])}</span></div>'
+    ar = lambda s, area: f'<i style="grid-area:{area}">{s}</i>'
+    return '<div class="x5">' + box(1, "1/3") + ar("▼", "2/3") + box(3, "3/1") + ar("▶", "3/2") + box(0, "3/3") + ar("◀", "3/4") + box(2, "3/5") + ar("▲", "4/3") + box(4, "5/3") + "</div>"
+
+
 def render(d):
     en = int(d.get("lang", "ko") == "en")
     _ = lambda ko, e: e if en else ko
@@ -94,12 +127,13 @@ def render(d):
     sec = lambda t, f, x, body: f'<section class="c"><h2>{t}</h2><div class="s">{f}</div>{p(x.get("answer"), "ans")}{body}</section>'
     o = f'<section class="c"><h1>{tx(d["name"])} {_("질적분석", "· Quality")}</h1><div class="s ln"><span>{tx(d.get("code", ""))}</span><span>{tx(d.get("date", ""))}{_(" 기준", "")}</span></div>{p(d["headline"], "ans")}</section>'
     o += f'<section class="c"><h2>{_("1분 요약", "In one minute")}</h2><div>' + "".join(f'<div class="q"><span>{a[en]}</span>{tx(b)}</div>' for a, b in zip(ASK, d["summary"])) + "</div></section>"
+    more = lambda body: f'<details><summary>{_("하나씩 이유 보기", "See the reasons one by one")}</summary>{body}</details>'
     # 다섯 가지 힘
     b = ""
     for n, lv, why, but in d["forces"]["rows"]:
         k, c = pick(LEVEL, lv, "세기")
-        b += f'<div class="it {c}"><div class="hd"><b class="h">{tx(n)}</b><span class="lv"><span class="mt">{"".join(f"""<i class="{"on" if j < k else ""}"></i>""" for j in range(3))}</span>{tx(lv)}</span></div>{p(why)}{p(_("반대로 보면: ", "On the other hand: ") + but, "s") if but else ""}</div>'
-    o += sec(_("돈 벌기 쉬운 시장인가", "Is this an easy market to make money in?"), _("다섯 가지 힘. 막대가 많이 찰수록 이익을 많이 깎아 먹는다", "Five forces. The fuller the bar, the more it eats into profit"), d["forces"], f'<div style="margin-top:6px">{b}</div>')
+        b += f'<div class="it {c}"><div class="hd"><b class="h">{tx(n)}</b><span class="lv">{meter(k)}{tx(lv)}</span></div>{p(why)}{p(_("반대로 보면: ", "On the other hand: ") + but, "s") if but else ""}</div>'
+    o += sec(_("돈 벌기 쉬운 시장인가", "Is this an easy market to make money in?"), "5 Forces", d["forces"], cap(_("다섯 가지 힘", "Five forces"), _("칸이 찰수록 이익을 깎는다", "Fuller = eats more profit")) + cross(d["forces"]["rows"]) + more(b))
     # 밸류체인
     x = d["chain"]; sp = x.get("split") or []; known = [r for r in sp if r[1] is not None]
     if known and len(known) == len(sp) and abs(sum(r[1] for r in sp) - 100) > .5:
@@ -114,26 +148,31 @@ def render(d):
         b += f'<details><summary>{_("이 숫자를 어떻게 구했나", "How these numbers were worked out")}</summary>{p(x["note"], "s")}</details>'
     o += sec(tx(x["title"]) if x.get("title") else _("손님이 낸 100원, 누가 나눠 갖나", "Who shares the customer's $100?"), _("밸류체인", "Value chain"), x, b)
     # 해자
-    x = d["moat"]; b = ""
+    x = d["moat"]; b = ""; al = x.get("stay", []) + x.get("copy", [])
+    top = cap(_(f"해자 {len(al)}가지", f"{len(al)} moats"), tally([r[1] for r in al])) + '<div class="bo two">' + "".join(f'<div><h4>{q}</h4>{"".join(tile(r[0], r[1]) for r in x.get(k, []))}</div>' for k, q in (("stay", _("손님이 못 떠나나", "Customers can't leave?")), ("copy", _("남이 못 따라 하나", "Rivals can't copy?")))) + "</div>"
     for k, t in (("stay", _("손님이 못 떠나나", "Are customers unable to leave?")), ("copy", _("남이 못 따라 하나", "Are rivals unable to copy it?"))):
         b += f'<div class="gp">{t}</div>' + "".join(item(*r, "") for r in x.get(k, []))
     if x.get("table"):
         t = x["table"]; row = lambda g, r: "<tr>" + "".join(f"<{g}>{tx(c)}</{g}>" for c in r) + "</tr>"
         b += f'<h3>{tx(t.get("title", ""))}</h3><table class="tb">{row("th", t["head"])}{"".join(row("td", r) for r in t["rows"])}</table>{p(t.get("note"), "s")}'
-    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), _("해자 7가지. 회색 글은 약한 점이나 반대로 볼 점", "Seven moats. Gray text shows the weak points"), x, b)
+    o += sec(_("손님이 못 떠나나, 남이 못 따라 하나", "Are customers unable to leave? Are rivals unable to copy it?"), "7 Moat", x, top + more(b))
     x = d["life"]
     if x.get("stage") not in range(6):
         raise SystemExit("life.stage는 0~5")
     o += sec(_("이 회사는 지금 몇 살쯤인가", "How old is this business?"), _("회사 나이 여섯 단계 (다모다란)", "Six life-cycle stages (Damodaran)"), x, curve(x["stage"], en) + "".join(p(t) for t in many(x.get("text"))))
     # 경영진
     x = d["people"]; b, last = "", None
+    ask = {"능력": "돈을 잘 쓰나", "이해관계": "주주와 같이 버나", "신뢰": "말한 대로 하나", "Ability": "Spends well?", "Interests": "Earns with owners?", "Integrity": "Keeps its word?"}
+    gs = list(dict.fromkeys(r[0] for r in x["rows"]))
+    top = cap(_(f"경영진 점검 {len(x['rows'])}가지", f"{len(x['rows'])} management checks"), tally([r[2] for r in x["rows"]])) + f'<div class="bo {"tri" if len(gs) == 3 else "two"}">' + "".join(f'<div><h4>{tx(g)}<small>{ask.get(g, "")}</small></h4>{"".join(tile(r[1], r[2]) for r in x["rows"] if r[0] == g)}</div>' for g in gs) + "</div>"
     for g, n, lv, why in x["rows"]:
         if g != last:
             b += f'<div class="gp">{tx(g)}</div>'; last = g
         b += item(n, lv, why, "", "")
+    b = top + more(b)
     if x.get("events"):
         b += f'<h3 style="margin:22px 0 10px">{_("큰 사건", "Major events")}</h3>' + "".join(f'<div class="ev"><div class="s">{tx(a)}</div><b>{tx(t)}</b>{p(s, "s")}</div>' for a, t, s in x["events"])
-    o += sec(_("경영진의 능력, 이해관계, 신뢰는 어떤가", "How are management's ability, interests and integrity?"), _("경영진 점검 7가지", "Seven checks"), x, b)
+    o += sec(_("경영진의 능력, 이해관계, 신뢰는 어떤가", "How are management's ability, interests and integrity?"), _("능력 · 이해관계 · 신뢰", "Ability · Interests · Integrity"), x, b)
     x = d["wrong"]; w = " · ".join(many(x.get("watch")))
     b = "".join(f'<div class="wr"><i>{i}</i><span>{tx(t)}</span></div>' for i, t in enumerate(x.get("items", []), 1))
     b += f'<div class="gp">{_("계속 볼 숫자", "Numbers to watch")}</div><ul>' + "".join(f"<li>{tx(t)}</li>" for t in many(x.get("watch"))) + "</ul>" if w else ""
