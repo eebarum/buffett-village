@@ -171,7 +171,7 @@ Judge in this order whether business growth turned into shareholder returns and,
 If the price looks cheap, fill this in before looking at when to buy. Calculate with `scripts/capital_allocation.py`.
 - **Retained earnings (for this gate only)** = Σ (net income − cash dividends − net buybacks). This differs from section 3, which subtracts dividends only. Don't mix them.
 - **One-dollar test** = increase in market cap ÷ retained earnings. 1 or more passes.
-- **Incremental ROE** = increase in net income ÷ retained earnings. r or more passes. For cyclical companies or a rough patch, use 3-year averages at both ends and also give the figure before averaging.
+- **Incremental ROE** = increase in net income ÷ retained earnings. r or more passes. What matters is whether it is **above r**, not whether it fell from the past ROE (with r at 12%, 30% → 15% passes and 7% fails). For cyclical companies or a rough patch, use 3-year averages at both ends and also give the figure before averaging.
 
 | One dollar | Incremental ROE | Reading | Next |
 |---|---|---|---|
