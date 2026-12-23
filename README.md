@@ -92,7 +92,9 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 
 The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
-Price lines and signals are calculated by Python scripts, not guessed by the model. There is nothing extra to install. The skill instructions are written in Korean; Claude reads them and answers in your language.
+Where to look is fixed too, so everyone starts from the same documents: [by question](docs/en/qualitative-analysis/sources.md) · [by number](docs/en/quantitative-analysis/sources.md) · [94 industries and how to choose peers](docs/en/quantitative-analysis/industries.md).
+
+Price lines and signals are calculated by Python scripts, not guessed by the model. There is nothing extra to install, except `xlrd` if you want industries looked up automatically; without it they are picked from a table. The skill instructions are written in Korean; Claude reads them and answers in your language.
 
 **For developers**: every rule is also in English in [`docs/en`](docs/en/README.md).
 

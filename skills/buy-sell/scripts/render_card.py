@@ -6,7 +6,7 @@
 
 card.json:
 {"name":"회사 이름", "code":"000000.KS", "icon":"💾", "currency":"원", "mcap":"1,186조 원",
- "sources":"DART, Yahoo", "sample":false,
+ "sources":[["재무제표","DART 3분기보고서","","2026-11-14 제출"],["주가","Yahoo","","2026-12-21 종가"]], "sample":false,
  "steps":[["좋은 회사인가","이유 한 줄","보통","o"],["어떤 자로 잴까","...","P/TBV","b"],["함정은 아닌가","...","판정 흔들림","o"]], "warning":"",
  "growth":{"label":"한 주당 회사 재산이 얼마나 늘었나","rows":[[2016,100],...],"note":"연말 기준",
            "oe_rows":[[2016,80],...],   역DCF 회사만. 연도별 주당 주주이익(못 구한 해는 뺀다)
@@ -279,10 +279,17 @@ def render(d):
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
     req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
     req += _(" · 10년 뒤 성장", " · growth after year 10:") + f' {L["terminal"]*100:.0f}%' if L.get("terminal") is not None else ""
-    r["foot"] = [_("매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격", "Buy line = the price the rules call cheap · Sell line = the price they call expensive") + req, _("투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "Not investment advice. This is the result of checking a company against fixed rules"), _("출처: ", "Sources: ") + d.get("sources", _("미기재", "not given"))]
+    r["foot"] = [_("매수선 = 정한 규칙으로 싸다고 보는 가격 · 매도선 = 비싸다고 보는 가격", "Buy line = the price the rules call cheap · Sell line = the price they call expensive") + req, _("투자 권유가 아니라 정한 규칙으로 점검한 결과예요", "Not investment advice. This is the result of checking a company against fixed rules"), _("출처: ", "Sources: ") + src_line(d.get("sources"), en)]
     data = {"lang": "en" if en else "ko", "title": d["name"], "date": sig.get("date", ""), "day": sig.get("date", ""), "badges": [], "rows": [r]}
     return TEMPLATE.read_text(encoding="utf-8").replace("__TITLE__", html.escape(d["name"]) + _(" 매수매도분석", " · Buy/Sell Card")).replace("__LANG__", "en" if en else "ko") \
         .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+
+
+def src_line(s, en=False):
+    """[[무엇, 어디서, 주소, 자료 날짜], ...]를 카드 아래 한 줄로. 글로 적은 옛 형식도 받는다."""
+    if not s:
+        return "not given" if en else "미기재"
+    return s if isinstance(s, str) else " · ".join(f'{x[0]} {x[1]} ({(list(x) + ["", ""])[3] or ("no date" if en else "날짜 없음")})' for x in s)
 
 
 def ruler(L, W=34):

@@ -51,6 +51,7 @@ Answer in the language the user writes in. The rules in these skills are written
 "This is the result of checking a company against fixed rules, not investment advice."
 
 ## Where to get filings
+`references/sources.md` in the `quantitative-analysis` and `qualitative-analysis` skills says where each number and each answer comes from. It is in Korean; follow the same places when writing in English.
 Use the regulator of the country where the company is listed, whatever language the user speaks.
 | Listed in | Source |
 |---|---|

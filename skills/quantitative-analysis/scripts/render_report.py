@@ -17,7 +17,8 @@ report.json:
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
  "lines":"lines.json",                       price_lines.py가 저장한 파일(report.json과 같은 폴더). 마지막 칸의 세로 자와 가격 판정에 쓴다. 이것을 넣으면 judge의 price와 buy_line은 이 파일 값으로 바뀐다
- "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."], "sources":"..."}
+ "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."],
+ "sources":[["무엇","어디서","주소","자료 날짜"], ...]}   재무제표·주가·업종 비교 세 줄은 꼭 넣는다. 주소가 없으면 "". 날짜는 자료가 나온 날이나 기준일. 규칙은 references/sources.md
 blocks (글에는 **굵게**만 쓸 수 있다):
  {"t":"lines","title":"","years":[2016],"series":[["장사 돈",[40.1],"b"]],"rule":12,"note":""}   색 b g r
  {"t":"pair","years":[2016],"eps":[1248],"oe":[722],"ttm":{"eps":1300,"oe":800,"asof":"2026-09-30"},"note":""}    주당순이익과 주당 주주이익, 같은 눈금. ttm은 최근 12개월(사업보고서가 가장 최신이면 뺀다)
@@ -114,6 +115,14 @@ def judge(j):
 
 def tx(s):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(str(s)))
+
+
+def sources(d, en=False):
+    """출처를 [이름, 주소, 날짜] 목록으로. 옛 형식(글 한 줄)도 받는다. 빠진 것은 화면에 드러낸다."""
+    s = d.get("sources") or []
+    s = [["", s, "", None]] if isinstance(s, str) else s
+    out = [(f"{x[0]}: {x[1]}" if x[0] else x[1], x[2], x[3] if x[3] is None else x[3] or ("no date" if en else "날짜 없음")) for x in ((list(x) + ["", "", ""])[:4] for x in s)]
+    return out or [("No sources given" if en else "출처를 적지 않음", "", "")]
 
 
 def num(v):
@@ -384,6 +393,7 @@ def render(d):
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
         o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{room() if n[0] == "safety" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+    src = lambda n, u, t: (f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)) + (f" · {tx(t)}" if t else "")
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
@@ -402,7 +412,7 @@ def render(d):
         end += block({"t": "table", "head": ["", ""], "rows": d["handoff"]}, en)
     if cap:
         end += f'<p style="color:var(--r);font-weight:600">{_("1달러 테스트와 유보이익 수익률이 둘 다 미달이다. 함정일 수 있다", "Both capital tests failed. It may be a trap")}</p>'
-    o += (f'<section class="c"><h2>{_("그래서 어떻게 볼까", "So how should I look at it?")}</h2><div class="s">{_("양적분석의 결론, 매수매도분석으로 넘어가기", "From numbers to the buy/sell card")}</div>{end}<div class="gp">{_("아직 모르는 것", "Not known yet")}</div>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<p class="s">{tx(d.get("sources", ""))}</p></details>'
+    o += (f'<section class="c"><h2>{_("그래서 어떻게 볼까", "So how should I look at it?")}</h2><div class="s">{_("양적분석의 결론, 매수매도분석으로 넘어가기", "From numbers to the buy/sell card")}</div>{end}<div class="gp">{_("아직 모르는 것", "Not known yet")}</div>{li(d.get("unknown") or [_("없음", "None listed")])}<details><summary>{_("계산 방법과 출처", "Method and sources")}</summary>{li([rule] + d.get("method", []))}<ul>{"".join(f"<li>{src(*x)}</li>" for x in sources(d, en))}</ul></details>'
           f'<p class="s">{_("투자 권유가 아니라 공시 숫자를 점검한 결과예요.", "This is a check of reported numbers, not investment advice.")}</p></section>')
     return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("양적분석", "in numbers")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
 
@@ -440,6 +450,9 @@ def self_test():
     assert "약 164억 달러" in fin and "약 73억 달러" in fin and "지켜야 할 선 위로" not in render(d)
     e = render({**d, "lang": "en"})
     assert "&lt;x&gt;" in render(d) and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
+    assert sources({}) == [("출처를 적지 않음", "", "")] and sources({"sources": "a"}) == [("a", "", None)]
+    g = render({**d, "sources": [["주가", "Yahoo", "https://x.y", "2026-01-02 종가"], ["재무제표", "<b>", "javascript:1", ""]]})
+    assert '<a href="https://x.y">주가: Yahoo</a> · 2026-01-02 종가' in g and "javascript" not in g and "재무제표: &lt;b&gt; · 날짜 없음" in g
     print("tests pass")
 
 
@@ -452,6 +465,8 @@ if __name__ == "__main__":
         p.error("report.json이 필요하다")
     else:
         d = json.load(open(a.json, encoding="utf-8"))
+        if len(sources(d)) < 3 or any(x[2] in (None, "날짜 없음") for x in sources(d)):
+            print("알림: 출처가 모자라다. 재무제표·주가·업종 비교 세 줄에 날짜까지 넣는다(references/sources.md)", file=sys.stderr)
         if isinstance(d.get("lines"), str):
             d["lines"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["lines"]), encoding="utf-8"))
             if not d["lines"].get("error"):

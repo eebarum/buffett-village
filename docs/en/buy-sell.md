@@ -25,6 +25,7 @@ Shows where the price stands under the rules. Speak of it as **a check against t
 If the price is below the buy line, check the result of `quantitative-analysis` 16-1 (why is it cheap). If there is none, calculate it with `capital_allocation.py`. Without data, write "why it is cheap: not verified" on the card. For a `possible value trap`, put a warning at the top.
 
 ## 3. Data
+Follow `references/sources.md` of `quantitative-analysis` for where each number comes from and which share to measure. In the card's `sources`, give the name and date of each document.
 - **Prices**: `python3 scripts/fetch_prices.py <symbol> --market <VIX or index symbol> --out data/` → `daily.json`, `monthly.json`, `market.json`. This is unofficial Yahoo data and can be blocked or wrong. Symbols: US `ABC`, KOSPI `000000.KS`, KOSDAQ `000000.KQ`.
 - **Market fear**: US `^VIX` (`--market vix`), Korea KODEX 200 `069500.KS`, China CSI 300 `000300.SS` (both `--market index`).
 - **US filings**: SEC companyfacts (`https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json`). The User-Agent header must carry the user's contact details.

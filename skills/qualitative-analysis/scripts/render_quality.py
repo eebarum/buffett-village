@@ -18,7 +18,7 @@ quality.json (글에는 **굵게**만 쓸 수 있다. answer는 그 칸의 답 �
  화면에는 신호등 말로 바뀌어 나온다. 해자: 강함 · 약함 · 없음 · 모름 / 경영진: 좋음 · 보통 · 주의 · 모름 / 다섯 가지 힘: 안전 · 보통 · 위험
  "next":{"ruler":"역DCF", "why":""},
           ruler = 역DCF · P/TBV · 둘 다 · 멈춤. SKILL.md의 잣대 표로 정한다. 해자가 있는데 P/TBV면 why에 이유를 짧게 쓴다(은행이라서, 값을 시장이 정해서).
- "sources":[["이름","https://..."]]}
+ "sources":[["자료 이름","https://...","자료 날짜"]]}   날짜는 그 자료가 나온 날. 규칙은 references/sources.md
 "lang":"en"이면 칸 이름이 영어로 나온다. 글도 영어로 넣고, 세기는 Low · Medium · High, 확인 정도는 Confirmed · Partly confirmed · Not known yet · Evidence against, 묶음은 Ability · Interests · Integrity, verdict는 Easy · Average · Hard와 Yes · No · Unknown으로 쓴다.
 """
 import argparse, html, json, re
@@ -210,7 +210,7 @@ def render(d):
     o += sec(_("그래서 어떻게 볼까", "So how should I look at it?"), _("질적분석의 결론, 양적분석으로 넘어가기", "From quality to numbers"), {"answer": x.get("why", "")}, b, vd)
     src = d.get("sources") or []
     link = lambda n, u: f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)
-    o += (f'<section class="c"><h2>{_("출처", "Sources")}</h2><ul>' + "".join(f'<li>{link(n, u)}</li>' for n, u in src) + "</ul>"
+    o += (f'<section class="c"><h2>{_("출처", "Sources")}</h2><ul>' + "".join(f'<li>{link(n, u)} · {tx(t or _("날짜 없음", "no date"))}</li>' for n, u, t in ((list(x) + ["", ""])[:3] for x in src)) + ("" if src else f'<li>{_("출처를 적지 않음", "No sources given")}</li>') + "</ul>"
           + p(_('투자 권유가 아니라 공시와 기사로 회사를 점검한 결과예요. "모름"은 이번에 확인하지 못했다는 뜻이에요.', 'This is a check of filings and press, not investment advice. "Unknown" means it could not be verified this time.'), "s") + "</section>")
     return f'<!DOCTYPE html><html lang="{_("ko", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tx(d["name"])} {_("질적분석", "· Quality")}</title><style>{CSS}</style></head><body><main>{o}</main></body></html>'
 
@@ -219,10 +219,11 @@ def self_test():
     P, L = ["Confirmed", "Partly confirmed", "Not known yet", "Evidence against"], ["Low", "Medium", "High"]
     d = dict(name="Test", code="T", date="2026-01-02", lang="en", headline="**h** <x>", summary=["a"] * 5, forces=dict(verdict="Easy", answer="a", rows=[["f", l, "w", "b"] for l in L]),
              chain=dict(answer="a", flow=["x", "y"], me=0, split=[["x", 60, "s"], ["y", 40, "s"]], text="t", note="n"), moat=dict(verdict="Yes", answer="a", stay=[["m", v, "g", ""] for v in P], copy=[], table=dict(title="t", head=["a", "b"], rows=[["1", "2"]])),
-             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), next=dict(ruler="Reverse DCF"), sources=[["s", "https://x.y"], ["b", "javascript:1"]])
+             life=dict(answer="a", stage=4, text="t"), people=dict(answer="a", rows=[["Ability", "n", "Confirmed", "e"]], events=[["2026", "e", "s"]]), next=dict(ruler="Reverse DCF"), sources=[["s", "https://x.y", "2026-01-02"], ["b", "javascript:1"]])
     e = render(d)
     assert "&lt;x&gt;" in e and "javascript" not in e and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", e, flags=re.S)), "영어판에 한글"
     assert team([["", "", "Evidence against"]])[2] == "r" and team([["", "", "Confirmed"]] * 4)[2] == "g" and team([["", "", "Not known yet"]])[2] == "o"
+    assert '<a href="https://x.y">s</a> · 2026-01-02' in e and "b · no date" in e and "출처를 적지 않음" in render({**d, "lang": "ko", "sources": []})
     assert "질적분석" in render({**d, "lang": "ko"})
     for bad in ({"chain": {**d["chain"], "split": [["x", 60, "s"]]}}, {"life": {"stage": 9}}, {"forces": {"rows": [["f", "?", "w", "b"]]}}, {"moat": None}, {"next": {"ruler": "P/TBV"}}, {"next": {"ruler": "?"}}, {"moat": {**d["moat"], "verdict": "?"}}, {"moat": {"verdict": "Yes", "stay": [["m", "Not known yet", "", ""]]}}):
         try:

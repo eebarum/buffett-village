@@ -8,6 +8,9 @@ Claude runs the Korean files in [`skills`](../../skills). These are full English
 | [Qualitative analysis](qualitative-analysis.md) | [`skills/qualitative-analysis/SKILL.md`](../../skills/qualitative-analysis/SKILL.md) |
 | [Quantitative analysis](quantitative-analysis.md) | [`skills/quantitative-analysis/SKILL.md`](../../skills/quantitative-analysis/SKILL.md) |
 | [Buy/sell](buy-sell.md) | [`skills/buy-sell/SKILL.md`](../../skills/buy-sell/SKILL.md) |
+| [Where to look, by question](qualitative-analysis/sources.md) | [`skills/qualitative-analysis/references/sources.md`](../../skills/qualitative-analysis/references/sources.md) |
+| [Where each number comes from](quantitative-analysis/sources.md) | [`skills/quantitative-analysis/references/sources.md`](../../skills/quantitative-analysis/references/sources.md) |
+| [Industries and peers](quantitative-analysis/industries.md) | [`skills/quantitative-analysis/references/industries.md`](../../skills/quantitative-analysis/references/industries.md) |
 | [Industry cycles](buy-sell/cycles.md) | [`skills/buy-sell/references/cycles.md`](../../skills/buy-sell/references/cycles.md) |
 
 Paths such as `references/five-forces.md` inside the rules are in the folder of the same name here, for example [`qualitative-analysis/five-forces.md`](qualitative-analysis/five-forces.md). `references/language.md` is already in English and lives in each skill. Comments in the Python scripts are still in Korean.
@@ -18,5 +21,6 @@ Paths such as `references/five-forces.md` inside the rules are in the folder of 
    ```
    python3 skills/quantitative-analysis/scripts/render_report.py --self-test
    python3 skills/qualitative-analysis/scripts/render_quality.py --self-test
+   python3 skills/quantitative-analysis/scripts/industry.py --self-test
    ```
 3. Don't change formulas or thresholds without saying why in the pull request.

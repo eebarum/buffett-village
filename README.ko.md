@@ -96,7 +96,9 @@ buffett village 코카콜라 10% 전체분석
 
 업종 사이클은 정해 둔 표로 봅니다: [산업 28개, 산업마다 대표 숫자 하나와 볼 곳](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
 
-가격선과 신호는 AI가 어림하지 않고 Python 스크립트로 계산합니다. 따로 설치할 라이브러리는 없습니다.
+누가 분석해도 같은 자료에서 시작하도록 볼 곳도 정해 두었습니다: [질문마다 먼저 볼 곳](skills/qualitative-analysis/references/sources.md) · [숫자마다 받는 곳](skills/quantitative-analysis/references/sources.md) · [업종 94개와 비교할 회사 고르는 순서](skills/quantitative-analysis/references/industries.md).
+
+가격선과 신호는 AI가 어림하지 않고 Python 스크립트로 계산합니다. 따로 설치할 라이브러리는 없습니다. 업종을 자동으로 찾는 기능만 `xlrd`를 쓰고, 없으면 표에서 고릅니다.
 
 ## 바탕이 된 이론
 

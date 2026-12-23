@@ -29,6 +29,7 @@ description: "매수매도분석: 종목 하나를 한 장의 카드로 보여�
 매수선 아래에 있으면 `quantitative-analysis` 16-1(왜 싼가)의 결과를 확인한다. 없으면 `capital_allocation.py`로 계산하고, 자료가 없으면 카드에 "왜 싼지 미확인"이라고 적는다. `밸류트랩 후보`면 카드 맨 위에 경고를 둔다.
 
 ## 3. 자료
+숫자마다 어디서 받는지, 어느 주식을 재는지는 `quantitative-analysis`의 `references/sources.md`를 따른다. 카드의 `sources`에는 자료마다 이름과 날짜를 적는다.
 - **주가**: `python3 scripts/fetch_prices.py <심볼> --market <VIX 또는 지수 심볼> --out data/` → `daily.json`, `monthly.json`, `market.json`. Yahoo 비공식 자료라 막히거나 틀릴 수 있다. 심볼 예: 미국 `ABC`, 코스피 `000000.KS`, 코스닥 `000000.KQ`.
 - **시장 공포**: 미국은 `^VIX`(`--market vix`), 한국은 KODEX 200 `069500.KS`, 중국은 CSI300 `000300.SS`(`--market index`).
 - **미국 공시**: SEC companyfacts(`https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json`). 요청 헤더 User-Agent에 사용자 연락처가 필요하다.
