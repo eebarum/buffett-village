@@ -81,7 +81,7 @@ Never used as the main cycle of another industry. Add them only where the table 
 | Consumer spending (euro area) ⚗ | retail sales volume, year on year (monthly) | companies selling to European consumers | [Eurostat sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/default/table) |
 | Consumer spending (Japan) ⚗ | retail sales value, year on year (monthly) | companies selling to Japanese consumers | Japan's [METI Current Survey of Commerce](https://www.meti.go.jp/statistics/tyo/syoudou/) |
 | Dollar | monthly average of the broad dollar index | commodities, emerging markets, exporters | [FRED DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) |
-| Won per dollar | monthly average of how many won one dollar buys | Korean companies that sell in dollars and pay costs in won | [FRED DEXKOUS](https://fred.stlouisfed.org/series/DEXKOUS) |
+| Won per dollar | monthly average of how many won one dollar buys | Korean companies that sell in dollars and pay costs in won, Korean banks | [FRED DEXKOUS](https://fred.stlouisfed.org/series/DEXKOUS) |
 | Yen | gap between US and Japanese 10-year yields | Japanese exporters, investments funded by borrowing yen | [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), Japan's [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm) |
 | Feed grain ⚗ | monthly average corn price. Soybean meal for reference only | livestock, eggs, grain and fertilizer companies | Maize in the [World Bank Pink Sheet](https://www.worldbank.org/commodities) |
 | El Niño, La Niña | NOAA's sea temperature index (RONI, ±0.5) | grains and feed, livestock, natural gas, hurricanes and insurance | [NOAA RONI](https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt) |
@@ -104,7 +104,7 @@ This part is for P/TBV companies; for reverse DCF see the next part. When severa
 | Freight (US) | **Home building (US)** (good): more lumber, materials and furniture to move | **Crude oil** (bad): truck fuel gets dearer |
 | Banks (US, large) | **Credit (US)** (good): fewer borrowers fail, so losses shrink | **Corporate profits (US)** (good): companies borrow more and repay more easily |
 | Banks (US, small and regional) | **Credit (US)** (good): losses shrink | **Home building (US)** (good): local construction lending grows |
-| Banks (Korea) | **Credit (Korea)** (good): losses shrink | **Dollar** (bad): foreign-currency loans grow in won terms and lower the capital ratio |
+| Banks (Korea) | **Credit (Korea)** (good): losses shrink | **Won per dollar** (bad): foreign-currency loans grow in won terms and lower the capital ratio |
 | Banks (Japan) | **Yen** (good): a wider rate gap weakens the yen, so profit earned abroad is worth more yen | none |
 | Banks (China) | **Property (China)** (good): bad property loans shrink | **Consumer spending (China)** (good): lending to households and shops recovers |
 | Banks (India) | **Crude oil** (bad): the country imports most of its oil, so prices and rates rise | none |
@@ -133,7 +133,7 @@ A company measured by reverse DCF sets its own prices, so it gets **no main cycl
 |---|---|---|
 | Where does it sell most? | the country with the most sales | that country's consumer spending. If the company reports regions only, the largest country in the largest region |
 | Who buys? | the rich / companies / people who build or buy homes / ordinary people | Household wealth (US) / Corporate profits (US) / Home building (US) / leave empty (same as the first question) |
-| What shakes profit? | over half of sales come in foreign money / one raw material costs over 10% of sales | Dollar (Yen for a Japanese company) / that raw material. If both, the one that is the larger share of sales |
+| What shakes profit? | over half of sales come in foreign money / one raw material costs over 10% of sales | Dollar (Won per dollar for a Korean company, Yen for a Japanese company) / that raw material. If both, the one that is the larger share of sales |
 
 2. **Numbers decide which comes first.** Give `scripts/lead_cycle.py` ten years of operating profit, each cycle's yearly growth, and the share it touches (that country's sales, or that cost, divided by total sales). It counts the years in which profit growth sped up or slowed down together with the cycle. Within one year of the best count, the larger share goes first. Don't reorder by feel.
 3. If even the first one matches half the years or fewer, the card says "No clear link". Drinks and household goods, which barely notice a recession, often come out this way, and that is worth knowing.
