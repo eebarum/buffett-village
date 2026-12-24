@@ -81,6 +81,7 @@ Never used as the main cycle of another industry. Add them only where the table 
 | Consumer spending (euro area) ⚗ | retail sales volume, year on year (monthly) | companies selling to European consumers | [Eurostat sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/default/table) |
 | Consumer spending (Japan) ⚗ | retail sales value, year on year (monthly) | companies selling to Japanese consumers | Japan's [METI Current Survey of Commerce](https://www.meti.go.jp/statistics/tyo/syoudou/) |
 | Dollar | monthly average of the broad dollar index | commodities, emerging markets, exporters | [FRED DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) |
+| Won per dollar | monthly average of how many won one dollar buys | Korean companies that sell in dollars and pay costs in won | [FRED DEXKOUS](https://fred.stlouisfed.org/series/DEXKOUS) |
 | Yen | gap between US and Japanese 10-year yields | Japanese exporters, investments funded by borrowing yen | [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), Japan's [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm) |
 | Feed grain ⚗ | monthly average corn price. Soybean meal for reference only | livestock, eggs, grain and fertilizer companies | Maize in the [World Bank Pink Sheet](https://www.worldbank.org/commodities) |
 | El Niño, La Niña | NOAA's sea temperature index (RONI, ±0.5) | grains and feed, livestock, natural gas, hurricanes and insurance | [NOAA RONI](https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt) |
@@ -90,7 +91,7 @@ This part is for P/TBV companies; for reverse DCF see the next part. When severa
 
 | Main | Added 1 | Added 2 |
 |---|---|---|
-| Memory chips | **Corporate profits (US)** (good): the big tech companies that buy most memory have more to invest | **Dollar** (good): a company that sells in dollars and pays costs at home earns more |
+| Memory chips | **Corporate profits (US)** (good): the big tech companies that buy most memory have more to invest | **Won per dollar** (good): a Korean company that sells in dollars and pays costs in won earns more. The broad dollar index is not used, because it can move the opposite way to the won. For a company elsewhere, use its own currency against the dollar |
 | Hogs (China) | **Feed grain** (bad): feed, over half the cost of raising a hog, gets dearer | **Consumer spending (China)** (good): people eat out and shop more, so more meat is sold |
 | Cattle, hogs, chicken (US) | **Feed grain** (bad): feed gets dearer | **Dollar** (bad): US meat costs more abroad, so exports fall |
 | Eggs (US) | **Feed grain** (bad): feed gets dearer | none |

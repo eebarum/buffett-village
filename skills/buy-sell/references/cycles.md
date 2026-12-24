@@ -81,6 +81,7 @@
 | 내수 (유로 지역) ⚗ | 소매판매량 전년 같은 달 대비(월) | 유럽 소비자에게 파는 회사 | [유럽통계청 sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/default/table) |
 | 내수 (일본) ⚗ | 소매업 판매액 전년 같은 달 대비(월) | 일본 소비자에게 파는 회사 | 일본 [경제산업성 상업동태통계](https://www.meti.go.jp/statistics/tyo/syoudou/) |
 | 달러 | 넓은 달러 지수 월평균 | 원자재, 신흥국, 수출 기업 | [FRED DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) |
+| 원·달러 환율 | 1달러가 몇 원인지 월평균 | 달러로 팔고 원화로 비용을 내는 한국 회사 | [FRED DEXKOUS](https://fred.stlouisfed.org/series/DEXKOUS) |
 | 엔화 | 미국과 일본의 10년 금리 차이 | 일본 수출 기업, 엔화를 빌려 투자한 돈 | [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), 일본 [재무성](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm) 국채 금리 |
 | 사료 곡물 ⚗ | 옥수수값 월평균. 대두박은 참고로만 | 축산, 계란, 곡물·비료 회사 | [세계은행 월간 가격표](https://www.worldbank.org/commodities)의 Maize |
 | 엘니뇨·라니냐 | 미국 해양대기청의 바다 온도 지수(RONI, ±0.5) | 곡물·사료, 축산, 천연가스, 허리케인과 보험 | [미국 해양대기청 RONI](https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt) |
@@ -90,7 +91,7 @@ P/TBV 회사 이야기다. 역DCF 회사는 다음 단락을 본다. 한 회사�
 
 | 메인 | 보조 1 | 보조 2 |
 |---|---|---|
-| 메모리 반도체 | **기업 이익 (미국 전체)** (좋음): 메모리를 가장 많이 사는 큰 기술 회사가 투자할 돈이 늘어난다 | **달러** (좋음): 달러로 팔고 원화로 비용을 내는 회사는 이익이 커진다 |
+| 메모리 반도체 | **기업 이익 (미국 전체)** (좋음): 메모리를 가장 많이 사는 큰 기술 회사가 투자할 돈이 늘어난다 | **원·달러 환율** (좋음): 달러로 팔고 원화로 비용을 내는 한국 회사는 이익이 커진다. 넓은 달러 지수는 원화와 반대로 갈 때가 있어 쓰지 않는다. 다른 나라 회사는 그 나라 돈과 달러의 환율로 본다 |
 | 돼지 (중국) | **사료 곡물** (나쁨): 키우는 값의 절반 넘게 드는 사료가 비싸진다 | **내수 (중국)** (좋음): 외식과 장보기가 늘어 고기가 더 팔린다 |
 | 소·돼지·닭 (미국) | **사료 곡물** (나쁨): 사료값이 비싸진다 | **달러** (나쁨): 미국 고기가 외국에서 비싸져 수출이 줄어든다 |
 | 계란 (미국) | **사료 곡물** (나쁨): 사료값이 비싸진다 | 없음 |
