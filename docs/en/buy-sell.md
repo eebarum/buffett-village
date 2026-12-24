@@ -49,6 +49,9 @@ Follow `references/sources.md` of `quantitative-analysis` for where each number 
 - For a financial company whose share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
 - **One-off gains** (a tax benefit, a gain on selling a business) that lifted TBV per share: check the amount in the filing and enter it per share as `one_off` on that year's row in `tbv.json`. When comparing the same quarter across years, enter it on the quarterly row that contains it too; if only the year-end row has it, year-ends are compared instead. It is left out of the growth rate only; TBV per share stays as reported. Say on the card what was left out and why.
 - **The average price the company paid for its own shares** (`--buyback`) is only for companies that buy back regularly. Take dollars spent ÷ shares bought from the filing for the latest quarter, or the last four quarters if buying is uneven. Insiders know the business best, but many companies overpay, so show it next to the other lines and never let it change the buy line. Leave it out if there were no recent purchases.
+- **Two book-value warnings** come from `price_lines.py` as `alerts` and appear at the top of the card by themselves. They never move the buy line. Don't remove them or switch them on by hand.
+  - **Book is shrinking**: TBV per share is more than 1% lower than at the same time a year earlier. The buy lines are "multiple × book", so they fall with it. Check the filing for the reason (losses, a large dividend, expensive buybacks) and give it in one line outside the card.
+  - **Boom profits have piled up** (not for financial companies): over the last year book grew at least 1.5 times as fast as usual (the median of the last 10 years) and at least 5 points faster. When boom profits swell book, the same price looks cheap. The 1.5 and 5 points are chosen values, and the warning can also appear for a company that really is growing fast.
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
 
 ### Reverse DCF
@@ -78,7 +81,7 @@ Follow `references/sources.md` of `quantitative-analysis` for where each number 
 
 Only for companies that ride a cycle. Where there is no clear industry cycle, leave this part out. Find the industry in the table in `references/cycles.md`, **set the stage from one headline number**, then check it with the signals and the supply clock. If other cycles matter too, add up to two from the table "Cycles to watch alongside" as `cycle.also`. Look up fresh numbers each time, but never change what is looked at or where. Use the source in the "Where to look" column first. For an industry not in the table, write a new row the same way and show it to the user first.
 - Split financial companies into banks (by country, and large or small in the US), property and casualty, life, reinsurance and brokers. Say so when a row marked ⚗ is still on trial.
-- For P/TBV companies always include the two-year chart of the headline number (`cycle.chart`) and what would move it to the next stage (`cycle.next`).
+- For P/TBV companies always include the ten-year chart of the headline number (`cycle.chart`; use what exists if the record is shorter, at least two years) and what would move it to the next stage (`cycle.next`).
 
 ## 6. Three stages to buy and sell: `scripts/signals.py`
 | | Buy | Sell (looked at only above the sell line) |

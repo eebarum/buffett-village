@@ -19,6 +19,7 @@ P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical] [--
 import argparse, datetime as dt, json, statistics as st
 
 LAG, LAG_Q = 90, 46  # 결산 뒤 사업보고서·분기보고서가 공개될 때까지로 보는 날 수
+BOOM, BOOM_GAP, SHRINK = 1.5, .05, .01  # 호황: 평소 속도의 1.5배이고 5%p 이상 빠름. 줄어듦: 1년 전보다 1% 넘게
 MIN_ADJ = 60  # 성장 반영선을 쓰려면 성장률과 견준 배수가 있어야 하는 달 수(5년)
 
 
@@ -56,6 +57,27 @@ def zone(price, buy, sell, names=None):
             if price >= sell[k]:
                 return f"매도 {k+1}차 구간"
     return "중간"
+
+
+def book_alerts(every, annual, financial):
+    """매수선은 '배수 × 주당 TBV'라 장부가 움직이면 선도 움직인다. 선이 믿기 어려워지는 두 때를 알린다. 선은 바꾸지 않는다.
+    shrink: 1년 전 같은 때(없으면 연말끼리)보다 주당 TBV가 줄었다. 배당을 많이 줘서 줄어도 선은 같이 내려간다.
+    boom: 금융사가 아닌 회사에서 최근 1년 증가 속도(배당 포함, 한 번뿐인 이익 제외)가 평소보다 훨씬 빠르다."""
+    out, new = [], every[-1]
+    day = lambda x: dt.date.fromisoformat(x["end"])
+    was = next((x for x in reversed(every) if abs((day(new) - day(x)).days - 365) <= 10), None)
+    if was is None:
+        yr = [x for x in every if not x.get("quarter")][-2:]
+        was, new = yr if len(yr) == 2 else (None, new)
+    if was and was["tbvps"] > 0 and new["tbvps"] / was["tbvps"] - 1 < -SHRINK:
+        out.append({"kind": "shrink", "change": new["tbvps"] / was["tbvps"] - 1, "from": was["end"], "to": new["end"]})
+    ys = [y for y in sorted(annual) if y - 1 in annual][-10:]
+    g = [annual[y] / annual[y - 1] - 1 for y in ys]
+    if not financial and len(g) >= 5:
+        usual = st.median(g)
+        if g[-1] >= BOOM * usual and g[-1] - usual >= BOOM_GAP:
+            out.append({"kind": "boom", "year": ys[-1], "now": g[-1], "usual": usual})
+    return out
 
 
 def ptbv(tbv, monthly, price, cyclical=False, financial=False, buyback=None):
@@ -129,6 +151,7 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False, buyback=None):
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "financial": financial, "notes": notes, "series": series}
     if any(x.get("one_off") for x in every):
         notes.append("한 번뿐인 이익은 성장률에서 뺌")
+    out["alerts"] = book_alerts(every, annual, financial)
     if buyback:
         out["buyback_line"], out["gap_buyback"] = buyback, buyback / price - 1
     if not financial:
@@ -252,6 +275,12 @@ def self_test():
     # 분기 비교를 쓸 수 있어도 한 번뿐인 이익이 연말 줄에만 있으면 연말끼리 비교해 꼭 빠지게 한다
     qs = one + [{"end": f"{x['fy'] + 1}-09-30", "tbvps": x["tbvps"] * 1.1 ** .75, "quarter": True} for x in one]
     assert abs(F(qs, mo, 1000)["growth"]["used"] - .1) < 1e-9
+    # 장부 경고: 꾸준히 크면 없고, 장부가 줄거나 한 해에 크게 늘면 켜지며 선은 그대로다
+    kinds = lambda o: [x["kind"] for x in o["alerts"]]
+    last = lambda k: tb[:-1] + [dict(tb[-1], tbvps=tb[-2]["tbvps"] * k)]
+    assert kinds(p) == [] and kinds(F(last(.9), mo, 1000)) == ["shrink"] and kinds(F(last(.995), mo, 1000)) == []
+    assert kinds(ptbv(last(1.4), mo, 1000)) == ["boom"] and kinds(F(last(1.4), mo, 1000)) == []
+    assert kinds(ptbv([dict(x, one_off=tb[-2]["tbvps"] * .3) if x["fy"] == tb[-1]["fy"] else x for x in last(1.4)], mo, 1000)) == []
     # 회사가 산 평균가는 다른 선을 바꾸지 않는다
     bb = ptbv(tb, mo, 1000, False, True, 900)
     assert bb["buyback_line"] == 900 and abs(bb["gap_buyback"] + .1) < 1e-9 and bb["buy_line"] == p["buy_line"]

@@ -15,7 +15,7 @@ card.json:
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
   "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]],
-          "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 2년치 이상, 못 구한 달은 뺀다. cost는 원가선이 있을 때만
+          "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 10년치(없으면 있는 만큼, 적어도 2년치), 못 구한 달은 뺀다. 5년 넘게 넣으면 평균선, 흔한 범위, 몇 % 자리인지가 저절로 그려진다. cost는 원가선이 있을 때만
           "also":[["사료 곡물","내리막","좋음","사료값이 싸져 키우는 값이 줄어든다","옥수수 1톤 212달러(2026년 11월)"]],   같이 보는 사이클, 두 개까지. references/cycles.md의 표에 있는 것만
           역DCF 회사는 stage 없이 also를 세 개까지 넣고 영향이 가장 큰 것을 맨 앞에 둔다. 근거는 "lead":{"why":"...","hits":[6,9]}, 맨 앞 것의 그래프는 chart
           "next":"다음 칸으로 가려면 무엇이 바뀌어야 하나 한 줄"}}
@@ -130,6 +130,26 @@ def buyback_note(L, cur, en):
     return f"The company bought its own shares at {money(v, cur)} on average ({g} from today)" if en else f"회사가 자기 주식을 산 평균가 {money(v, cur)} (지금보다 {g})"
 
 
+def warnings(d, en):
+    """카드 맨 위 경고: 직접 쓴 글, 장부 경고(price_lines.py의 alerts), 사이클 겹침 경고."""
+    out = [d["warning"]] if d.get("warning") else []
+    for a in d["lines"].get("alerts") or []:
+        if a["kind"] == "shrink":
+            v = f'{-a["change"]*100:.0f}'
+            out.append(f"Tangible book per share is shrinking ({v}% lower than a year earlier). The buy lines fall with it" if en else f"한 주당 회사 재산이 1년 전보다 {v}% 줄었다. 매수선도 같이 내려간다")
+        else:
+            n, u = f'{a["now"]*100:.0f}%', f'{a["usual"]*100:.0f}%'
+            out.append(f'Boom profits have piled up: tangible book grew {n} in {a["year"]}, against a usual {u}. It can look cheaper than it is' if en else f'호황 이익이 쌓였다: {a["year"]}년에 회사 재산이 {n} 늘었다(보통 {u}). 실제보다 싸 보일 수 있다')
+    c = d.get("cycle") or {}
+    main = stage_ko(c.get("stage") or "") == "내리막"
+    bad = [x[0] for x in also(c.get("also"), en, 3) if x[5] == "r"]
+    if main and bad:
+        out.append(f"Bad cycles overlap: the main cycle is falling and {' and '.join(bad)} also hurt{'s' if len(bad) == 1 else ''}" if en else f"나쁜 흐름이 겹쳤다: 업황이 내리막이고 같이 보는 사이클({', '.join(bad)})도 나쁨")
+    elif len(bad) >= 2:
+        out.append(f"Bad cycles overlap: {', '.join(bad)} all hurt right now" if en else f"나쁜 흐름이 겹쳤다: {', '.join(bad)} 모두 나쁨")
+    return out
+
+
 def growth_part(g, dcf, en):
     title = "① " + ((g or {}).get("label") or (("How fast have earnings per share grown?" if dcf else "How fast has tangible book per share grown?") if en else "한 주당 순이익이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
@@ -197,7 +217,13 @@ def cycle_chart(c):
         return None
     at = lambda k: int(k[:4]) * 4 + int(k[6]) - 1 if "Q" in k else int(k[:4]) * 12 + int(k[5:7]) - 1
     a = at(rows[0][0])
-    return {"label": c.get("label", ""), "v": [[at(k) - a, round(v, 3)] for k, v in rows], "n": at(rows[-1][0]) - a + 1, "a": rows[0][0], "z": rows[-1][0],
+    per, vs = (4 if "Q" in rows[0][0] else 12), [v for k, v in rows if at(k) > at(rows[-1][0]) - 10 * (4 if "Q" in k else 12)]
+    long = {}
+    if at(rows[-1][0]) - a >= 5 * per - 1 and len(vs) >= 4 * per:  # 5년 넘게 있으면 최근 10년(기록이 짧으면 있는 만큼) 안의 자리를 보여 준다
+        q = sorted(vs)
+        yrs = min(10, round((at(rows[-1][0]) - a + 1) / per))
+        long = {"avg": sum(vs) / len(vs), "lo": q[round(.2 * (len(q) - 1))], "hi": q[round(.8 * (len(q) - 1))], "pct": round(sum(x < rows[-1][1] for x in vs) / (len(vs) - 1) * 100), "yrs": yrs}
+    return {**long, "label": c.get("label", ""), "v": [[at(k) - a, round(v, 3)] for k, v in rows], "n": at(rows[-1][0]) - a + 1, "a": rows[0][0], "z": rows[-1][0],
             "cost": c.get("cost"), "cl": c.get("cost_label", ""), "note": c.get("note", "")}
 
 
@@ -225,7 +251,7 @@ def render(d):
     if d.get("sample"):
         badges.append([_("가상의 회사 · 예시 숫자", "Fictional company · made-up numbers"), "ob"])
     r = {"n": d["name"], "icon": d.get("icon", "📊"), "codeTxt": d.get("code", ""), "unit": cur if won or en else {"$": "달러"}.get(cur, cur),
-         "mode": "dcf" if dcf else "ptbv", "p": num(L["price"]), "mc": d.get("mcap"), "badges": badges, "warn": d.get("warning"),
+         "mode": "dcf" if dcf else "ptbv", "p": num(L["price"]), "mc": d.get("mcap"), "badges": badges, "warns": warnings(d, en),
          "headSub": (_("매도선 위에 있어요", "Above the sell line") if L["sell_ok"] else _("규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요", "Below the price the rules call cheap. That is not a recommendation to buy") if L["buy_ok"]
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
@@ -363,8 +389,7 @@ def text_en(d):
     L, cur = d["lines"], {"원": "₩", "엔": "¥"}.get(d.get("currency", "$"), d.get("currency", "$"))
     sig, c = d.get("signals") or {}, d.get("cycle")
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'market cap {d["mcap"]} · ' if d.get("mcap") else "") + MODE_EN.get(L["mode"], L["mode"]) + (" · fictional example" if d.get("sample") else "")]
-    if d.get("warning"):
-        out.append("⚠ " + d["warning"])
+    out += ["⚠ " + x for x in warnings(d, True)]
     out += [f"  {a}{'' if a.endswith('?') else ':'} " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
     if L["mode"] == "역DCF" and cash_note(d.get("cash"), True):
         out.append("  " + cash_note(d["cash"], True))
@@ -396,8 +421,7 @@ def text(d):
     L, cur, W = d["lines"], d.get("currency", "$"), 34
     sig = d.get("signals") or {}
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'시가총액 {d["mcap"]} · ' if d.get("mcap") else "") + f'{MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
-    if d.get("warning"):
-        out.append("⚠ " + d["warning"])
+    out += ["⚠ " + x for x in warnings(d, False)]
     out += [f"  {a}: " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
     if L["mode"] == "역DCF" and cash_note(d.get("cash"), False):
         out.append("  " + cash_note(d["cash"], False))
