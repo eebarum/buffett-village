@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """매수·매도 가격선. 자료를 내려받지 않고 계산만 한다.
 
-P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical] [--financial]
+P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical] [--financial] [--buyback 48000]
   --cyclical   업황을 타는 회사. 성장률의 시작과 끝을 3년 평균으로 잡아 호황 한 해에 덜 흔들리게 한다.
   tbv.json     [{"fy":2016,"end":"2016-12-31","tbvps":100,"dps":3,"shares":1000}, ...]
                tbvps·dps·shares는 지금 주식 수 기준(액면분할·무상증자 반영). shares는 선택.
+               one_off(선택)는 그해 한 번뿐인 주당 이익(세금 환입, 사업 매각익 등, 손실이면 마이너스).
+               성장률에서만 빼고 주당 TBV는 그대로 둔다. 분기 줄에는 그 직전 12개월에 든 것을 적는다.
                분기 값은 {"end":"2026-09-30","tbvps":120,"dps":4,"quarter":true}처럼 fy 없이 넣는다.
                지난 해들의 같은 분기 값도 넣으면(dps는 그 직전 12개월 배당) 성장률을 최근 12개월 기준으로
                잰다. 지난 해 분기 값은 성장률에만 쓰고 과거 배수에는 쓰지 않는다. 같은 분기 기록이 모자라면 연말 기록으로 재고 notes에 밝힌다.
   monthly.json [["2017-04-30", 120.5], ...]  월말 종가
+  --buyback    회사가 최근에 자기 주식을 산 평균가. 옆에 함께 보여 줄 뿐 다른 선은 바꾸지 않는다.
 역DCF: price_lines.py dcf --c0 1000 --growth 0.08 --roic 0.25 --price 20000 --r 0.12
                [--per-high 25 --norm-eps 1100]
   --growth 평소 속도 = 10년·최근 5년 성장률의 평균, 단 10년 성장률까지만
@@ -16,6 +19,7 @@ P/TBV:  price_lines.py ptbv tbv.json monthly.json --price 50000 [--cyclical] [--
 import argparse, datetime as dt, json, statistics as st
 
 LAG, LAG_Q = 90, 46  # 결산 뒤 사업보고서·분기보고서가 공개될 때까지로 보는 날 수
+MIN_ADJ = 60  # 성장 반영선을 쓰려면 성장률과 견준 배수가 있어야 하는 달 수(5년)
 
 
 def index(points):
@@ -54,7 +58,7 @@ def zone(price, buy, sell, names=None):
     return "중간"
 
 
-def ptbv(tbv, monthly, price, cyclical=False, financial=False):
+def ptbv(tbv, monthly, price, cyclical=False, financial=False, buyback=None):
     """financial: 은행·보험·증권. 이때만 성장 반영선을 쓴다. 공장·농장·배로 버는 회사는 불황에 성장이 가장 느려 보여
     살 때 선이 내려가고 호황에 올라가므로, 세 선(바닥 근처·역대 최저·바닥 밑)만 쓰고 매수선은 '바닥 근처'로 둔다."""
     every = [x for x in tbv if x.get("tbvps") is not None]
@@ -64,7 +68,8 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
     if not tbv or every[-1]["tbvps"] <= 0:
         return {"error": "최근 주당 TBV가 0 이하라 P/TBV를 쓸 수 없음"}
     # 배당 포함 성장률: 자사주는 주당 TBV에 이미 들어 있으므로 더하지 않는다
-    pt = lambda x: (x["tbvps"], x.get("dps") or 0)
+    # 한 번뿐인 이익은 그해 늘어난 몫에서만 뺀다
+    pt = lambda x: (x["tbvps"], (x.get("dps") or 0) - (x.get("one_off") or 0))
     notes, avg = [], 3 if cyclical else 1
     annual = index({x["fy"]: pt(x) for x in tbv})
     if cyclical and len(annual) < 8:
@@ -74,7 +79,9 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
     now, now_y, same_q = annual, tbv[-1]["fy"], None
     if newest.get("quarter"):
         same = index({int(x["end"][:4]): pt(x) for x in every if x["end"][5:7] == newest["end"][5:7]})
-        if len(same) >= 5 + avg:
+        if any(x.get("one_off") for x in tbv) and not any(x.get("one_off") for x in every if x.get("quarter")):
+            notes.append("한 번뿐인 이익이 연말 줄에만 있어 성장률은 연말 기록으로 잼")
+        elif len(same) >= 5 + avg:
             now, now_y, same_q = same, int(newest["end"][:4]), newest["end"][5:7]
         else:
             notes.append("같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼")
@@ -113,20 +120,28 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False):
         g10 = g5 = growth(now, now_y, n10, avg)
         notes.append(f"기록이 5년 미만이라 있는 {n10}년으로 성장률을 잼")
     # 배당을 뺀 성장률(카드에 나눠 보여 주려는 값, 가격선에는 쓰지 않음)
-    bare = index({int(x["end"][:4]) if same_q else x["fy"]: (x["tbvps"], 0) for x in (every if same_q else tbv) if not same_q or x["end"][5:7] == same_q})
+    bare = index({int(x["end"][:4]) if same_q else x["fy"]: (x["tbvps"], -(x.get("one_off") or 0)) for x in (every if same_q else tbv) if not same_q or x["end"][5:7] == same_q})
     g10x = growth(bare, now_y, n10, avg) if g10 is not None else None
     now_g = min((g10 + g5) / 2, g10) if g10 is not None and g5 is not None else None
     out = {"mode": "P/TBV", "tbvps": t, "tbvps_asof": every[-1]["end"], "now_x": price / t, "band_x": {"min": lo, "median": med, "max": hi},
            "months": len(ratios), "cheaper_months": sum(x < price / t for x in ratios) / len(ratios),
            "growth": {"basis": f"{now_y}년 {newest['end'][5:7] if now is not annual else tbv[-1]['end'][5:7]}월", "ends_avg_years": avg, "long": g10, "long_years": n10, "5y": g5, "used": now_g, "long_ex_div": g10x},
            "buy": buy, "sell": sell, "buy_line": buy[0], "sell_line": sell[0], "adjusted": False, "financial": financial, "notes": notes, "series": series}
+    if any(x.get("one_off") for x in every):
+        notes.append("한 번뿐인 이익은 성장률에서 뺌")
+    if buyback:
+        out["buyback_line"], out["gap_buyback"] = buyback, buyback / price - 1
     if not financial:
         return finish(out, price)
     if now_g is not None and now_g > 0.02 and len(adj) >= 12:
         G = now_g * 100
-        out["buy_line"] = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 '바닥 밑', 위는 중앙값에서 멈춤
-        out["sell_line"] = max(hi * 0.9, min(max(adj) * G, hi * 1.1)) * t  # 매도선은 올리기만
-        out["adjusted"] = True
+        b_line = min(max(min(adj) * G, lo * 0.9), med) * t      # 아래는 '바닥 밑', 위는 중앙값에서 멈춤
+        s_line = max(hi * 0.9, min(max(adj) * G, hi * 1.1)) * t  # 매도선은 올리기만
+        if len(adj) >= MIN_ADJ:
+            out.update(buy_line=b_line, sell_line=s_line, adjusted=True)
+        else:  # 최근 몇 해만 견주면 그동안의 주가를 따라가는 선이 된다
+            out["growth_ref"] = {"buy": b_line, "sell": s_line, "months": len(adj)}
+            out["notes"].append(f"성장 반영선은 참고만: 견줄 기록이 {len(adj)}개월뿐(5년 미만), '바닥 근처' 선 사용")
     else:
         out["notes"].append("성장 반영 안 함(기록 부족 또는 성장률 2% 이하): '바닥 근처' 선 사용")
     s0 = next((x.get("shares") for x in tbv if x["fy"] == last["fy"] - 5), None)
@@ -228,6 +243,18 @@ def self_test():
     assert abs(p["growth"]["used"] - .1) < 1e-9 and p["adjusted"]
     assert p["buy"][2] - 1e-6 <= p["buy_line"] <= p["band_x"]["median"] * p["tbvps"] + 1e-6
     assert p["sell"][0] - 1e-6 <= p["sell_line"] <= p["sell"][2] + 1e-6
+    # 견줄 기록이 5년 미만이면 성장 반영선은 참고로만 남는다
+    r = F(tb[-9:], mo, 1000)
+    assert not r["adjusted"] and r["buy_line"] == r["buy"][0] and r["sell_line"] == r["sell"][0] and r["growth_ref"]["months"] < MIN_ADJ
+    # 한 번뿐인 이익을 적으면 그 이익이 없던 회사와 성장률이 같다
+    one = [dict(x, tbvps=x["tbvps"] * (1.2 if i >= 17 else 1), one_off=tb[17]["tbvps"] * .2 if i == 17 else 0) for i, x in enumerate(tb)]
+    assert abs(F(one, mo, 1000)["growth"]["used"] - .1) < 1e-9 < F([dict(x, one_off=0) for x in one], mo, 1000)["growth"]["used"] - .1
+    # 분기 비교를 쓸 수 있어도 한 번뿐인 이익이 연말 줄에만 있으면 연말끼리 비교해 꼭 빠지게 한다
+    qs = one + [{"end": f"{x['fy'] + 1}-09-30", "tbvps": x["tbvps"] * 1.1 ** .75, "quarter": True} for x in one]
+    assert abs(F(qs, mo, 1000)["growth"]["used"] - .1) < 1e-9
+    # 회사가 산 평균가는 다른 선을 바꾸지 않는다
+    bb = ptbv(tb, mo, 1000, False, True, 900)
+    assert bb["buyback_line"] == 900 and abs(bb["gap_buyback"] + .1) < 1e-9 and bb["buy_line"] == p["buy_line"]
     assert [F(tb, mo, p["buy"][k] * .99)["zone"] for k in range(3)] == list(LOW_ZONES)
     q = F(tb + [{"end": "2025-03-31", "tbvps": tb[-1]["tbvps"] * 2, "quarter": True}], mo, 1000)
     assert q["tbvps"] == 2 * p["tbvps"] and q["growth"] == p["growth"] and q["notes"]
@@ -247,7 +274,7 @@ def self_test():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--financial", action="store_true", help="은행·보험·증권만")
+    a = sp.add_parser("ptbv"); a.add_argument("tbv"); a.add_argument("monthly"); a.add_argument("--price", type=float, required=True); a.add_argument("--cyclical", action="store_true"); a.add_argument("--financial", action="store_true", help="은행·보험·증권만"); a.add_argument("--buyback", type=float, help="회사가 최근 자기 주식을 산 평균가")
     b = sp.add_parser("dcf")
     for k in ("c0", "growth", "roic", "price"):
         b.add_argument("--" + k, type=float, required=True)
@@ -260,7 +287,7 @@ if __name__ == "__main__":
     if x.cmd == "self-test":
         print(self_test())
     else:
-        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.financial) if x.cmd == "ptbv" else \
+        o = ptbv(json.load(open(x.tbv)), json.load(open(x.monthly)), x.price, x.cyclical, x.financial, x.buyback) if x.cmd == "ptbv" else \
             dcf(x.c0, x.growth, x.roic, x.price, x.r, x.terminal, x.per_high, x.norm_eps)
         if x.out:
             json.dump(o, open(x.out, "w", encoding="utf-8"), ensure_ascii=False)

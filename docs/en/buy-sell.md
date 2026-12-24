@@ -44,8 +44,11 @@ Follow `references/sources.md` of `quantitative-analysis` for where each number 
   - Current growth g = average of the 10-year and 5-year growth rates, never higher than the 10-year rate.
   - Growth-adjusted multiple = P/TBV ÷ the 5-year growth rate (%) public at that time. Months with growth of 2% or less are dropped.
   - Buy line = lowest growth-adjusted multiple × g. It never goes below the "under the low" line or above the middle of the band.
+  - **With under five years (60 months) of growth-adjusted multiples, the growth-adjusted line is shown for reference only.** The buy line is then "near the low" and the sell line is Sell 1, because a line built on a few recent years just follows the recent price. Look for older filings to fill the record first. With 3-year averages, using the line at all (five years of multiples) takes about 13 years of TBV per share, and a full ten years of multiples takes about 17.
   - Sell line = highest growth-adjusted multiple × g. It never goes below Sell 1 or above Sell 3.
 - For a financial company whose share count fell more than 3% a year over five years, don't let the buy line drop below the "near the low" line (expensive buybacks make TBV growth look low).
+- **One-off gains** (a tax benefit, a gain on selling a business) that lifted TBV per share: check the amount in the filing and enter it per share as `one_off` on that year's row in `tbv.json`. When comparing the same quarter across years, enter it on the quarterly row that contains it too; if only the year-end row has it, year-ends are compared instead. It is left out of the growth rate only; TBV per share stays as reported. Say on the card what was left out and why.
+- **The average price the company paid for its own shares** (`--buyback`) is only for companies that buy back regularly. Take dollars spent ÷ shares bought from the filing for the latest quarter, or the last four quarters if buying is uneven. Insiders know the business best, but many companies overpay, so show it next to the other lines and never let it change the buy line. Leave it out if there were no recent purchases.
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
 
 ### Reverse DCF

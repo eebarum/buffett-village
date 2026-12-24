@@ -45,6 +45,8 @@ NOTES_EN = {
     "자사주 보정: 매수선을 '바닥 근처' 선으로 유지": "Buyback adjustment: the buy line is kept at the 'near the low' line",
     "ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인": "ROIC is at or below your required return, so growth destroys value: check whether reverse DCF is the right yardstick",
     "매도 1차가 '지금까지 속도' 매수선보다 낮음: 입력값과 잣대를 다시 확인": "Sell 1 is below the record-pace buy line: recheck the inputs and the yardstick",
+    "한 번뿐인 이익이 연말 줄에만 있어 성장률은 연말 기록으로 잼": "The one-off gain is on the year-end row only, so growth uses year-end figures",
+    "한 번뿐인 이익은 성장률에서 뺌": "One-off gains are left out of the growth rate",
     "지금 가격을 설명하는 성장률을 계산 범위 안에서 찾지 못함": "No growth rate within range explains the current price",
 }
 
@@ -121,6 +123,11 @@ def owner_fallback(rows, oe, cp, en):
         k, per = len(ys), round(sum(v) / total * 100)
         notes.append(_(f"{k}년을 모두 더하면 순이익 100 중 {per} 남음", f"over all {k} years, {per} of every 100 earned was left"))
     return {**cp, "owner_earnings": own}, why, " · ".join(notes)
+
+
+def buyback_note(L, cur, en):
+    v, g = L["buyback_line"], f'{L["gap_buyback"]*100:+.1f}%'.replace("-", "−")
+    return f"The company bought its own shares at {money(v, cur)} on average ({g} from today)" if en else f"회사가 자기 주식을 산 평균가 {money(v, cur)} (지금보다 {g})"
 
 
 def growth_part(g, dcf, en):
@@ -271,7 +278,12 @@ def render(d):
             r["pos"], nxt = _("성장 반영 매수선 아래", "Under the growth-adjusted line"), _("빨리 크는 회사라 매수선이 세 선보다 위에 있어요", "A fast grower, so its line sits above the three")
         r["headSub"] = nxt + _(". 어느 선에서 살지는 스스로 정해요", ". Which line to act on is your call")
         badges.pop(0)
-    notes = [(re.sub(r"기록이 5년 미만이라 있는 (\d+)년으로 성장률을 잼", r"Under 5 years of records, so growth uses the \1 years available", NOTES_EN.get(x, x)) if en else x) for x in L.get("notes", [])]
+    notes = [(re.sub(r"성장 반영선은 참고만: 견줄 기록이 (\d+)개월뿐\(5년 미만\), '바닥 근처' 선 사용", r"Growth-adjusted line is for reference only: just \1 months to compare (under 5 years), so the 'near the low' line is used",
+              re.sub(r"기록이 5년 미만이라 있는 (\d+)년으로 성장률을 잼", r"Under 5 years of records, so growth uses the \1 years available", NOTES_EN.get(x, x))) if en else x) for x in L.get("notes", [])]
+    if L.get("growth_ref"):
+        notes.append(_(f'참고: 성장 반영선 {money(L["growth_ref"]["buy"], cur)}', f'Reference: growth-adjusted line {money(L["growth_ref"]["buy"], cur)}'))
+    if L.get("buyback_line"):
+        notes.insert(0, buyback_note(L, cur, en))
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1=_("앞으로 벌 돈으로 계산", "measured by future earnings"))
@@ -359,6 +371,8 @@ def text_en(d):
     out.append(f"  Cheap {ruler(L)} Expensive")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("Near the low", "Record low", "Under the low"), L["buy"])) + f' · now: {zone_en(L["zone"])}')
+        if L.get("buyback_line"):
+            out.append("  " + buyback_note(L, cur, True))
     if L["mode"] == "역DCF":
         out.append("  " + " · ".join(f"{DCF[i-1][1]} {money(v, cur)} ({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · you decide where to buy")
     out.append(f'  {"Growth-adjusted buy line" if L.get("adjusted") else "Nearest buy line (record pace)" if L["mode"] == "역DCF" else "Buy line"} {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
@@ -390,6 +404,8 @@ def text(d):
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("바닥 근처", "역대 최저", "바닥 밑"), L["buy"])) + f' · 지금 위치: {L["zone"]}')
+        if L.get("buyback_line"):
+            out.append("  " + buyback_note(L, cur, False))
     if L["mode"] == "역DCF":
         out.append("  " + " · ".join(f"{DCF[i-1][0]} {money(v, cur)}({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · 어디서 살지는 직접 정한다")
     out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
