@@ -98,8 +98,23 @@ def cyc(n):   # 사이클 칸. 숫자가 묵었으면 "확인 못 함"이 나온
 CYC=[('반도체','메모리 반도체'),('2차전지|배터리','리튬'),('조선','조선'),('방산','방산')]
 KN={'AAPL':'애플','MSFT':'마이크로소프트','NVDA':'엔비디아','AMZN':'아마존','AVGO':'브로드컴','GOOGL':'알파벳(구글)','GOOG':'알파벳(구글)','META':'메타','TSLA':'테슬라','BRK-B':'버크셔 해서웨이','LLY':'일라이 릴리','MU':'마이크론','AMD':'AMD','SPCX':'스페이스X','WMT':'월마트','JPM':'JP모건','MRVL':'마벨','ADI':'아날로그디바이스','TXN':'텍사스인스트루먼트','INTC':'인텔','KLAC':'KLA','QCOM':'퀄컴','ASML':'ASML','MPWR':'모놀리식파워','TSM':'TSMC','LRCX':'램리서치','AMAT':'어플라이드','NXPI':'NXP','VZ':'버라이즌','ABT':'애보트','PG':'P&amp;G','KO':'코카콜라','PEP':'펩시코','XOM':'엑슨모빌','CVX':'셰브론','HD':'홈디포','COST':'코스트코','NFLX':'넷플릭스','PLTR':'팔란티어','V':'비자','MA':'마스터카드','JNJ':'존슨앤드존슨','UNH':'유나이티드헬스','CSCO':'시스코','MRK':'머크','PFE':'화이자','BMY':'BMS','AMGN':'암젠','LMT':'록히드마틴','UPS':'UPS','MO':'알트리아','CRM':'세일즈포스','ORCL':'오라클'}
 ui.LANG=LANG
+def ename(n):   # 영어 카드용: 한국 ETF·한국 회사의 영어 이름(Yahoo에 등록된 이름). 못 찾으면 None
+    p='en_names.json'; M=json.load(open(p)) if os.path.exists(p) else {}
+    if n in M: return M[n]
+    e=None
+    try:
+        c=next((x['itemcode'] for x in L if x['itemname']==n),None); sfx=['.KS']
+        if c: return f'{n} ({c})'   # ETF는 Yahoo의 영어 이름이 부정확해서, 공식 한국어 이름에 코드를 붙인다
+        if not c:
+            it=[i for i in json.loads(subprocess.run(['curl','-s','-m','12','https://ac.stock.naver.com/ac?target=stock&q='+urllib.parse.quote(n)],capture_output=True).stdout.decode('utf-8','replace')).get('items',[]) if i['name'].replace(' ','')==n.replace(' ','') and re.fullmatch(r'\w{6}',i['code'])]
+            if it: c=it[0]['code']; sfx=['.KQ','.KS'] if it[0].get('typeCode')=='KOSDAQ' else ['.KS','.KQ']
+        for x in sfx if c else []:
+            q=json.loads(subprocess.run(['curl','-s','-m','12','-A','Mozilla/5.0',f'https://query1.finance.yahoo.com/v1/finance/search?q={c}{x}&quotesCount=1&newsCount=0'],capture_output=True).stdout.decode('utf-8','replace')).get('quotes',[])
+            if q and q[0].get('symbol')==c+x: e=re.sub(r',? ?(Co\.?,? ?Ltd\.?|Corporation|Corp\.?|Inc\.?|Ltd\.?|Company Limited)$','',(q[0].get('longname') or q[0].get('shortname') or '').strip()).strip() or None; break
+    except Exception: e=None
+    M[n]=e; json.dump(M,open(p,'w'),ensure_ascii=False); return e
 if LANG=='en':
-    import lang; lang.NAME={v:k for k,v in KN.items()}
+    import lang, urllib.parse; lang.NAME={v:k for k,v in KN.items()}; lang.RESOLVE=ename
 def usw(c):   # 미국 주식을 담은 ETF: 비중 자료가 없으면 담은 주식 수 × 주가로 계산한다. 80% 넘게 찾았을 때만 쓴다
     def g():
         with contextlib.redirect_stdout(io.StringIO()): import top
@@ -334,10 +349,12 @@ def uskind(t,n,a):
     cls,cat,ix=a.get('cls',''),a.get('cat',''),a.get('index','')
     if USLEV.search(n) or re.search('Leveraged|Inverse|Trading--',cat): return '레버리지·인버스'
     if USOPT.search(n) or re.search('Derivative Income|Defined Outcome|Options|Equity Hedged',cat): return '커버드콜'
-    if re.search('Long-Short|Market Neutral|Event Driven|Multistrategy|Managed Futures',cat): return '혼합'
-    if re.search(r'Bitcoin|Ether|Crypto|Solana|XRP|Blockchain Asset|Digital Asset',n+cat,re.I) and cls!='Equity': return '금·원자재'
-    if cls=='Fixed Income' or (not cls and re.search(r'\bBond|Treasury|Treasuries|T-Bill|Municipal|Aggregate|Corporate|Floating Rate|TIPS\b|Mortgage|Loan|CLO\b|Money Market',n)): return '채권'
-    if cls=='Commodity' or re.search(r'\bGold\b|Silver|Oil Fund|Commodit|Platinum|Palladium|Copper',n) and cls!='Equity': return '금·원자재'
+    if re.search('Long-Short|Market Neutral|Event Driven|Multistrategy|Managed Futures',cat) or re.search(r'Managed Futures|Long[-/ ]Short|Market Neutral|Absolute Return|Merger Arbitrage',n): return '혼합'
+    if re.search(r'Bitcoin|\bEther(eum)?\b|Crypto|Solana|XRP|Blockchain Asset|Digital Asset',n+' '+cat,re.I) and cls!='Equity': return '금·원자재'
+    if cls=='Commodity' or cls!='Equity' and re.search(r'\bGold\b(?! Miners)|Silver(?! Miners)|Oil Fund|Commodit|Platinum|Palladium|\bCopper\b(?! Miners)|(Electricity|Carbon|Natural Gas|\bOil\b|Wheat|Corn|Soybean|Sugar|Uranium|Agriculture)[\w ]*(Futures|Strategy|Fund)',n): return '금·원자재'
+    nb=re.search(r'\bBonds?\b|Treasury|Treasuries|T-Bill|Municipal|Tax-Free|Aggregate|Corporate|Floating Rate|TIPS\b|Mortgage-Backed|\bMBS\b|Loan|CLO\b|Money Market|Fixed Income|High Yield|Credit\b|Core Plus|Ultra-Short Income|Duration',n) and not re.search(r'Mortgage Real Estate|REIT',n)
+    if cls!='Equity' and re.search(r'S&P 500|Nasdaq[- ]100',n,re.I) and not nb: return '혼합'   # 지수 이름을 달았지만 주식을 직접 담지 않은 것(선물·옵션으로 흉내)
+    if cls=='Fixed Income' or nb and cls!='Fixed Income' and not re.search(r'Dividend|Equity',n): return '채권'   # 채권 ETF를 담은 ETF는 보고서에 주식으로 나오므로 이름을 따른다
     if cls=='Currency': return '통화'
     if cls=='Mixed' and any(re.search(p,n,re.I) for p,_,_ in USIDX): return '해외 묶음'
     if cls in('Asset Allocation','Multi-Asset','Alternatives','Mixed') or re.search('Allocation|Target Date|Multi-Asset',n+cat): return '혼합'
@@ -398,13 +415,13 @@ def usinfo(t):   # 공식 자료 먼저: 이름·규모·담은 종목은 SEC �
         np_=usnport(t)
         if not np_ or not np_.get('H'):
             a=usweb(t); a and a.update(src='web'); return a or None
-        H=np_['H']; tw=sum(h[2] for h in H if h[2]>0) or 1; eq=sum(h[2] for h in H if h[3]=='EC' and h[2]>0)/tw; db=sum(h[2] for h in H if h[3] in('DBT','ABS-MBS','ABS-CBDO','ABS-O','LON','STIV') and h[2]>0)/tw
+        H=np_['H']; tw=sum(h[2] for h in H if h[2]>0 and h[3]!='STIV') or 1; eq=sum(h[2] for h in H if h[3]=='EC' and h[2]>0)/tw; db=sum(h[2] for h in H if h[3] in('DBT','ABS-MBS','ABS-CBDO','ABS-O','LON') and h[2]>0)/tw   # STIV(빌려준 주식의 담보 현금 등)는 뺀다
         us=sum(h[2] for h in H if h[3]=='EC' and h[4]=='US' and h[2]>0)/max(1e-9,sum(h[2] for h in H if h[3]=='EC' and h[2]>0))
         top=[h for h in H if h[3]=='EC' and h[5]=='NS'][:10]; tk=figi([h[6] for h in top]) if top else {}; f_=secfee(t); fee=None if not f_ else f_[0] if f_[0] is not None else f_[1]; fs='SEC'
         if fee is None: fee=(usweb(t) or {}).get('fee'); fs='web'
         P,D=px(t); y0=(dt.date.today()-dt.timedelta(365)).isoformat(); yl=sum(v for d_,v in D if d_>=y0)/P[-1][1]*100 if P else None
         nq=USL.get(t,''); sn=np_.get('name') or ''; nm=nq if (not sn or ('ETF' not in sn and 'ETF' in nq)) and len(nq)>14 else sn or nq
-        return dict(src='SEC',feesrc=fs,asof=np_['asof'],name=nm,fee=fee,aum=np_['net']/1e6,index='',cls='Equity' if eq>=.8 else 'Fixed Income' if db>=.8 else 'Mixed',cat='',region='North America' if eq<.5 or us>=.8 else 'Global',yld=yl,n=len([h for h in H if h[2]>0]),top=[(h[0].title() if h[0].isupper() else h[0],tk.get(h[6]) or '',h[2]) for h in top] if eq>=.5 else [])
+        return dict(src='SEC',feesrc=fs,asof=np_['asof'],name=nm,fee=fee,aum=np_['net']/1e6,index='',cls='' if eq+db<.2 else 'Equity' if eq>=.8 else 'Fixed Income' if db>=.8 else 'Mixed',cat='',region='' if eq+db<.2 else 'North America' if eq<.5 or us>=.8 else 'Global',yld=yl,n=len([h for h in H if h[2]>0]),top=[(h[0].title() if h[0].isupper() else h[0],tk.get(h[6]) or '',h[2]) for h in top] if eq>=.5 else [])
     return cache(f'auto/us3_{t}.json',7,g) or {}
 def figi(C):   # 증권 고유번호(ISIN, 없으면 CUSIP) → 미국에서 거래되는 티커. OpenFIGI 공개 창구(열쇠 없이 1분 25번, 한 번에 10개)
     p='uscache/_figi.json'; os.makedirs('uscache',exist_ok=True); M=json.load(open(p)) if os.path.exists(p) else {}; todo=[c for c in dict.fromkeys(C) if c and c not in M and c!='N/A']
@@ -492,12 +509,13 @@ def one(q):
     if q.upper() in USL and q not in KR and re.fullmatch(r'[A-Za-z.]{1,5}',q): c=None   # 미국 티커를 그대로 쳤으면 그쪽이 먼저
     us=None if c else q.upper() if q.upper() in USL else next((t_ for t_,n_ in sorted(USL.items(),key=lambda x:len(x[1])) if len(q)>=5 and q.lower() in n_.lower()),None)
     if not c and not us: print(q,'→ 없는 ETF (한국과 미국 상장 목록에 없음)'); return None
-    t=time.time(); n,k,note,why,B=build(c) if c else usbuild(us); c=c or us; bd=re.search(r'class="bd.*?>(.*?)<',B).group(1); print(f'{c} {n} | {k} | {bd} | {time.time()-t:.0f}초',note or '',why); return n,B
+    t=time.time(); n,k,note,why,B=build(c) if c else usbuild(us); c=c or us; TAB[n]=c if c in KR else None; bd=re.search(r'class="bd.*?>(.*?)<',B).group(1); print(f'{c} {n} | {k} | {bd} | {time.time()-t:.0f}초',note or '',why); return n,B
+TAB={}
 if __name__=='__main__':
     PG=[]
     for q in ARG:
         try:
             x=one(q)
-            if x: PG.append(x); open(OUT,'w',encoding='utf-8').write(ui.page([(re.sub(r'^\S+ ','',n)[:10],B) for n,B in PG],I.get('spx',{}).get('t','')+' 종가 기준<br>'+FOOT))   # 하나 끝날 때마다 저장한다
+            if x: PG.append(x); open(OUT,'w',encoding='utf-8').write(ui.page([(TAB.get(n) if LANG=='en' and TAB.get(n) else re.sub(r'^\S+ ','',n)[:10],B) for n,B in PG],I.get('spx',{}).get('t','')+' 종가 기준<br>'+FOOT))   # 하나 끝날 때마다 저장한다
         except Exception as e: import traceback; print(q,'오류',type(e).__name__,e,traceback.format_exc()[-400:])
     if PG: print('→',OUT)

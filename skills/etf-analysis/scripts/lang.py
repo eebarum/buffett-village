@@ -9,6 +9,13 @@ MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct',
 HAN = re.compile(r'[가-힣]')
 _T = None
 NAME = {}   # 한국어 회사 이름 → 티커. etf.py가 채운다
+RESOLVE = None   # 한국 ETF·한국 회사 이름 → 영어 이름을 찾아 주는 함수. etf.py가 넣는다
+def nm(x):
+    x = x.strip()
+    if x in NAME: return NAME[x]
+    e = RESOLVE(x) if RESOLVE and HAN.search(x) and len(x) <= 40 else None
+    if e: NAME[x] = e
+    return e or x
 
 IDX = {'항셍테크': 'Hang Seng TECH', '항셍중국기업(H주)': 'Hang Seng China Enterprises', '중국 CSI300': 'CSI 300', '중국 CSI500': 'CSI 500',
        '중국 STAR50': 'STAR 50', '중국 과창판50': 'STAR 50', '중국 차이넥스트': 'ChiNext', '중국 창업판': 'ChiNext', 'MSCI 인도': 'MSCI India',
@@ -20,7 +27,7 @@ RATE = {'국고채': 'Korea Treasury', '미국 국채': 'US Treasury', '회사�
 idx = lambda k: IDX.get(k, k)
 
 RULES = [
-    (r'^같은 종류 중 가장 싼 곳: (.+) ([\d.]+%)$', lambda m: f'Cheapest of its kind: {m[1]} {m[2]}'),
+    (r'^같은 종류 중 가장 싼 곳: (.+) ([\d.]+%)$', lambda m: f'Cheapest of its kind: {nm(m[1])} {m[2]}'),
     (r'^적자: (.+)$', lambda m: 'Losing money: ' + names(m[1])),
     (r'^상장 (\d+)년 안 됨: (.+)$', lambda m: f'Listed under {m[1]} years: {names(m[2])}'),
     (r'^([A-Z.\-]{1,6}) (' + NUM + r'%)일 때 (' + NUM + r'%)$', lambda m: f'{m[1]} {m[2]}, this ETF {m[3]}'),
@@ -61,7 +68,7 @@ SRC = ('Sources: US index P/E from Danjuan (reported earnings, year-end values c
        'Korean ETF total cost from the Korea Financial Investment Association; US fund fees and holdings from SEC filings; prices and exchange rates from Yahoo; interest rates and prices from the Bank of Korea and FRED; '
        'TSMC monthly sales from FinMind. Figures read by a person (DRAM, lithium carbonate, S&amp;P 500 earnings, shipbuilding, defense) are in originals.json with dates and sources.')
 fx = lambda s: FX.get(s.strip(), tr(s) if s.strip() else '')
-names = lambda x: ', '.join(NAME.get(y, y) for y in x.split(', '))
+names = lambda x: ', '.join(nm(y) for y in x.split(', '))
 def kr(k): return re.sub(r'^코스피', 'KOSPI ', k).replace('반도체', 'Semiconductor').replace('은행', 'Banks').replace('자동차', 'Autos').replace('철강', 'Steel').strip()
 
 def table():
@@ -90,6 +97,9 @@ def tr(s):
         return s.replace(t, ', '.join(NAME.get(x, x) for x in t.split(', ')))
     if t in SECT: return s.replace(t, SECT[t])
     if t in IDX: return s.replace(t, IDX[t])
+    if not re.search(r'[.!?:·%]|니다|습니', t):   # 남은 것은 이름: 영어 이름을 찾아본다
+        e = nm(t)
+        if e != t: return s.replace(t, e)
     return s
 def page(html):
     """다 만든 카드 HTML의 글을 영어로 바꾼다."""
