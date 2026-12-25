@@ -1,0 +1,124 @@
+"""카드 글을 영어로 바꾼다. 카드를 한국어로 다 만든 뒤, 글 조각마다 표에서 찾아 바꾼다.
+- data/en.json: 글 조각 → 영어. 숫자 자리는 한국어 쪽에 #, 영어 쪽에 {0} {1} … (달 이름은 {1:mon}).
+- 아래 RULES: 이름이 끼어 있는 문장(정규식).
+- 표에 없는 조각은 한국어 그대로 둔다(회사·ETF 이름 등). python3 lang.py card.html 로 안 바뀐 조각을 볼 수 있다."""
+import re, json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+NUM = r'[−\-+]?\d[\d,]*\.?\d*'
+MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+HAN = re.compile(r'[가-힣]')
+_T = None
+NAME = {}   # 한국어 회사 이름 → 티커. etf.py가 채운다
+RESOLVE = None   # 한국 ETF·한국 회사 이름 → 영어 이름을 찾아 주는 함수. etf.py가 넣는다
+def nm(x):
+    x = x.strip()
+    if x in NAME: return NAME[x]
+    e = RESOLVE(x) if RESOLVE and HAN.search(x) and len(x) <= 40 else None
+    if e: NAME[x] = e
+    return e or x
+
+IDX = {'항셍테크': 'Hang Seng TECH', '항셍중국기업(H주)': 'Hang Seng China Enterprises', '중국 CSI300': 'CSI 300', '중국 CSI500': 'CSI 500',
+       '중국 STAR50': 'STAR 50', '중국 과창판50': 'STAR 50', '중국 차이넥스트': 'ChiNext', '중국 창업판': 'ChiNext', 'MSCI 인도': 'MSCI India',
+       'MSCI 중국': 'MSCI China', '중국 인터넷': 'CSI China Internet', '독일 DAX': 'DAX', '일본': 'Japan', '코스피200': 'KOSPI 200'}
+SECT = {'정보기술': 'Technology', '경기소비재': 'Consumer discretionary', '산업재': 'Industrials', '통신서비스': 'Communication', '금융': 'Financials',
+        '헬스케어': 'Health care', '소재': 'Materials', '필수소비재': 'Consumer staples', '에너지': 'Energy', '유틸리티': 'Utilities', '부동산': 'Real estate', '기타': 'Other'}
+VERD = {'싼 편': 'on the cheap side', '비싼 편': 'on the expensive side', '중간': 'middle', '바닥 근처': 'near the low'}
+RATE = {'국고채': 'Korea Treasury', '미국 국채': 'US Treasury', '회사채(AA-)': 'Korea corporate (AA-)', 'CD': 'CD'}
+idx = lambda k: IDX.get(k, k)
+
+RULES = [
+    (r'^같은 종류 중 가장 싼 곳: (.+) ([\d.]+%)$', lambda m: f'Cheapest of its kind: {nm(m[1])} {m[2]}'),
+    (r'^적자: (.+)$', lambda m: 'Losing money: ' + names(m[1])),
+    (r'^상장 (\d+)년 안 됨: (.+)$', lambda m: f'Listed under {m[1]} years: {names(m[2])}'),
+    (r'^([A-Z.\-]{1,6}) (' + NUM + r'%)일 때 (' + NUM + r'%)$', lambda m: f'{m[1]} {m[2]}, this ETF {m[3]}'),
+    (r'^([A-Z.\-]{1,6}) (' + NUM + r'%)일 때 (' + NUM + r')배로$', lambda m: f'{m[1]} {m[2]}, this ETF {m[3]}x'),
+    (r'^지수 (' + NUM + r'%)일 때 (' + NUM + r'%)$', lambda m: f'Index {m[1]}, this ETF {m[2]}'),
+    (r'^(' + NUM + r')배로$', lambda m: f'{m[1]}x'),
+    (r'^(Nifty\d+)과 담은 회사가 많이 겹치는 MSCI 인도 지수로 어림했습니다\. (.*)$', lambda m: f'Estimated with the MSCI India index, which holds mostly the same companies as {m[1]}. ' + tr(m[2])),
+    (r'^(.+?) 지수의 PBR입니다\. (\S+) 값이고, 중국 투자 사이트 단주안\(蛋卷\)의 공개 자료입니다\.\s*(.*)$',
+     lambda m: f'P/B of the {idx(m[1])} index as of {m[2]}, from Danjuan, a Chinese investing site (public data). ' + fx(m[3])),
+    (r'^따르는 지수와 많이 겹치는 (.+?) 지수의 기록으로 어림했습니다\.$', lambda m: f'Estimated with the record of the {idx(m[1])} index, which overlaps heavily with the index this ETF follows.'),
+    (r'^담은 회사가 많이 겹치는 코스피(\d+)의 PBR\(한국거래소\)로 어림했습니다\.$', lambda m: f'Estimated with the P/B of KOSPI {m[1]} (Korea Exchange), which holds mostly the same companies.'),
+    (r'^코스피(\d+) 기록으로 어림 \(담은 회사가 거의 같음\)$', lambda m: f'Estimated with the KOSPI {m[1]} record (nearly the same companies)'),
+    (r'^한국거래소가 낸 (.+?) ?지수의 PBR입니다\. 지금 값은 (\d+)년 (\d+)월 PBR에 그 뒤 가격 변화를 곱했습니다\.$',
+     lambda m: f'P/B of the {kr(m[1])} index, published by Korea Exchange. Today\'s value is the {MON[int(m[3])]} {m[2]} P/B times the price change since.'),
+    (r'^한국은 반도체처럼 업황을 타는 회사가 많아 이익 대신 재산으로 잽니다\. 한국거래소가 낸 코스피(\d+)의 PBR이고, 지금 값은 (\d+)년 (\d+)월 PBR에 그 뒤 가격 변화를 곱했습니다\.$',
+     lambda m: f'Korea has many cyclical companies such as chipmakers, so this is measured by net assets, not earnings. It is the P/B of KOSPI {m[1]} from Korea Exchange; today\'s value is the {MON[int(m[3])]} {m[2]} P/B times the price change since.'),
+    (r'^일본거래소가 달마다 내는 프라임 시장\(큰 회사 약 ([\d,]+)곳\) 전체의 PBR입니다\. 이 ETF가 따르는 지수와 담은 회사가 조금 다릅니다\. 지금 값은 (\d+)년 (\d+)월 값에 그 뒤 닛케이(\d+) 변화를 곱했습니다\.\s*(.*)$',
+     lambda m: f'P/B of the whole Tokyo Prime market (about {m[1]} large companies), published monthly by Japan Exchange. Its companies differ a little from this ETF\'s index. Today\'s value is the {MON[int(m[3])]} {m[2]} figure times the change in the Nikkei {m[4]} since. ' + fx(m[5])),
+    (r'^(\d+)달 동안 (.+?) (\d+)(년|일) 이자와 이 ETF가 같이 움직인 폭으로 쟀습니다\.( 환율이 움직인 몫은 빼고 쟀습니다\.)?$',
+     lambda m: f'Measured from how this ETF moved with the {RATE.get(m[2], m[2])} {m[3]}-{"year" if m[4] == "년" else "day"} rate over {m[1]} months.' + (' Currency moves were taken out.' if m[5] else '')),
+    (r'^(.+?) (\d+)(년|일) 이자$', lambda m: f'{RATE.get(m[1], m[1])} {m[2]}-{"year" if m[3] == "년" else "day"} rate'),
+    (r'^이 ETF는 기록이 짧아, 같은 지수를 따르는 (.+?)[가이] 실제로 준 배당 기록으로 쟀습니다\.\s*(.*)$',
+     lambda m: f'This ETF\'s record is short, so it was measured with dividends actually paid by {m[1].replace("슈왑 미국 배당 ETF(SCHD)", "SCHD")}, which follows the same index. ' + tr(m[2])),
+    (r'^(' + '|'.join(map(re.escape, SECT)) + r') (' + NUM + r'%)$', lambda m: f'{SECT[m[1]]} {m[2]}'),
+    (r'^([\d,]+)원 · (싼 편|비싼 편|중간|바닥 근처)$', lambda m: f'{m[1]} won · {VERD[m[2]]}'),
+    (r'^(오르막|정상 근처|내리막|골짜기 근처) · (.+)$', lambda m: f'{tr(m[1])} · {tr(m[2])}'),
+    (r'^(\S+) (.+?) 사이클( \(시험 중\))? · (.+)$', lambda m: f'{m[1]} {tr(m[2])} cycle{" (trial)" if m[3] else ""} · {tr(m[4])}'),
+    (r'^출처: 가격과 거래량', lambda m: 'Sources: prices and volume from Yahoo; dividends and share counts from annual reports on DART; market value from Naver.'),
+    (r'^출처: ', lambda m: SRC),
+    (r'^우선주 ([\d,]+)원 · 보통주 ([\d,]+)원$', lambda m: f'Preferred {m[1]} won · Common {m[2]} won'),
+    (r'^우선주 ([\d,]+)원 · (.+?) ([\d,]+)원$', lambda m: f'Preferred {m[1]} won · {nm(m[2])} {m[3]} won'),
+    (r'^(\d{4})년$', lambda m: m[1]),
+    (r'^우선주 (\S+) \(한 주에 (\S+)\) · 보통주 (\S+) \(한 주에 (\S+)\)$', lambda m: f'Preferred {m[1]} ({m[2].replace("원", " won")} a share) · Common {m[3]} ({m[4].replace("원", " won")} a share)'),
+    (r'^(.+?) 자체가 싼지$', lambda m: f'Whether {nm(m[1])} itself is cheap'),
+    (r'^([\d조억만,. ]+) 원$', lambda m: m[1].replace('조', ' trillion').replace('억', '00 million').strip() + ' won'),
+    (r'^이 회사는 우선주가 여럿입니다\((.+?)\)\. .*$', lambda m: f'This company has several preferred issues ({m[1]}). The annual report gives preferred dividends on one line only, so the past year\'s dividend from Naver is shown.'),
+    (r'^괴리율은 날마다 종가로 계산하고', lambda m: 'The discount uses daily closing prices; past values are month-end. Near-the-widest line = the widest discount in 10 years ÷ 1.1. The watch and delisting thresholds (200,000 shares, 2 billion won) and the single-price auction threshold (500,000 shares) are from the Financial Services Commission\'s 2020 investor-protection plan for preferred shares. They may have changed; check the exchange rules.'),
+    (r'^(\d{4}-\d\d-\d\d) 종가 기준$', lambda m: f'Closing prices of {m[1]}'),
+]
+FX = {'한국 돈으로 산 ETF라 그 나라 돈이 오르내린 만큼도 함께 움직입니다.': 'Bought in won, so it also moves with that country\'s currency.',
+      '달러로 산 ETF라 그 나라 돈이 달러에 견줘 오르내린 만큼도 함께 움직입니다.': 'Bought in dollars, so it also moves with that country\'s currency against the dollar.',
+      '엔화가 오르내린 만큼도 함께 움직입니다.': 'It also moves with the yen.',
+      '엔화가 달러에 견줘 오르내린 만큼도 함께 움직입니다.': 'It also moves with the yen against the dollar.',
+      '환율을 막아 둔 ETF입니다.': 'This ETF is currency-hedged.'}
+SRC = ('Sources: US index P/E from Danjuan (reported earnings, year-end values checked against Prof. Shiller\'s data); Korean index P/B from Korea Exchange (KOSIS); '
+       'China and India index P/B from Danjuan; Japan P/B from Japan Exchange; company accounts from DART and the SEC; Korean ETF holdings from WiseReport; fees, index names and dividends from Naver; '
+       'Korean ETF total cost from the Korea Financial Investment Association; US fund fees and holdings from SEC filings; prices and exchange rates from Yahoo; interest rates and prices from the Bank of Korea and FRED; '
+       'TSMC monthly sales from FinMind. Figures read by a person (DRAM, lithium carbonate, S&amp;P 500 earnings, shipbuilding, defense) are in originals.json with dates and sources.')
+fx = lambda s: FX.get(s.strip(), tr(s) if s.strip() else '')
+names = lambda x: ', '.join(nm(y) for y in x.split(', '))
+def kr(k): return re.sub(r'^코스피', 'KOSPI ', k).replace('반도체', 'Semiconductor').replace('은행', 'Banks').replace('자동차', 'Autos').replace('철강', 'Steel').strip()
+
+def table():
+    global _T
+    if _T is None:
+        _T = json.load(open(os.path.join(HERE, '..', 'data', 'en.json'), encoding='utf-8')); _T.pop('설명', None)
+    return _T
+def fmt(en, nums):
+    def f(m):
+        v = nums[int(m[1])]
+        return MON[int(v)] if m[2] == ':mon' and v.isdigit() and 1 <= int(v) <= 12 else v
+    return re.sub(r'\{(\d+)(:mon)?\}', f, en)
+def tr(s):
+    """글 조각 하나를 영어로. 못 찾으면 그대로."""
+    t = s.strip()
+    if not t or not HAN.search(t): return s
+    T = table()
+    if t in T: return s.replace(t, T[t])
+    nums = re.findall(NUM, t); key = re.sub(NUM, '#', t)
+    if key in T: return s.replace(t, fmt(T[key], nums))
+    for p, f in RULES:
+        m = re.match(p, t, re.S)
+        if m: return s.replace(t, f(m))
+    if t in NAME: return s.replace(t, NAME[t])
+    if re.search(r'[A-Z]{2,}, |, [A-Z]{2,}', t) and HAN.search(t):   # 티커 사이에 섞인 한국어 회사 이름
+        return s.replace(t, ', '.join(NAME.get(x, x) for x in t.split(', ')))
+    if t in SECT: return s.replace(t, SECT[t])
+    if t in IDX: return s.replace(t, IDX[t])
+    if not re.search(r'[.!?:·%]|니다|습니', t):   # 남은 것은 이름: 영어 이름을 찾아본다
+        e = nm(t)
+        if e != t: return s.replace(t, e)
+    return s
+def page(html):
+    """다 만든 카드 HTML의 글을 영어로 바꾼다."""
+    parts = re.split(r'(<style.*?</style>|<script.*?</script>)', html, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'>([^<>]*[가-힣][^<>]*)<', lambda m: '>' + tr(m[1]) + '<', parts[i])
+    return ''.join(parts).replace('<html lang="ko"', '<html lang="en"')
+def left(html):
+    h = re.sub(r'<style.*?</style>|<script.*?</script>', '', html, flags=re.S)
+    return sorted({t.strip() for t in re.findall(r'>([^<>]*[가-힣][^<>]*)<', h)})
+if __name__ == '__main__':
+    import sys
+    for t in left(page(open(sys.argv[1], encoding='utf-8').read())): print(t)

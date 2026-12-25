@@ -92,6 +92,14 @@ etf analysis SPY SCHD 069500
 
 Give a US ticker or a Korean code or name. Indexes are measured by P/E, baskets of companies by adding up each holding's net assets (P/B), dividend funds by yield, bond funds by how far they move when rates change. Gold, crypto, currencies, leveraged and covered-call funds get no cheap-or-expensive verdict. When numbers don't match a second source the card says "not verified"; when the record is too short it says "cannot measure". Official filings come first (SEC, DART, Korea Exchange, KOFIA); where none exist the card names the public source it used. Cheap does not mean buy.
 
+### Korean preferred shares
+
+```
+preferred analysis 005935
+```
+
+Shows the discount to the common share (1 − preferred price ÷ common price) against its own 10-year record, the dividend gap from the annual report, and warnings for thin trading or issues small enough to be delisted. Whether the common share itself is cheap is a separate question for the buy/sell card. A wide discount is not advice to buy.
+
 ## What's inside
 
 | Skill | Role |
@@ -101,6 +109,7 @@ Give a US ticker or a Korean code or name. Indexes are measured by P/E, baskets 
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
 | [`etf-analysis`](skills/etf-analysis/SKILL.md) | One card per ETF: what kind it is, where today's price sits in its own 10-year record, the worst fall and the yearly cost. Korea-listed and US-listed ETFs |
+| [`preferred-analysis`](skills/preferred-analysis/SKILL.md) | One card per Korean preferred share: how much cheaper it is than the common share, where that discount sits in 10 years, the dividend gap, and the risks of a small issue |
 
 The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
