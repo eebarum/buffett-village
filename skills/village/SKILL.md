@@ -7,6 +7,8 @@ description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝�
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
+> ETF를 물으면(이름에 ETF가 있거나, 한국 ETF 코드·미국 ETF 티커이면) 아래 질문을 하지 않고 바로 `etf-analysis`(ETF분석)로 넘긴다. 이 스킬은 회사 하나를 본다.
+
 ## 시작: 한 번에 하나씩 묻는다
 회사 이름이 없으면 어느 회사인지 먼저 묻는다. 그다음 **질문 1만 묻고 답을 기다린다. 답을 받은 뒤에 질문 2를 묻는다. 질적분석을 고르면 질문 2는 묻지 않고 바로 시작한다.** 두 질문을 한 화면이나 한 답변에 같이 내지 않고, 다음에 물을 것을 미리 말하지도 않는다. 필요한 답을 받기 전에는 자료 조사를 시작하지 않는다. 선택지를 누를 수 있는 질문 도구(Claude Code의 AskUserQuestion 등)가 있으면 질문을 하나만 넣어 차례로 부르고, 없으면 번호를 붙인 짧은 글로 묻는다. 사용자가 번호만 답해도 알아듣는다.
 
