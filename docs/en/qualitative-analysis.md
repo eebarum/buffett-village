@@ -42,6 +42,15 @@ End with one line naming the yardstick for the next step, with the reason. **The
 | No moat, tangible assets produce the profit (shipping, steel, chemicals and so on) | P/TBV |
 | No moat, few tangible assets | None. Stop here and say why |
 | Moat, and book value also acts as a floor (much cash or assets) | Reverse DCF is the main one, P/TBV checks the floor |
+
+**Before this table, screen for companies that don't earn steadily yet.** Decide by the record, not by the life-cycle stage. Use the first line that applies.
+1. A financial company, or one whose price the market sets: P/TBV even at a loss. This keeps a company in a short downturn from being mistaken for a young one.
+2. Net income was positive in at least 5 of the last 10 years: use the table as it is, even if it loses money now.
+3. Fewer than 5 years on record but never a loss: use the table and write "short record".
+4. Fewer than 5 profitable years and sales above a year ago: the yardstick is **sales**, with no buy line. The same holds if a moat is not verified yet.
+5. Fewer than 5 profitable years and sales not growing: can't be measured. Stop here and say why.
+Always hand over `who sets the price: company / market`. The next step's calculator won't run without it.
+
 **When in doubt, ask who sets the price.** If the company does, use reverse DCF. If the market does, use P/TBV.
 - The market sets it: the product sells at the going rate whoever made it (hogs, steel, freight). Making it more cheaply means lower costs, not power over the price. If factories, farms or ships earn the profit, use P/TBV even with a cost moat.
 - The company sets it: customers stay even when it charges more than rivals (Coca-Cola), or it chooses to charge less (Costco).

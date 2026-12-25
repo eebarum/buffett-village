@@ -109,6 +109,7 @@ The rules combine work by other people. The thresholds and the way it all fits t
 |---|---|---|
 | Owner earnings, the one-dollar test | Warren Buffett, Berkshire Hathaway shareholder letters | Cash left for owners, and whether retained money created value |
 | Reading the growth built into a share price | Alfred Rappaport and Michael Mauboussin, *Expectations Investing* | Reverse DCF: how fast must profit grow to justify today's price? |
+| A different yardstick for each stage | Brian Feroldi, Valuation by Stage | Companies that don't earn steadily yet are measured by sales, with no buy line |
 | Normal earnings and maintenance spending | Bruce Greenwald, *Value Investing* | The starting profit in the reverse DCF |
 | H-model | Russell Fuller and Chi-Cheng Hsia, 1984 | the "slowing down" buy line, where fast growth cools year by year |
 | Five Forces | Michael Porter | Is this an easy market to make money in? |
@@ -123,6 +124,7 @@ None of these authors has reviewed or endorsed this project.
 ## Limits
 
 - The two tests behind "why is it cheap?" (the one-dollar test and the return on new money) only filter. They don't prove a company will recover.
+- For companies measured by sales, the answer leans on an assumed future margin (US industry averages). Read it as a range.
 - Returns from following these rules have not been backtested.
 - This is not investment advice. [Please read this](DISCLAIMER.md).
 

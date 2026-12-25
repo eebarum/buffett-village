@@ -17,6 +17,7 @@ Answer in the language the user writes in. The rules in these skills are written
 | 회사 재산, TBV | tangible book value | assets minus debts and intangibles |
 | P/TBV | price to tangible book | how many times its tangible assets you pay |
 | 역DCF | reverse DCF | how fast profit must grow to justify today's price |
+| 매출로 보는 회사 / 매수선 없음 / 잴 수 없음 | measured by sales / No buy line / Can't be measured | too few profitable years, so ask how fast sales must grow to earn the required return |
 | 주주이익 | owner earnings | cash left for owners after keeping the business running |
 | 매수선 / 매도선 | buy line / sell line | the price the rules call cheap / expensive |
 | 지금까지 속도 · 점점 식음 · 물가만큼 (역DCF) | Record pace · Slowing down · Inflation only (reverse DCF) | three buy lines; the user decides which one to buy at |

@@ -18,6 +18,7 @@ Shows where the price stands under the rules. Speak of it as **a check against t
   - **Reverse DCF**: companies with a moat, whose profit comes from outside the balance sheet (brand, patents, licenses, store network).
   - When in doubt, ask who sets the price. The company: reverse DCF. The market (sold at the going rate whoever made it): P/TBV, even with a cost advantage.
   - With neither a moat nor tangible assets, draw no price lines and say why.
+  - **Sales**: the company sets its price, had fewer than 5 profitable years in the last 10, and sales are growing. Follow "Companies measured by sales" below. Financial companies and those whose price the market sets use P/TBV even at a loss.
 - Don't use P/TBV if TBV per share has been zero or negative for several years.
 - If the two methods disagree widely, write "The two methods disagree. Main one: ___" on the card.
 
@@ -53,6 +54,14 @@ Follow `references/sources.md` of `quantitative-analysis` for where each number 
   - **Book is shrinking**: TBV per share is more than 1% lower than at the same time a year earlier. The buy lines are "multiple × book", so they fall with it. Check the filing for the reason (losses, a large dividend, expensive buybacks) and give it in one line outside the card.
   - **Boom profits have piled up** (not for financial companies): over the last year book grew at least 1.5 times as fast as usual (the median of the last 10 years) and at least 5 points faster. When boom profits swell book, the same price looks cheap. The 1.5 and 5 points are chosen values, and the warning can also appear for a company that really is growing fast.
 - After a merger, split-off or accounting change, build a separate band from later data and show both.
+
+### Companies measured by sales (no buy line)
+1. `python3 scripts/sales_growth.py sales.json --r <required return> --out result.json` picks the route and works out the three growth rates needed and how long the cash lasts. If it answers `P/TBV` or `역DCF` (reverse DCF), go back to that method.
+2. `python3 scripts/render_sales_card.py card.json card.html` makes the card. Don't pass this company to `render_card.py`.
+- There are no buy or sell lines, so leave out the three fear stages. Don't write "cheap" or "buy here". Show the growth needed next to the growth achieved and leave the judgment to the user.
+- Put convertibles and options in either debt or shares, never both, by the rule at the top of the script. Restate past share counts for splits and bonus issues.
+- Make the card for `잴 수 없음` (can't be measured) too: no price part, just the reason.
+- Say in one line that once 5 years are profitable, the next analysis switches to reverse DCF.
 
 ### Reverse DCF
 - C0 = Greenwald owner earnings per share. **Use the value handed over from `quantitative-analysis` 6-1.** If there is none, or a newer report has come out, calculate 6-1 and section 2 there first. If it is zero or negative, don't calculate.

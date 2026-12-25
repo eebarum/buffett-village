@@ -87,6 +87,12 @@ Retained earnings for a year = `attributable net income − parent's cash divide
 - If C0 is zero or negative or key components are missing, don't force it. With a simplified C0, label prices `conditional on a simplified value`.
 - Check the share of terminal value, dilution, convertibles and share classes, double counting of cash and debt, and that cash flow, shares and currency match. Model and checks are in `references/reverse-dcf.md`. `scripts/reverse_dcf.py` helps calculate; it doesn't collect data.
 
+- **Companies measured by sales** (fewer than 5 profitable years in the last 10, sales growing, the company sets its price): don't use reverse DCF or C0. When profit has only just begun, a small change in C0 moves the price several times over. Use `../buy-sell/scripts/sales_growth.py` to find **how fast sales must grow each year to earn the required return from today's price**. The script also decides which route applies.
+  - The inputs are listed at the top of the script. Industry operating margin is Pre-tax Unadjusted Operating Margin in Damodaran's `margin.html`; sales per $1 invested is Sales/Invested Capital (LTM) in `capex.html`. Say that these are US figures. Get the industry name from `scripts/industry.py`.
+  - Use a tax rate close to the country's statutory rate (default 25%). Count preferred shares, convertibles and options that can become common stock.
+  - The margin in year 10 is an assumption. Always show all three cases. **Draw no buy line** and hand over no `lines.json`. In the report the price part says "no buy line" and shows the three cases as a table.
+  - If the result is "None" (no growth rate is enough), report it as it is. Don't change assumptions until an answer appears.
+
 ### 6-1. Greenwald owner earnings (default C0, shared definition with buy-sell)
 - `Greenwald OE = normal net income + attributable D&A − maintenance capex − lease principal`, per weighted average diluted share. Changes in working capital are left out (this measure assumes zero growth, so no added working capital).
 - **Cost of growth**: the buy-sell buy line counts owners' share each year as C_t × (1 − g ÷ ROIC). This ROIC = after-tax operating profit ÷ operating invested capital, 5-year average (loss years dropped; under three years means low confidence). If C0 already subtracts acquisition costs, use ROIC without goodwill and acquired intangibles.
@@ -280,4 +286,4 @@ J. Missing data, sources, formulas to reproduce, as-of dates. Don't mix assumpti
 
 ## Working with the qualitative skill
 If `qualitative-analysis` is available, exchange hypotheses on business structure, competition, durability of growth and value reaching shareholders, and merge them using `references/quant-qual-bridge.md` with **separate responsibilities**. If only one skill is active, don't invent the other's conclusions.
-- **Confirming the yardstick**: the one handed over is provisional. If question 7 is `Visible`, confirm it. If `Not visible`, treat the company as having no edge and choose again from the qualitative table. If `Not known yet`, calculate both and write `yardstick not settled`. Financial companies stay on P/TBV.
+- **Confirming the yardstick**: the one handed over is provisional. If it is `sales`, skip the `Visible` / `Not visible` test and follow "Companies measured by sales" in section 6, after counting the profitable years again from the filings. If question 7 is `Visible`, confirm it. If `Not visible`, treat the company as having no edge and choose again from the qualitative table. If `Not known yet`, calculate both and write `yardstick not settled`. Financial companies stay on P/TBV.

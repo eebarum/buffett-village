@@ -38,7 +38,7 @@ Keep the order below. **Don't move on before the previous step has an answer.** 
 |---|---|---|---|
 | 0 | What yearly return do you want? | none | required return r |
 | 1 | Is it a good company, and which yardstick? | `qualitative-analysis` | view on moat and management, provisional yardstick |
-| 2 | Is it cheap? | `quantitative-analysis` | confirmed yardstick, buy and sell lines (`lines.json`), warnings |
+| 2 | Is it cheap? | `quantitative-analysis` | confirmed yardstick, buy and sell lines (`lines.json`), warnings. For a company measured by sales, the sales growth needed instead of buy lines |
 | 3 | Why is it cheap? | `quantitative-analysis` 16-1 | healthy / rough patch / weakening / trap / can't be judged |
 | 4 | Has the price arrived today? | `buy-sell` | one card |
 
@@ -47,7 +47,8 @@ This is the answer to question 2, set before looking at the price. Every later s
 
 ## 1. Is it a good company?
 Run `qualitative-analysis`. Look at the moat, the seven management checks and major events, and set a **provisional** yardstick. First check that the business can be understood; if not, stop.
-- Financial company → P/TBV
+- Financial company, or one whose price the market sets → P/TBV (even at a loss)
+- Fewer than 5 profitable years in the last 10, with losses → **sales** (no buy line) if sales are growing, otherwise **stop**. The same holds if a moat is not verified yet
 - Has a moat → reverse DCF
 - No moat, but tangible assets produce the profit → P/TBV
 - No moat and few tangible assets → **stop**. Say why, and continue only if the user wants to.
@@ -58,12 +59,14 @@ If any management item is `evidence against`, don't stop, but carry the warning 
 The report has five parts: profitability, growth, safety, capital allocation and price. The buy and sell lines are set here. Run `quantitative-analysis` with the chosen yardstick, and test the `rc-analysis-bridge/v1` hypotheses from step 1 against reported numbers. If the numbers contradict the moat hypothesis (for example ROIC has stayed below r), go back to step 1 and choose the yardstick again. Go back only once. If they still disagree, call it `yardstick not settled` and show both methods.
 
 ## 3. Why is it cheap?
+A company measured by sales is never called cheap or expensive, so skip this step and answer "no buy line, so not asked" in the five questions.
+
 Run the calculation even if step 2 says it isn't cheap. The verdict comes from the one-dollar test and incremental ROE (table in `quantitative-analysis` 16-1).
 - `Possible value trap`: **stop**. Give the evidence, and continue only if the user wants to.
 - `Possible rough patch`: write what went wrong and what would end it, with evidence from filings. If there is none, write "no evidence found that this is temporary".
 
 ## 4. Is now the time?
-Use `buy-sell` to build the card from the price lines of step 2, today's price, the industry cycle and the three-stage signals. Copy earlier warnings onto the card.
+Use `buy-sell` to build the card from the price lines of step 2, today's price, the industry cycle and the three-stage signals. Copy earlier warnings onto the card. For a company measured by sales, finish with the "Companies measured by sales" card in `buy-sell`.
 
 ## Final answer (full analysis)
 1. One sentence on who the company sells what to. Then one plain line for each of the five questions: `Is it a good company? / Which yardstick? / Is it cheap? / Why is it cheap? / Is now the time?` If a step stopped the run, write only up to there and say why. Detailed tables go below.

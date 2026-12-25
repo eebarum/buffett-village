@@ -22,5 +22,6 @@ Paths such as `references/five-forces.md` inside the rules are in the folder of 
    python3 skills/quantitative-analysis/scripts/render_report.py --self-test
    python3 skills/qualitative-analysis/scripts/render_quality.py --self-test
    python3 skills/quantitative-analysis/scripts/industry.py --self-test
+   python3 skills/buy-sell/scripts/sales_growth.py self-test
    ```
 3. Don't change formulas or thresholds without saying why in the pull request.
