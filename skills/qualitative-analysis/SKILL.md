@@ -8,6 +8,8 @@ description: "질적분석: 기업 정성분석. 사업·경쟁구조를 Porter 
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
+> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석)를 쓴다. 이 스킬은 회사 하나를 본다.
+
 기업의 **사업 경제성, 산업 내 협상력, 해자 원천·지속성, 생애주기, 일반주주에게 가치가 귀속되는 구조**를 조사한다. 5 Forces → VCPF → 7 Moat → CLC → 경영진·소수주주 이해관계를 빠뜨리지 않는다.
 
 ## 트리거

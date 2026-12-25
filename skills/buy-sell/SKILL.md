@@ -8,6 +8,8 @@ description: "매수매도분석: 종목 하나를 한 장의 카드로 보여�
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
+> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석)를 쓴다. 이 스킬은 회사 하나를 본다.
+
 가격이 규칙상 어디에 있는지 보여 준다. 매수 권유가 아니라 **사용자가 정한 규칙의 점검 결과**로 말한다. 쉬운 말을 쓰고 전문용어는 처음 나올 때 풀어 쓴다(TBV = 순유형자산 = 자본에서 영업권·무형자산을 뺀 것).
 
 - **얼마면 싼지는 `quantitative-analysis`가 정하고, 이 카드는 오늘 그 가격이 왔는지 확인한다.** 넘겨받은 `lines.json`이 있으면 그대로 쓴다. 없거나 그 뒤에 새 보고서가 나왔으면 아래 4번 규칙으로 가격선부터 계산한다.

@@ -1,0 +1,839 @@
+{
+"360750": {
+"name": "TIGER 미국S&P500",
+"kind": "미국 지수",
+"badge": "싼 편",
+"num": 22.5,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"379800": {
+"name": "KODEX 미국S&P500",
+"kind": "미국 지수",
+"badge": "싼 편",
+"num": 22.5,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"133690": {
+"name": "TIGER 미국나스닥100",
+"kind": "미국 지수",
+"badge": "중간",
+"num": 28.6,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"448300": {
+"name": "TIGER 미국나스닥100(H)",
+"kind": "미국 지수",
+"badge": "중간",
+"num": 28.6,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"069500": {
+"name": "KODEX 200",
+"kind": "한국 지수",
+"badge": "비싼 편",
+"num": 1.45,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"105190": {
+"name": "ACE 200",
+"kind": "한국 지수",
+"badge": "비싼 편",
+"num": 1.45,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"229200": {
+"name": "KODEX 코스닥150",
+"kind": "한국 지수",
+"badge": "중간",
+"num": 3.31,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"292160": {
+"name": "TIGER KRX300",
+"kind": "한국 지수",
+"badge": "비싼 편",
+"num": 1.48,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"237350": {
+"name": "KODEX 코스피100",
+"kind": "한국 지수",
+"badge": "비싼 편",
+"num": 1.45,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"091160": {
+"name": "KODEX 반도체",
+"kind": "한국 묶음",
+"badge": "비싼 편",
+"num": 3.53,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"091170": {
+"name": "KODEX 은행",
+"kind": "한국 묶음",
+"badge": "비싼 편",
+"num": 0.66,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"091180": {
+"name": "KODEX 자동차",
+"kind": "한국 묶음",
+"badge": "중간",
+"num": 0.66,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"117680": {
+"name": "KODEX 철강",
+"kind": "한국 묶음",
+"badge": "싼 편",
+"num": 0.46,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"228790": {
+"name": "TIGER 화장품",
+"kind": "한국 묶음",
+"badge": "싼 편",
+"num": 2.22,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"305720": {
+"name": "KODEX 2차전지산업",
+"kind": "한국 묶음",
+"badge": "중간",
+"num": 1.06,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"466920": {
+"name": "SOL 조선TOP3플러스",
+"kind": "한국 묶음",
+"badge": "비싼 편",
+"num": 2.29,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"449450": {
+"name": "PLUS K방산",
+"kind": "한국 묶음",
+"badge": "비싼 편",
+"num": 2.91,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"381180": {
+"name": "TIGER 미국필라델피아반도체나스닥",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 7.59,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"381170": {
+"name": "TIGER 미국테크TOP10 INDXX",
+"kind": "미국 묶음",
+"badge": "중간",
+"num": 8.64,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"465580": {
+"name": "ACE 미국빅테크TOP7 Plus",
+"kind": "미국 묶음",
+"badge": "싼 편",
+"num": 8.2,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"0127M0": {
+"name": "ACE 미국대형가치주액티브",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 3.36,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"0183J0": {
+"name": "TIGER 미국우주테크",
+"kind": "미국 묶음",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"487230": {
+"name": "KODEX 미국AI전력핵심인프라",
+"kind": "미국 묶음",
+"badge": "확인 못 함",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"371160": {
+"name": "TIGER 차이나항셍테크",
+"kind": "해외 묶음",
+"badge": "싼 편",
+"num": 2.01,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"192090": {
+"name": "TIGER 차이나CSI300",
+"kind": "해외 묶음",
+"badge": "싼 편",
+"num": 1.36,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"414780": {
+"name": "TIGER 차이나과창판STAR50(합성)",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 7.16,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"241180": {
+"name": "TIGER 일본니케이225",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 1.69,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"453810": {
+"name": "KODEX 인도Nifty50",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 5.09,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"161510": {
+"name": "PLUS 고배당주",
+"kind": "배당",
+"badge": "중간",
+"num": 5.0,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"279530": {
+"name": "KODEX 고배당주",
+"kind": "배당",
+"badge": "중간",
+"num": 5.0,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"211560": {
+"name": "TIGER 배당성장",
+"kind": "배당",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"458730": {
+"name": "TIGER 미국배당다우존스",
+"kind": "배당",
+"badge": "중간",
+"num": 3.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"446720": {
+"name": "SOL 미국배당다우존스",
+"kind": "배당",
+"badge": "중간",
+"num": 3.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"429000": {
+"name": "TIGER 미국S&P500배당귀족",
+"kind": "배당",
+"badge": "싼 편",
+"num": 2.2,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"0052D0": {
+"name": "TIGER 코리아배당다우존스",
+"kind": "배당",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"498400": {
+"name": "KODEX 200타겟위클리커버드콜",
+"kind": "커버드콜",
+"badge": "배당 ETF 아님",
+"num": 44.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"289480": {
+"name": "TIGER 200커버드콜",
+"kind": "커버드콜",
+"badge": "배당 ETF 아님",
+"num": 150.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"122630": {
+"name": "KODEX 레버리지",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"114800": {
+"name": "KODEX 인버스",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"252670": {
+"name": "KODEX 200선물인버스2X",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"261250": {
+"name": "KODEX 미국달러선물레버리지",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"273130": {
+"name": "KODEX 종합채권(AA-이상)액티브",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 4.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"453850": {
+"name": "ACE 미국30년국채액티브(H)",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 16.0,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"476760": {
+"name": "ACE 미국30년국채액티브",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 16.0,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"148070": {
+"name": "KIWOOM 국고채10년",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 8.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"451530": {
+"name": "TIGER 국고채30년스트립액티브",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 29.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"488770": {
+"name": "KODEX 머니마켓액티브",
+"kind": "채권",
+"badge": "재지 않음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"357870": {
+"name": "TIGER CD금리투자KIS(합성)",
+"kind": "채권",
+"badge": "재지 않음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"329200": {
+"name": "TIGER 리츠부동산인프라",
+"kind": "리츠",
+"badge": "재지 않음",
+"num": 3.7,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"352560": {
+"name": "KODEX 미국부동산리츠(H)",
+"kind": "리츠",
+"badge": "재지 않음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"411060": {
+"name": "ACE KRX금현물",
+"kind": "금·원자재",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"132030": {
+"name": "KODEX 골드선물(H)",
+"kind": "금·원자재",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"261240": {
+"name": "KODEX 미국달러선물",
+"kind": "통화",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"0177N0": {
+"name": "KODEX 삼성전자SK하이닉스채권혼합50",
+"kind": "혼합",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"0025N0": {
+"name": "TIGER TDF2045 적격",
+"kind": "혼합",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"0191B0": {
+"name": "MIDAS 코스닥액티브",
+"kind": "한국 묶음",
+"badge": "비싼 편",
+"num": 4.16,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"SPY": {
+"name": "State Street SPDR S&P 500 ETF",
+"kind": "미국 지수",
+"badge": "싼 편",
+"num": 22.5,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"QQQ": {
+"name": "Invesco QQQ Trust, Series 1",
+"kind": "미국 지수",
+"badge": "중간",
+"num": 28.6,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"VOO": {
+"name": "Vanguard S&P 500 ETF",
+"kind": "미국 지수",
+"badge": "싼 편",
+"num": 22.5,
+"cards": 6,
+"bal": 0,
+"junk": []
+},
+"SOXX": {
+"name": "iShares Semiconductor ETF",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 7.11,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"XLK": {
+"name": "State Street Technology Select Sector SPDR",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 9.9,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"VTI": {
+"name": "Vanguard Morningstar Total Stock Market",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 5.48,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"SCHD": {
+"name": "Schwab U.S. Dividend Equity ETF",
+"kind": "배당",
+"badge": "중간",
+"num": 3.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"VYM": {
+"name": "Vanguard High Dividend Yield ETF",
+"kind": "배당",
+"badge": "비싼 편",
+"num": 2.3,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"TLT": {
+"name": "iShares 20+ Year Treasury Bond ETF",
+"kind": "채권",
+"badge": "재지 않음",
+"num": 18.0,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"SHV": {
+"name": "iShares 0-1 Year Treasury Bond ETF",
+"kind": "채권",
+"badge": "재지 않음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"TQQQ": {
+"name": "ProShares UltraPro QQQ",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"SH": {
+"name": "ProShares Short S&P500",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"JEPI": {
+"name": "JPMorgan Equity Premium Income ETF",
+"kind": "커버드콜",
+"badge": "배당 ETF 아님",
+"num": 76.0,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"QYLD": {
+"name": "Global X NASDAQ 100 Covered Call",
+"kind": "커버드콜",
+"badge": "배당 ETF 아님",
+"num": 594.0,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"NVDY": {
+"name": "YieldMax Nvda Option Income Strategy",
+"kind": "커버드콜",
+"badge": "배당 ETF 아님",
+"num": 200.0,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"TSLL": {
+"name": "Direxion Daily TSLA Bull 2X ETF",
+"kind": "레버리지·인버스",
+"badge": "오래 들고 갈 것 아님",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"GLD": {
+"name": "SPDR Gold Shares",
+"kind": "금·원자재",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"IBIT": {
+"name": "iShares Bitcoin Trust ETF",
+"kind": "금·원자재",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"EWJ": {
+"name": "iShares MSCI Japan ETF",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 1.69,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"HEWJ": {
+"name": "iShares Currency Hedged MSCI Japan",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 1.69,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"INDA": {
+"name": "iShares MSCI India ETF",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 5.09,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"EWY": {
+"name": "iShares MSCI South Korea ETF",
+"kind": "해외 묶음",
+"badge": "비싼 편",
+"num": 1.45,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"FXI": {
+"name": "iShares China Large-Cap ETF",
+"kind": "해외 묶음",
+"badge": "싼 편",
+"num": 0.9,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"MCHI": {
+"name": "iShares MSCI China ETF",
+"kind": "해외 묶음",
+"badge": "싼 편",
+"num": 1.37,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"VXUS": {
+"name": "Vanguard Total International Stock",
+"kind": "해외 묶음",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"VNQ": {
+"name": "Vanguard Real Estate ETF",
+"kind": "리츠",
+"badge": "재지 않음",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"AOR": {
+"name": "iShares Core 60/40 Balanced Allocation",
+"kind": "혼합",
+"badge": "재지 않음",
+"num": null,
+"cards": 3,
+"bal": 0,
+"junk": []
+},
+"ARKK": {
+"name": "ARK Innovation ETF",
+"kind": "미국 묶음",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"XLF": {
+"name": "State Street Financial Select Sector SPDR",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 2.3,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"XLE": {
+"name": "State Street Energy Select Sector SPDR",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 2.4,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"VUG": {
+"name": "Vanguard Morningstar Growth ETF",
+"kind": "미국 묶음",
+"badge": "중간",
+"num": 10.78,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"IWM": {
+"name": "iShares Russell 2000 ETF",
+"kind": "미국 묶음",
+"badge": "잴 수 없음",
+"num": null,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"VTV": {
+"name": "Vanguard Morningstar Value ETF",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 3.21,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"RSP": {
+"name": "Invesco S&P 500 Equal Weight ETF",
+"kind": "미국 묶음",
+"badge": "중간",
+"num": 3.25,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"XLV": {
+"name": "State Street Health Care Select Sector SPDR",
+"kind": "미국 묶음",
+"badge": "비싼 편",
+"num": 5.72,
+"cards": 5,
+"bal": 0,
+"junk": []
+},
+"KWEB": {
+"name": "KraneShares CSI China Internet ETF",
+"kind": "해외 묶음",
+"badge": "바닥 근처",
+"num": 1.72,
+"cards": 4,
+"bal": 0,
+"junk": []
+},
+"ASHR": {
+"name": "Xtrackers Harvest CSI 300 China A-Shares",
+"kind": "해외 묶음",
+"badge": "싼 편",
+"num": 1.36,
+"cards": 4,
+"bal": 0,
+"junk": []
+}
+}

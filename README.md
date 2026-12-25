@@ -84,6 +84,14 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 - In Claude Code the card prints as text and opens as a picture in your browser. In the Claude app it shows in the chat.
 - It reads a lot of filings, so it uses a fair amount of your quota. One company at a time works best.
 
+### ETFs
+
+```
+etf analysis SPY SCHD 069500
+```
+
+Give a US ticker or a Korean code or name. Indexes are measured by P/E, baskets of companies by adding up each holding's net assets (P/B), dividend funds by yield, bond funds by how far they move when rates change. Gold, crypto, currencies, leveraged and covered-call funds get no cheap-or-expensive verdict. When numbers don't match a second source the card says "not verified"; when the record is too short it says "cannot measure". Official filings come first (SEC, DART, Korea Exchange, KOFIA); where none exist the card names the public source it used. Cheap does not mean buy.
+
 ## What's inside
 
 | Skill | Role |
@@ -92,6 +100,7 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | What kind of company it is, whether its edge will last, whether management can be trusted |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
+| [`etf-analysis`](skills/etf-analysis/SKILL.md) | One card per ETF: what kind it is, where today's price sits in its own 10-year record, the worst fall and the yearly cost. Korea-listed and US-listed ETFs |
 
 The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 

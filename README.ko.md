@@ -88,6 +88,14 @@ buffett village 코카콜라 10% 전체분석
 - 한국 회사는 [DART OpenAPI](https://opendart.fss.or.kr) 키(무료)가 있으면 더 정확합니다.
 - 공시를 많이 읽어서 사용량이 꽤 듭니다. 한 번에 한 종목씩 권합니다.
 
+### ETF
+
+```
+ETF분석 069500 SPY SCHD
+```
+
+한국 ETF는 코드나 이름, 미국 ETF는 티커를 적습니다. 지수는 PER, 회사 묶음은 담은 회사를 하나씩 더한 PBR, 배당 ETF는 배당률, 채권은 금리에 움직이는 폭으로 잽니다. 금·코인·통화·레버리지·커버드콜은 싼지 말하지 않습니다. 숫자가 다른 자료와 안 맞으면 "확인 못 함", 기록이 짧으면 "잴 수 없음"이라고 씁니다. 공식 자료(전자공시, 한국거래소, 금융투자협회, 미국 SEC)를 먼저 쓰고, 없을 때만 어디서 가져왔는지 카드에 적고 공개 자료를 씁니다. 싸다고 사라는 뜻이 아닙니다.
+
 ## 들어 있는 것
 
 | 스킬 | 역할 |
@@ -96,6 +104,7 @@ buffett village 코카콜라 10% 전체분석
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | 질적분석. 어떤 회사이고, 강점이 오래 갈지, 경영진은 믿을 만한지 |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 수익성·성장성·안전성·자본배분·가격 다섯 칸. 매수선을 정합니다 |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
+| [`etf-analysis`](skills/etf-analysis/SKILL.md) | ETF분석. ETF 하나를 카드 한 장으로: 어떤 종류인지, 지금 가격이 10년 중 어디쯤인지, 가장 크게 내렸을 때, 1년 총비용. 한국 상장과 미국 상장 ETF |
 
 업종 사이클은 정해 둔 표로 봅니다: [산업 28개, 산업마다 대표 숫자 하나와 볼 곳](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
 
