@@ -116,7 +116,7 @@ asset analysis 000050
 
 Shows sellable assets (net cash + listed shares at market price + investment property at book value) as a percentage of market value, against the company's own 10-year record. Plant, land and head-office buildings are left out and shown separately at book value; land is never re-valued. The card also shows whether the business makes money and whether anything comes back to shareholders, because many Korean companies have stayed below their asset value for over a decade. Needs a free OpenDART key in `DART_KEY`. A high ratio is not advice to buy.
 
-You can also just say `buffett village` plus a name: ETFs, preferred shares and holding companies are recognised and sent to the right card.
+You can also just say `buffett village` plus a name. An ETF gets its card straight away. A preferred share, holding company or asset-rich stock follows the same order as any company (is it good, is it cheap, is it time), and its own card appears at the price step. Asking for `holding analysis LG` by name gives the card alone.
 
 ## What's inside
 

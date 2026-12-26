@@ -10,6 +10,8 @@ Answer in the language the user writes in. The rules in these skills are written
 
 > **Always deliver the result as a card (an HTML file)**, even when the user does not ask for one. Build it with each skill's script, open it to check, and show it in the conversation. Do not stop at prose; add only two or three sentences around the card. If code cannot run or files cannot be made here, say so first in one line (and that the "code execution and file creation" setting turns it on), then give the same content as text and tables.
 
+> **Kinds.** An ETF gets one card and no questions (`references/etf.md`). A Korean preferred share, holding company or asset-rich stock follows the same order as any company (the four choices below), and its own card (`references/preferred.md`, `holding.md`, `asset.md`) is added at the price step: after the quantitative report in a full or quantitative run, after the buy-sell card in a buy-sell run, not at all in a qualitative-only run. That card is one more ruler for "is it cheap", not a verdict on the business. If the user asks for 'ETF analysis', 'preferred analysis', 'holding analysis' or 'asset analysis' by name, build that card alone and say in one line that it only measures cheapness.
+
 ## Terms
 | 한국어 | English | Plain meaning |
 |---|---|---|
