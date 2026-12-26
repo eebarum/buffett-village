@@ -8,7 +8,7 @@ Claude runs the Korean files in [`skills`](../../skills). These are full English
 | [Qualitative analysis](qualitative-analysis.md) | [`skills/qualitative-analysis/SKILL.md`](../../skills/qualitative-analysis/SKILL.md) |
 | [Quantitative analysis](quantitative-analysis.md) | [`skills/quantitative-analysis/SKILL.md`](../../skills/quantitative-analysis/SKILL.md) |
 | [Buy/sell](buy-sell.md) | [`skills/buy-sell/SKILL.md`](../../skills/buy-sell/SKILL.md) |
-| [ETF analysis](etf-analysis.md) | [`skills/etf-analysis/SKILL.md`](../../skills/etf-analysis/SKILL.md) |
+| [ETF analysis](etf-analysis.md) | [`skills/village/references/etf.md`](../../skills/village/references/etf.md) |
 | [Where to look, by question](qualitative-analysis/sources.md) | [`skills/qualitative-analysis/references/sources.md`](../../skills/qualitative-analysis/references/sources.md) |
 | [Where each number comes from](quantitative-analysis/sources.md) | [`skills/quantitative-analysis/references/sources.md`](../../skills/quantitative-analysis/references/sources.md) |
 | [Industries and peers](quantitative-analysis/industries.md) | [`skills/quantitative-analysis/references/industries.md`](../../skills/quantitative-analysis/references/industries.md) |

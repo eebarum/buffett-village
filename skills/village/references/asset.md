@@ -1,19 +1,13 @@
----
-name: asset-analysis
-description: 자산주분석. 한국 상장사의 이름이나 코드를 넣으면, 팔 수 있는 자산(순현금·상장 주식·투자부동산)이 시가총액의 몇 %인지를 10년 기록에 견주고 본업과 주주 환원을 한 장의 카드로 보여 줄 때 사용한다. 자산주가 아니면 아니라고 말한다.
----
 # 자산주분석
 
-> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
-> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
 
 회사 하나를 한 장의 카드로 보여 준다. **비율이 높다고 사라는 뜻이 아니다.** 한국에는 가진 자산보다 싸게 10년 넘게 남은 회사가 많다. 사고파는 결정은 사용자가 한다. 사업 자체가 좋은지는 `qualitative-analysis`·`quantitative-analysis`로 따로 본다.
 
 ## 실행
 ```
-DART_KEY=본인키 python3 scripts/asset.py 신도리코 000050     # 이름이나 코드. 여러 개면 탭 → asset_work/card.html
-python3 scripts/asset.py 경방 --out card.html --work 작업폴더 --lang en
+DART_KEY=본인키 python3 cards/asset/scripts/asset.py 신도리코 000050     # 이름이나 코드. 여러 개면 탭 → asset_work/card.html
+python3 cards/asset/scripts/asset.py 경방 --out card.html --work 작업폴더 --lang en
 ```
 - **전자공시 키(`DART_KEY`)가 꼭 필요하다.** opendart.fss.or.kr에서 무료로 받는다. 사용자에게 받아 실행할 때만 환경변수로 넣고, 파일·답변·저장소 어디에도 적지 않는다.
 - 처음 보는 회사는 10년치 재무상태표를 받느라 7~10분 걸린다. 한 번 받은 것은 작업폴더에 남는다.
@@ -46,7 +40,7 @@ python3 scripts/asset.py 경방 --out card.html --work 작업폴더 --lang en
 7. 카드에 `살 때`·`팔 때`를 쓰지 않는다.
 
 ## 고친 뒤
-`DART_KEY=… python3 scripts/test.py`로 `tests/list.txt`의 회사를 다시 만들어 `tests/golden.json`과 견준다. 주가가 날마다 바뀌므로 비율 15%p, 판정 한 칸 차이까지는 같은 것으로 본다.
+`DART_KEY=… python3 cards/asset/scripts/test.py`로 `cards/asset/tests/list.txt`의 회사를 다시 만들어 `cards/asset/tests/golden.json`과 견준다. 주가가 날마다 바뀌므로 비율 15%p, 판정 한 칸 차이까지는 같은 것으로 본다.
 
 ## 아직 못 하는 것
 - 투자부동산의 공정가치는 회사가 주석에 정해진 모양으로 적었을 때만 읽어 옆에 보여 준다(판정에는 쓰지 않는다). 땅의 공시지가는 읽지 못한다.

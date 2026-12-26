@@ -3,10 +3,10 @@
 Answer in the language the user writes in. 사용자가 쓴 언어로 답한다.
 
 ## What this skill does
-`python3 scripts/pref.py 005935 --lang en` builds one card for a Korean preferred share: how much cheaper it is than the common share (the discount), where that discount sits in its own 10-year record, the dividend gap, and the risks of a small issue.
+`python3 cards/preferred/scripts/pref.py 005935 --lang en` builds one card for a Korean preferred share: how much cheaper it is than the common share (the discount), where that discount sits in its own 10-year record, the dividend gap, and the risks of a small issue.
 
 ## English cards
-`--lang en` translates the finished card from `data/en.json` and the rules in `scripts/lang.py`. Company names stay in Korean with the code added, e.g. `삼성전자우 (005935)`. `python3 scripts/lang.py card.html` lists anything still in Korean.
+`--lang en` translates the finished card from `cards/preferred/data/en.json` and the rules in `cards/preferred/scripts/lang.py`. Company names stay in Korean with the code added, e.g. `삼성전자우 (005935)`. `python3 cards/preferred/scripts/lang.py card.html` lists anything still in Korean.
 
 In your reply, give the reading in three sentences: the verdict, the discount behind it, and what would change it. Add once: a wide discount is not advice to buy, and nothing guarantees it narrows.
 

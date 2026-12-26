@@ -122,14 +122,10 @@ You can also just say `buffett village` plus a name: ETFs, preferred shares and 
 
 | Skill | Role |
 |---|---|
-| [`village`](skills/village/SKILL.md) | Walks through the five questions in order |
+| [`village`](skills/village/SKILL.md) | The one door. Walks through the five questions for a company, and builds a single card for ETFs, Korean preferred shares, holding companies and asset-rich stocks ([ETF](skills/village/references/etf.md) · [preferred](skills/village/references/preferred.md) · [holding](skills/village/references/holding.md) · [asset](skills/village/references/asset.md)) |
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | What kind of company it is, whether its edge will last, whether management can be trusted |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
-| [`etf-analysis`](skills/etf-analysis/SKILL.md) | One card per ETF: what kind it is, where today's price sits in its own 10-year record, the worst fall and the yearly cost. Korea-listed and US-listed ETFs |
-| [`preferred-analysis`](skills/preferred-analysis/SKILL.md) | One card per Korean preferred share: how much cheaper it is than the common share, where that discount sits in 10 years, the dividend gap, and the risks of a small issue |
-| [`holding-analysis`](skills/holding-analysis/SKILL.md) | One card per Korean holding company: the discount to what it owns, where that sits in 10 years, what it holds, and plain figures for unlisted subsidiaries |
-| [`asset-analysis`](skills/asset-analysis/SKILL.md) | One card per Korean company: sellable assets (net cash, listed shares, investment property) against market value over 10 years, what was left out, and whether value reaches shareholders |
 
 The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 

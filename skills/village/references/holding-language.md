@@ -3,12 +3,12 @@
 Answer in the language the user writes in. 사용자가 쓴 언어로 답한다.
 
 ## What this skill does
-`DART_KEY=… python3 scripts/hold.py LG --lang en` builds one card for a Korean holding company: how far its market value sits below the value of what it owns (the discount), where that discount sits in its own 10-year record, what it owns, and plain figures for its unlisted subsidiaries.
+`DART_KEY=… python3 cards/holding/scripts/hold.py LG --lang en` builds one card for a Korean holding company: how far its market value sits below the value of what it owns (the discount), where that discount sits in its own 10-year record, what it owns, and plain figures for its unlisted subsidiaries.
 
 `DART_KEY` is a free key from opendart.fss.or.kr (Korea's official filing system). Ask the user for it, pass it only as an environment value at run time, and never write it into a file or a reply.
 
 ## English cards
-`--lang en` translates the finished card from `data/en.json` and the rules in `scripts/lang.py`. Company names stay in Korean with the code added. `python3 scripts/lang.py card.html` lists anything still in Korean.
+`--lang en` translates the finished card from `cards/holding/data/en.json` and the rules in `cards/holding/scripts/lang.py`. Company names stay in Korean with the code added. `python3 cards/holding/scripts/lang.py card.html` lists anything still in Korean.
 
 In your reply, give the reading in three sentences: the verdict, the discount behind it, and what would change it. Add once: a wide discount is not advice to buy; Korean holding companies have traded below what they own for years and nothing guarantees the gap narrows.
 

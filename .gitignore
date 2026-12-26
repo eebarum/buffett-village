@@ -2,7 +2,4 @@ __pycache__/
 *.pyc
 data/
 .DS_Store
-!skills/etf-analysis/data/
-!skills/preferred-analysis/data/
-!skills/holding-analysis/data/
-!skills/asset-analysis/data/
+!skills/village/cards/*/data/

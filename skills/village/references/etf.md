@@ -1,22 +1,16 @@
----
-name: etf-analysis
-description: ETF분석. 한국 상장 ETF의 코드·이름이나 미국 상장 ETF의 티커를 넣으면 종류를 스스로 골라, 싼지 비싼지와 위험·비용을 한 장의 카드로 보여 줄 때 사용한다. 잴 수 없는 ETF는 잴 수 없다고 말한다.
----
 # ETF분석
 
-> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
-> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
 
 ETF 하나를 한 장의 카드로 보여 준다. **싸다고 사라는 뜻이 아니다.** 규칙으로 잰 자리만 보여 주고, 사고파는 결정은 사용자가 한다.
 
 ## 실행
 ```
-python3 scripts/etf.py 069500 "TIGER 미국S&P500"      # 여러 개면 탭으로 묶인다 → etf_work/card.html
-python3 scripts/etf.py 229200 --out card.html --work 작업폴더
+python3 cards/etf/scripts/etf.py 069500 "TIGER 미국S&P500"      # 여러 개면 탭으로 묶인다 → etf_work/card.html
+python3 cards/etf/scripts/etf.py 229200 --out card.html --work 작업폴더
 ```
-- 미국에 상장된 ETF는 티커로 친다: `python3 scripts/etf.py SPY SCHD TLT`. 한국 코드와 섞어 써도 된다.
-- 영어 카드는 `--lang en`을 붙인다. 글 조각을 `data/en.json`에서 찾아 바꾸며, 표에 없는 조각은 한국어로 남는다(`python3 scripts/lang.py card.html`로 확인). 사이클 자료에 새 문장을 적으면 `data/en.json`에도 영어를 적는다.
+- 미국에 상장된 ETF는 티커로 친다: `python3 cards/etf/scripts/etf.py SPY SCHD TLT`. 한국 코드와 섞어 써도 된다.
+- 영어 카드는 `--lang en`을 붙인다. 글 조각을 `cards/etf/data/en.json`에서 찾아 바꾸며, 표에 없는 조각은 한국어로 남는다(`python3 cards/etf/scripts/lang.py card.html`로 확인). 사이클 자료에 새 문장을 적으면 `cards/etf/data/en.json`에도 영어를 적는다.
 - 받은 자료는 작업 폴더에 저장해 다시 쓴다. 처음 보는 한국 회사 묶음은 4~7분, 나머지는 1분 안쪽이다.
 - 미국 회사 재무제표(SEC)를 받을 때는 `SEC_CONTACT` 환경변수에 연락처를 넣는다. 한국은행 키가 있으면 `ECOS_KEY`에 넣는다(없어도 된다).
 - 만든 카드는 열어서 겹침·잘림을 확인한 뒤 보여 준다.
@@ -25,7 +19,7 @@ python3 scripts/etf.py 229200 --out card.html --work 작업폴더
 | 종류 | 무엇으로 재나 | 자료 |
 |---|---|---|
 | 미국 지수 (S&P500, 나스닥100) | PER 10년 + 역DCF | 단주안, Yahoo |
-| 한국 지수·업종 (코스피200, 코스닥150, KRX 업종) | 거래소가 낸 PBR 10년 | data/krx_pbr.json |
+| 한국 지수·업종 (코스피200, 코스닥150, KRX 업종) | 거래소가 낸 PBR 10년 | cards/etf/data/krx_pbr.json |
 | 한국 회사 묶음 (공식 기록 없음) | 담은 회사를 하나씩 더한 PBR (어림) | DART, 네이버 |
 | 미국 회사 묶음 | 담은 회사를 하나씩 더한 PBR (어림) | SEC, 네이버 |
 | 중국·홍콩·인도 지수 | 지수 PBR 10년 | 단주안 |
@@ -44,15 +38,15 @@ python3 scripts/etf.py 229200 --out card.html --work 작업폴더
 6. 카드에 `살 때`·`팔 때`를 쓰지 않는다. 경고(⚠)는 접지 않는다.
 
 ## Claude가 읽어서 채우는 숫자
-자동으로 받을 수 없는 숫자는 `data/originals.json`과 `data/signals.json`에 **날짜와 출처**와 함께 적는다. 날짜가 지나면 카드에서 저절로 빠진다.
+자동으로 받을 수 없는 숫자는 `cards/etf/data/originals.json`과 `cards/etf/data/signals.json`에 **날짜와 출처**와 함께 적는다. 날짜가 지나면 카드에서 저절로 빠진다.
 - D램 도매값, 탄산리튬 값, S&P500 이익 증가율: 달마다(분기마다) 발표를 읽고 고친다. 묵으면 한국은행·FRED의 비슷한 숫자로 칸을 정하고 `대신 쓴 숫자`라고 나온다.
 - 조선(클락슨 신조선가), 방산(수주잔고): `손으로 적은 사이클`. 100일이 지나면 칸이 사라진다.
 - 기사로 판단한 신호(`signals.json`): 45일이 지나면 사라진다.
-- 거래소 지수 PBR(`data/krx_pbr.json`): 국가통계포털(KOSIS) 한국거래소 지수 PER·PBR 표에서 새 달을 받아 덧붙인다. 5달 넘게 묵으면 그 카드는 `확인 못 함`.
+- 거래소 지수 PBR(`cards/etf/data/krx_pbr.json`): 국가통계포털(KOSIS) 한국거래소 지수 PER·PBR 표에서 새 달을 받아 덧붙인다. 5달 넘게 묵으면 그 카드는 `확인 못 함`.
 숫자를 추측해서 적지 않는다. 못 찾았으면 그대로 둔다.
 
 ## 고친 뒤
-`python3 scripts/test.py`로 `tests/list.txt`의 ETF(한국 56개, 미국 37개)를 다시 만들어 `tests/golden.json`과 견준다. 판정이나 큰 숫자가 달라졌으면 이유를 확인하고, 맞는 변화일 때만 `--save`로 기준을 바꾼다.
+`python3 cards/etf/scripts/test.py`로 `cards/etf/tests/list.txt`의 ETF(한국 56개, 미국 37개)를 다시 만들어 `cards/etf/tests/golden.json`과 견준다. 판정이나 큰 숫자가 달라졌으면 이유를 확인하고, 맞는 변화일 때만 `--save`로 기준을 바꾼다.
 
 ## 미국에 상장된 ETF
 **공식 자료를 먼저 쓴다.** 공식 자료에 없을 때만 공개 사이트 값을 쓰고, 쓴 곳마다 카드에 적는다.
@@ -75,4 +69,4 @@ python3 scripts/etf.py 229200 --out card.html --work 작업폴더
 미국 밖 상장 ETF(일본·유럽 거래소 등), 회사가 520곳을 넘는 묶음(소형주 전체 등), 세계·선진국·베트남 지수, 한국 상장 중 회사 수가 70개를 넘는 액티브, 미국 상장 ETF의 사고파는 비용. 카드에는 `잴 수 없음`이나 보수만 나온다.
 
 ## 총비용
-한국 상장 ETF는 금융투자협회 전자공시의 '펀드별 보수비용비교'에서 보수 + 그 밖의 비용 + 사고파는 비용을 받아 **1년 총비용**으로 쓴다(`scripts/kofia.py`, 한 달에 한 번 받음). 협회 표에는 상장 코드가 없어 이름으로 맞추며, 딱 하나로 맞을 때만 쓴다(약 87%). 못 맞추면 운용사 보수만 쓰고 그렇다고 적는다.
+한국 상장 ETF는 금융투자협회 전자공시의 '펀드별 보수비용비교'에서 보수 + 그 밖의 비용 + 사고파는 비용을 받아 **1년 총비용**으로 쓴다(`cards/etf/scripts/kofia.py`, 한 달에 한 번 받음). 협회 표에는 상장 코드가 없어 이름으로 맞추며, 딱 하나로 맞을 때만 쓴다(약 87%). 못 맞추면 운용사 보수만 쓰고 그렇다고 적는다.

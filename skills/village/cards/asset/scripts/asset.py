@@ -97,7 +97,7 @@ def build(q):
     ly=max(Y); A,F=Y[ly]
     if F.get('fin'): return n,ui.head(n,'잴 수 없음','nb','은행·보험·증권 같은 금융회사입니다. 현금과 금융자산이 곧 장사 밑천이라 "팔 수 있는 자산"으로 볼 수 없습니다.')
     invb=sum(x[4] for x in A.get('inv') or [])
-    if A.get('equity') and invb>=A['equity']*.5: return n,ui.head(n,'지주사분석으로','nb',f'회사 혼자의 자본 가운데 {invb/A["equity"]*100:.0f}%가 다른 회사 지분입니다. 지주사라 지주사분석(holding-analysis)으로 보는 것이 맞습니다.')
+    if A.get('equity') and invb>=A['equity']*.5: return n,ui.head(n,'지주사분석으로','nb',f'회사 혼자의 자본 가운데 {invb/A["equity"]*100:.0f}%가 다른 회사 지분입니다. 지주사라 지주사 카드(버핏 빌리지 뒤에 회사 이름)로 보는 것이 맞습니다.')
     now=sure(A,F,None,own,pref,last=True)
     if not now: return n,ui.head(n,'확인 못 함','nb','시가총액을 계산하지 못했습니다.')
     R=[]

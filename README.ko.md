@@ -126,14 +126,10 @@ ETF분석 069500 SPY SCHD
 
 | 스킬 | 역할 |
 |---|---|
-| [`village`](skills/village/SKILL.md) | 다섯 질문을 순서대로 진행 |
+| [`village`](skills/village/SKILL.md) | 입구 하나. 회사는 다섯 질문을 순서대로, ETF·우선주·지주사·자산주는 카드 한 장으로 ([ETF](skills/village/references/etf.md) · [우선주](skills/village/references/preferred.md) · [지주사](skills/village/references/holding.md) · [자산주](skills/village/references/asset.md)) |
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | 질적분석. 어떤 회사이고, 강점이 오래 갈지, 경영진은 믿을 만한지 |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 수익성·성장성·안전성·자본배분·가격 다섯 칸. 매수선을 정합니다 |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
-| [`etf-analysis`](skills/etf-analysis/SKILL.md) | ETF분석. ETF 하나를 카드 한 장으로: 어떤 종류인지, 지금 가격이 10년 중 어디쯤인지, 가장 크게 내렸을 때, 1년 총비용. 한국 상장과 미국 상장 ETF |
-| [`preferred-analysis`](skills/preferred-analysis/SKILL.md) | 우선주분석. 우선주가 보통주보다 얼마나 싼지(괴리율), 그 자리가 10년 중 어디쯤인지, 배당 차이, 작은 종목의 위험을 카드 한 장으로 |
-| [`holding-analysis`](skills/holding-analysis/SKILL.md) | 지주사분석. 가진 지분의 값보다 시가총액이 얼마나 싼지(할인율), 그 자리가 10년 중 어디쯤인지, 무엇을 가졌는지, 비상장 회사의 숫자 |
-| [`asset-analysis`](skills/asset-analysis/SKILL.md) | 자산주분석. 팔 수 있는 자산(순현금·상장 주식·투자부동산)이 시가총액의 몇 %인지, 그 자리가 10년 중 어디쯤인지, 본업과 주주 환원 |
 
 업종 사이클은 정해 둔 표로 봅니다: [산업 28개, 산업마다 대표 숫자 하나와 볼 곳](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
 

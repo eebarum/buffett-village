@@ -1,19 +1,13 @@
----
-name: holding-analysis
-description: 지주사분석. 한국 지주사의 이름이나 코드를 넣으면, 회사가 가진 지분의 값보다 시가총액이 얼마나 싼지(할인율)를 10년 기록에 견주고 무엇을 가졌는지를 한 장의 카드로 보여 줄 때 사용한다. 잴 수 없는 회사는 잴 수 없다고 말한다.
----
 # 지주사분석
 
-> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
-> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
 
 지주사 하나를 한 장의 카드로 보여 준다. **싸다고 사라는 뜻이 아니다.** 한국 지주사는 오랫동안 가진 것보다 싸게 팔려 왔고, 그 차이가 좁혀진다는 보장이 없다. 사고파는 결정은 사용자가 한다. 자회사 자체가 싼지는 `buy-sell`(매수매도분석)로 따로 본다.
 
 ## 실행
 ```
-DART_KEY=본인키 python3 scripts/hold.py LG 삼성물산      # 이름이나 코드. 여러 개면 탭 → hold_work/card.html
-python3 scripts/hold.py LG --out card.html --work 작업폴더 --lang en
+DART_KEY=본인키 python3 cards/holding/scripts/hold.py LG 삼성물산      # 이름이나 코드. 여러 개면 탭 → hold_work/card.html
+python3 cards/holding/scripts/hold.py LG --out card.html --work 작업폴더 --lang en
 ```
 - **전자공시 키(`DART_KEY`)**: opendart.fss.or.kr에서 무료로 받는다. 사용자에게 받아 실행할 때만 환경변수로 넣고, 파일·답변·저장소 어디에도 적지 않는다. 키가 없어도 돌지만 전자공시 사이트를 3초 간격으로 읽어 한 회사에 몇 분이 걸리고, 막히면 `확인 못 함`이 나온다.
 - 한국 상장 지주사만 본다.
@@ -45,7 +39,7 @@ python3 scripts/hold.py LG --out card.html --work 작업폴더 --lang en
 7. 공식 자료를 먼저 쓴다. 없을 때만 공개 자료를 쓰고 어디 것인지 카드에 적는다.
 
 ## 고친 뒤
-`DART_KEY=… python3 scripts/test.py`로 `tests/list.txt`의 회사를 다시 만들어 `tests/golden.json`과 견준다. 주가가 날마다 바뀌므로 할인율 5%p, 판정 한 칸 차이까지는 같은 것으로 본다.
+`DART_KEY=… python3 cards/holding/scripts/test.py`로 `cards/holding/tests/list.txt`의 회사를 다시 만들어 `cards/holding/tests/golden.json`과 견준다. 주가가 날마다 바뀌므로 할인율 5%p, 판정 한 칸 차이까지는 같은 것으로 본다.
 
 ## 아직 못 하는 것
 - 사업보고서 뒤에 사고판 지분, 자회사가 가진 손자회사의 값(자회사 주가에 들어 있다고 본다)

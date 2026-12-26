@@ -369,7 +369,7 @@ def uskind(t,n,a):
 USIDX=[(r'Nikkei 225|TOPIX|MSCI Japan(?! Small)|JPX-Nikkei','jp','일본'),(r'CSI 300','SH000300','중국 CSI300'),(r'MSCI China(?! A\b| Small| All)','CSI716567','MSCI 중국'),(r'CSI Overseas China Internet|CSI China Internet','CSIH11136','중국 인터넷'),(r'CSI 500\b','SH000905','중국 CSI500'),(r'STAR (Market )?50|Science and Technology Innovation Board 50','SH000688','중국 과창판50'),(r'ChiNext','SZ399006','중국 창업판'),(r'Hang Seng TECH','HKHSTECH','항셍테크'),(r'Hang Seng China Enterprises|FTSE China 50|China Large-Cap','HKHSCEI','항셍중국기업(H주)'),(r'MSCI India(?! Small)|Nifty 50','935600','MSCI 인도'),(r'\bDAX\b','GDAXI','독일 DAX'),(r'MSCI (South )?Korea','k200','코스피200')]
 def usnport(t):   # SEC에 분기마다 내는 보유 종목 보고서(N-PORT). 이름, 수량, 비중, 주식·채권 구분, 나라
     def g():
-        ua=os.environ.get('SEC_CONTACT','etf-analysis contact@example.com'); get=lambda u:subprocess.run(['curl','-s','-m','90','--compressed','-A',ua,u],capture_output=True).stdout.decode('utf-8','replace')
+        ua=os.environ.get('SEC_CONTACT','buffett-village contact@example.com'); get=lambda u:subprocess.run(['curl','-s','-m','90','--compressed','-A',ua,u],capture_output=True).stdout.decode('utf-8','replace')
         mf=cache('uscache/_mf.json',30,lambda:json.loads(get('https://www.sec.gov/files/company_tickers_mf.json'))); row=next((x for x in mf['data'] if x[3]==t),None)
         if not row: return None
         a0=(dt.date.today()-dt.timedelta(330)).isoformat(); u_=f'https://efts.sec.gov/LATEST/search-index?q=%22{row[1]}%22&forms=NPORT-P&dateRange=custom&startdt={a0}&enddt={dt.date.today().isoformat()}'; H=[]
@@ -386,7 +386,7 @@ def usnport(t):   # SEC에 분기마다 내는 보유 종목 보고서(N-PORT). 
         return dict(asof=h['_source'].get('period_ending'),name=html_un(v(x,'seriesName') or ''),net=float(v(x,'netAssets') or 0),H=sorted(R,key=lambda r:-r[2]))
     return cache(f'auto/np4_{t}.json',20,g) or {}
 def secfee(t):   # 1년 보수: 운용사가 SEC에 낸 투자설명서(485BPOS·497)의 숫자. 깎아 준 뒤의 값을 먼저 쓴다
-    ua=os.environ.get('SEC_CONTACT','etf-analysis contact@example.com'); get=lambda u:subprocess.run(['curl','-s','-m','90','--compressed','-A',ua,u],capture_output=True).stdout.decode('utf-8','replace')
+    ua=os.environ.get('SEC_CONTACT','buffett-village contact@example.com'); get=lambda u:subprocess.run(['curl','-s','-m','90','--compressed','-A',ua,u],capture_output=True).stdout.decode('utf-8','replace')
     mf=cache('uscache/_mf.json',30,lambda:json.loads(get('https://www.sec.gov/files/company_tickers_mf.json'))); row=next((x for x in mf['data'] if x[3]==t),None)
     if not row: return None
     cik,cls=row[0],row[2]; p=f'uscache/fee_{cik}.json'; os.makedirs('uscache',exist_ok=True); M=json.load(open(p)) if os.path.exists(p) else {'seen':[],'fee':{},'t':0}

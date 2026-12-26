@@ -1,19 +1,13 @@
----
-name: preferred-analysis
-description: 우선주분석. 한국 우선주의 이름이나 코드를 넣으면, 보통주보다 얼마나 싼지(괴리율)를 10년 기록에 견주고 배당 차이와 위험을 한 장의 카드로 보여 줄 때 사용한다.
----
 # 우선주분석
 
-> **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
-> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
 
 우선주 하나를 한 장의 카드로 보여 준다. **싸다고 사라는 뜻이 아니다.** 보통주와 견준 자리만 보여 주고, 사고파는 결정은 사용자가 한다. 보통주 자체가 싼지는 `buy-sell`(매수매도분석)로 따로 본다.
 
 ## 실행
 ```
-python3 scripts/pref.py 삼성전자우 005385          # 이름이나 코드. 여러 개면 탭 → pref_work/card.html
-python3 scripts/pref.py 현대차2우B --out card.html --work 작업폴더 --lang en
+python3 cards/preferred/scripts/pref.py 삼성전자우 005385          # 이름이나 코드. 여러 개면 탭 → pref_work/card.html
+python3 cards/preferred/scripts/pref.py 현대차2우B --out card.html --work 작업폴더 --lang en
 ```
 - 한국 우선주만 본다. 미국 우선주는 이자를 받는 채권에 가까워 같은 자로 잴 수 없다.
 - 만든 카드는 열어서 겹침·잘림을 확인한 뒤 보여 준다.
@@ -39,7 +33,7 @@ python3 scripts/pref.py 현대차2우B --out card.html --work 작업폴더 --lan
 6. 공식 자료를 먼저 쓴다. 없을 때만 공개 자료를 쓰고 어디 것인지 카드에 적는다.
 
 ## 고친 뒤
-`python3 scripts/test.py`로 `tests/list.txt`의 우선주를 다시 만들어 `tests/golden.json`과 견준다. 가격이 날마다 바뀌므로 괴리율 3%p, 판정 한 칸 차이까지는 같은 것으로 본다.
+`python3 cards/preferred/scripts/test.py`로 `cards/preferred/tests/list.txt`의 우선주를 다시 만들어 `cards/preferred/tests/golden.json`과 견준다. 가격이 날마다 바뀌므로 괴리율 3%p, 판정 한 칸 차이까지는 같은 것으로 본다.
 
 ## 아직 못 하는 것
 미국·일본 우선주, 정관에 적힌 최저 배당률과 전환 조건 읽기, 상장폐지된 우선주의 과거 기록.

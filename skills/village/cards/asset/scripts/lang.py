@@ -76,7 +76,7 @@ ASSET=[
     (r'^팔 수 있는 자산이 시가총액의 (-?\d+)%뿐이고, 지난 (\d+)년의 가운데 값도 (-?\d+)%입니다\..*$', lambda m: f'Sellable assets are only {m[1]}% of market value, and the median over the past {m[2]} years is {m[3]}%. The market prices this company on what it earns, not what it holds; use the buy-sell skill.'),
     (r'^팔 수 있는 자산은 시가총액의 (-?\d+)%뿐이지만, 공장·땅·건물의 장부 값이 시가총액의 (\d+)%입니다\..*$', lambda m: f'Sellable assets are only {m[1]}% of market value, but plant, land and buildings are carried at {m[2]}% of market value. It may be land-rich, but this card does not estimate land value and cannot measure it. Check the land schedule in the annual report.'),
     (r'^입니다\(장부 값 ('+MW+r')\)\. 이 값으로 바꾸면 비율은 (-?\d+)%입니다\. 회사가 스스로 매긴 값이라 판정에는 쓰지 않았습니다\.$', lambda m: f" (book value {won(m[1])}). With that figure the ratio would be {m[2]}%. It is the company's own estimate, so the verdict does not use it."),
-    (r'^회사 혼자의 자본 가운데 (\d+)%가 다른 회사 지분입니다\..*$', lambda m: f"{m[1]}% of the company's own equity is stakes in other companies. It is a holding company; use holding-analysis."),
+    (r'^회사 혼자의 자본 가운데 (\d+)%가 다른 회사 지분입니다\..*$', lambda m: f"{m[1]}% of the company's own equity is stakes in other companies. It is a holding company; use the holding card (buffett village + name)."),
     (r'^출처: 재무상태표', lambda m: 'Sources: balance sheets, holdings, share counts and dividends from annual reports via OpenDART; prices from Yahoo; subsidiary market values from Naver.'),
 ]
 
