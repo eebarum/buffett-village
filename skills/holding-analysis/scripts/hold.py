@@ -259,7 +259,7 @@ def build(q):
     if inv<now['nav']*.5 and inv<now['cap']*.5: return n,ui.head(n,'잴 수 없음','nb',f'다른 회사 지분이 가진 것의 {stake*100:.0f}%뿐입니다. 지주사라기보다 직접 사업을 하는 회사라, 이 자로는 잴 수 없습니다. 매수매도분석으로 보세요.')
     R=[]
     for m in sorted(own['M']):
-        y=int(m[:4])-1; a=Y.get(y) or Y.get(y-1) or (Y.get(min(Y)) if y<min(Y) and int(m[:4])>=min(Y) else None)
+        y=int(m[:4])-(1 if int(m[5:7])>=4 else 2); a=Y.get(y) or Y.get(y-1) or (Y.get(min(Y)) if y<min(Y) and int(m[:4])>=min(Y) else None)
         if not a or int(m[:4])<=min(Y): continue
         v=nav(c,a,m,own,pref)
         if v and v['nav']>0 and v['miss']<=v['book']*.03 and v['unl']<=.5: R.append((m,(1-v['cap']/v['nav'])*100))   # 주가를 못 넣은 상장 자회사가 있는 해는 뺀다

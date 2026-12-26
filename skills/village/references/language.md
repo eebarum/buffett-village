@@ -8,6 +8,8 @@ Answer in the language the user writes in. The rules in these skills are written
 - Script output (`zone`, `verdict`, `notes`) is in Korean. Translate it with the table below. Never paste it as is into an English answer.
 - Write for someone new to investing. Say "it earns $18 a year on every $100 of shareholders' money", not just "ROE 18%". Use $100 where the Korean text says 100원.
 
+> **Always deliver the result as a card (an HTML file)**, even when the user does not ask for one. Build it with each skill's script, open it to check, and show it in the conversation. Do not stop at prose; add only two or three sentences around the card. If code cannot run or files cannot be made here, say so first in one line (and that the "code execution and file creation" setting turns it on), then give the same content as text and tables.
+
 ## Terms
 | 한국어 | English | Plain meaning |
 |---|---|---|

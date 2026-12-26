@@ -6,6 +6,8 @@ description: ETF분석. 한국 상장 ETF의 코드·이름이나 미국 상장 
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
+> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
+
 ETF 하나를 한 장의 카드로 보여 준다. **싸다고 사라는 뜻이 아니다.** 규칙으로 잰 자리만 보여 주고, 사고파는 결정은 사용자가 한다.
 
 ## 실행

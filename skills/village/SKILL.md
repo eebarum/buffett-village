@@ -1,16 +1,19 @@
 ---
 name: village
-description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝까지 분석할 때 사용한다. 'buffett village 회사이름', '버핏 빌리지 회사이름', '버핏빌리지 회사이름'처럼 이름 뒤에 회사만 적어도 바로 실행한다. 먼저 전체분석·질적분석·양적분석·매수매도분석 중 하나를 고르게 하고, 질적분석이 아니면 요구수익률을 묻는다. 전체분석은 요구수익률 → 질적분석(좋은 회사인가, 어떤 잣대로 볼까) → 양적분석(싼가) → 왜 싼가(일시적 부침인가 함정인가) → 매수매도분석(지금인가). Buffett Village: analyze one stock step by step the value-investing way. Use for 'buffett village Coca-Cola' or any request to run Buffett Village on a company, in English or Korean. Asks which analysis to run (full, qualitative, quantitative, or buy/sell), then your required return if that analysis uses it. ETF·우선주·지주사 이름을 넣으면 알아보고 ETF분석·우선주분석·지주사분석으로 넘긴다."
+description: "버핏 빌리지: 종목 하나를 가치투자 순서대로 끝까지 분석할 때 사용한다. 'buffett village 회사이름', '버핏 빌리지 회사이름', '버핏빌리지 회사이름'처럼 이름 뒤에 회사만 적어도 바로 실행한다. 먼저 전체분석·질적분석·양적분석·매수매도분석 중 하나를 고르게 하고, 질적분석이 아니면 요구수익률을 묻는다. 전체분석은 요구수익률 → 질적분석(좋은 회사인가, 어떤 잣대로 볼까) → 양적분석(싼가) → 왜 싼가(일시적 부침인가 함정인가) → 매수매도분석(지금인가). Buffett Village: analyze one stock step by step the value-investing way. Use for 'buffett village Coca-Cola' or any request to run Buffett Village on a company, in English or Korean. Asks which analysis to run (full, qualitative, quantitative, or buy/sell), then your required return if that analysis uses it. ETF·우선주·지주사 이름을 넣으면 알아보고 ETF분석·우선주분석·지주사분석으로 넘기고, 자산주인지 물으면 자산주분석으로 넘긴다."
 ---
 
 # 버핏 빌리지 — 종목 하나를 순서대로
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
+> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 말하지 않아도 그렇게 한다. 각 스킬의 스크립트로 카드를 만들고, 파일을 열어 확인한 뒤 대화에 보여 준다. 글만 쓰고 끝내지 않는다. 글은 카드 앞뒤에 두세 문장만 붙인다. 코드를 돌리거나 파일을 만들 수 없는 환경이면 먼저 그 사실과 켜는 방법(설정의 "코드 실행 및 파일 만들기")을 한 줄로 알리고, 그다음에 같은 순서로 글과 표로 쓴다.
+
 > **먼저 종류를 본다.** 아래에 해당하면 질문을 하지 않고 바로 그 스킬로 넘긴다. 이 스킬의 나머지는 회사 하나를 볼 때 쓴다.
 > - **ETF**(이름에 ETF가 있거나, 한국 ETF 코드·미국 ETF 티커) → `etf-analysis`(ETF분석)
 > - **우선주**(이름이 '우', '우B', '2우B', '(전환)'으로 끝나거나 코드 끝자리가 0이 아닌 한국 종목) → `preferred-analysis`(우선주분석)
 > - **지주사**(이름에 '지주'나 '홀딩스'가 있거나, LG·SK·한화·삼성물산·CJ·GS·LS·두산·효성·HD현대·롯데지주·코오롱·한국앤컴퍼니처럼 알려진 지주사) → `holding-analysis`(지주사분석) 카드를 먼저 보여 주고, "이 회사 자체도 순서대로 분석할까요?"라고 한 번 묻는다. 지주사인지 헷갈리면 지주사분석을 돌려 본다. 지주사가 아니면 카드가 그렇게 말해 주고, 그때는 아래 순서로 간다.
+> - **자산주**(사용자가 '자산주', '현금 많은 회사', '땅 부자'처럼 가진 자산에 견줘 싼지를 물을 때) → `asset-analysis`(자산주분석). 이름만으로는 알 수 없으니 그렇게 물을 때만 넘긴다.
 
 ## 시작: 한 번에 하나씩 묻는다
 회사 이름이 없으면 어느 회사인지 먼저 묻는다. 그다음 **질문 1만 묻고 답을 기다린다. 답을 받은 뒤에 질문 2를 묻는다. 질적분석을 고르면 질문 2는 묻지 않고 바로 시작한다.** 두 질문을 한 화면이나 한 답변에 같이 내지 않고, 다음에 물을 것을 미리 말하지도 않는다. 필요한 답을 받기 전에는 자료 조사를 시작하지 않는다. 선택지를 누를 수 있는 질문 도구(Claude Code의 AskUserQuestion 등)가 있으면 질문을 하나만 넣어 차례로 부르고, 없으면 번호를 붙인 짧은 글로 묻는다. 사용자가 번호만 답해도 알아듣는다.

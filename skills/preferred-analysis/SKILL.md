@@ -6,6 +6,8 @@ description: 우선주분석. 한국 우선주의 이름이나 코드를 넣으�
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first. 사용자가 쓴 언어로 답한다.
 
+> **결과는 꼭 카드(HTML 파일)로 보여 준다.** 사용자가 "카드로"라고 하지 않아도 이 스킬의 스크립트로 카드를 만들어 대화에 보여 주고, 글만 쓰고 끝내지 않는다. 파일을 만들 수 없는 환경이면 그 사실을 먼저 한 줄로 알린다.
+
 우선주 하나를 한 장의 카드로 보여 준다. **싸다고 사라는 뜻이 아니다.** 보통주와 견준 자리만 보여 주고, 사고파는 결정은 사용자가 한다. 보통주 자체가 싼지는 `buy-sell`(매수매도분석)로 따로 본다.
 
 ## 실행
