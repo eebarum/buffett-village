@@ -95,7 +95,9 @@ def apiannual(code,year):
     if e: o['equity']=e
     d=next((num(x['thstrm_amount']) for x in F if x['sj_div']=='BS' and x['account_nm'].replace(' ','')=='부채총계'),None) or next((num(x['thstrm_amount']) for x in F if x['sj_div']=='BS' and x.get('account_id')=='ifrs-full_Liabilities'),None)
     if d: o['debt']=d
-    o['dps']=next((num(x['thstrm']) for x in api('alotMatter',cc,year) if '주당 현금배당금' in x['se'] and x.get('stock_knd')=='보통주'),None)
+    D=[x for x in api('alotMatter',cc,year) if '주당 현금배당금' in x['se']]; o['dps']=next((num(x['thstrm']) for x in D if x.get('stock_knd')=='보통주'),None)
+    if o['dps'] is None: o['dps']=next((num(x['thstrm']) for x in D if '우선' not in (x.get('stock_knd') or '')),None)   # 주식 종류가 비어 있는 회사
+    o['dpsok']=bool(D) or o['dps'] is not None
     return o
 def annual(code,year,scrape=False):   # year 회계연도 사업보고서: 출자 현황, 별도 자본, 주식 수, 배당
     a=None
@@ -291,7 +293,7 @@ def build(q):
     if unl>inv*.1 or cant: B+=ubox(rows,Y[ly]['report'])
     # 주주에게 돌아오나
     A=Y[ly]; px=own['last'][1]; dy=A['dps']/px*100 if A.get('dps') else None; ys=sorted(Y); e,s=Y[ys[0]],Y[ys[-1]]; ch=(s['issued'][0]*smul(own,f"{ys[-1]}-12-31"))/(e['issued'][0]*smul(own,f"{ys[0]}-12-31"))-1 if len(ys)>1 else None; tr=(A.get('treasury') or [None])[0]; trp=tr/A['issued'][0]*100 if tr else 0
-    big=f'배당 {dy:.1f}%' if dy else '배당 없음'
+    big=f'배당 {dy:.1f}%' if dy else '배당 없음' if A.get('dpsok',True) else '배당 확인 못 함'
     B+=cd('주주에게 돌아오나',big,f'<div class="kvs">{kv("한 주 배당",f"{A['dps']:,.0f}원 ({ly}년)" if A.get("dps") else "확인 못 함")}{kv(f"{ys[0]}년 말보다 주식 수",("거의 그대로" if abs(ch)<.01 else f"{ch*100:+.0f}%") if ch is not None else "확인 못 함")}{kv("회사가 들고 있는 자기 주식",f"{trp:.0f}%")}</div>','<div class="s">가진 것이 많아도 주주에게 돌려주지 않으면 할인은 좁혀지기 어렵습니다. 주식 수가 줄었다면 회사가 자기 주식을 사서 없앤 것이고, 남은 주주의 몫이 커집니다. 들고만 있는 자기 주식은 없앤 것이 아닙니다.</div>')
     B+=f'<div class="cd"><div class="m">이 카드는 가진 것과 견준 값만 봅니다. <b>자회사 자체가 싼지</b>는 매수매도분석으로 따로 보세요.</div></div>'
     return n,B
