@@ -8,7 +8,7 @@ description: "양적분석: 공시 기반 기업가치평가. 주주이익, ROE�
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
-> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석)를 쓴다. 이 스킬은 회사 하나를 본다.
+> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석), 우선주는 `preferred-analysis`(우선주분석)를 쓴다. 지주사가 가진 지분에 견줘 싼지는 `holding-analysis`(지주사분석)가 본다. 이 스킬은 회사 하나를 본다.
 
 목적은 미래를 맞히는 것이 아니라 **현금창출력의 동인, 주가가 요구하는 성장률, 오류 가능성을 공시로 검증**하는 것.
 기업명이나 티커만 주어져도 분석 시작. **공시 수치·산식·기간·출처가 본문**이다. 미래 가치나 매매를 단정하지 않는다.

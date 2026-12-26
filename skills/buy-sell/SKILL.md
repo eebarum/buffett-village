@@ -8,7 +8,7 @@ description: "매수매도분석: 종목 하나를 한 장의 카드로 보여�
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources. 사용자가 쓴 언어로 답한다.
 
-> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석)를 쓴다. 이 스킬은 회사 하나를 본다.
+> ETF를 물으면 이 스킬 대신 `etf-analysis`(ETF분석), 우선주는 `preferred-analysis`(우선주분석)를 쓴다. 지주사가 가진 지분에 견줘 싼지는 `holding-analysis`(지주사분석)가 본다. 이 스킬은 회사 하나를 본다.
 
 가격이 규칙상 어디에 있는지 보여 준다. 매수 권유가 아니라 **사용자가 정한 규칙의 점검 결과**로 말한다. 쉬운 말을 쓰고 전문용어는 처음 나올 때 풀어 쓴다(TBV = 순유형자산 = 자본에서 영업권·무형자산을 뺀 것).
 

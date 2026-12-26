@@ -100,6 +100,16 @@ preferred analysis 005935
 
 Shows the discount to the common share (1 − preferred price ÷ common price) against its own 10-year record, the dividend gap from the annual report, and warnings for thin trading or issues small enough to be delisted. Whether the common share itself is cheap is a separate question for the buy/sell card. A wide discount is not advice to buy.
 
+### Korean holding companies
+
+```
+holding analysis LG
+```
+
+Shows how far the market value sits below the value of what the company owns (its own equity, with listed subsidiaries at market price), against its own 10-year record. Unlisted subsidiaries stay at book value and are never estimated: the card lists their stake, book value, total assets and net profit so you can judge. Where the ruler does not work (mostly unlisted holdings, or a company whose market value has often been above what the books show), the card says so and still shows what can be measured. Needs a free OpenDART key in `DART_KEY`. A wide discount is not advice to buy.
+
+You can also just say `buffett village` plus a name: ETFs, preferred shares and holding companies are recognised and sent to the right card.
+
 ## What's inside
 
 | Skill | Role |
@@ -110,6 +120,7 @@ Shows the discount to the common share (1 − preferred price ÷ common price) a
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
 | [`etf-analysis`](skills/etf-analysis/SKILL.md) | One card per ETF: what kind it is, where today's price sits in its own 10-year record, the worst fall and the yearly cost. Korea-listed and US-listed ETFs |
 | [`preferred-analysis`](skills/preferred-analysis/SKILL.md) | One card per Korean preferred share: how much cheaper it is than the common share, where that discount sits in 10 years, the dividend gap, and the risks of a small issue |
+| [`holding-analysis`](skills/holding-analysis/SKILL.md) | One card per Korean holding company: the discount to what it owns, where that sits in 10 years, what it holds, and plain figures for unlisted subsidiaries |
 
 The industry cycle uses a fixed table: [28 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
