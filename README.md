@@ -116,13 +116,22 @@ asset analysis 000050
 
 Shows sellable assets (net cash + listed shares at market price + investment property at book value) as a percentage of market value, against the company's own 10-year record. Plant, land and head-office buildings are left out and shown separately at book value; land is never re-valued. The card also shows whether the business makes money and whether anything comes back to shareholders, because many Korean companies have stayed below their asset value for over a decade. Needs a free OpenDART key in `DART_KEY`. A high ratio is not advice to buy.
 
-You can also just say `buffett village` plus a name. An ETF gets its card straight away. A preferred share, holding company or asset-rich stock follows the same order as any company (is it good, is it cheap, is it time), and its own card appears at the price step. Asking for `holding analysis LG` by name gives the card alone.
+### REITs (Korea and US)
+
+```
+REIT analysis 293940
+REIT analysis O
+```
+
+Shows how far the share price sits below net assets at appraised building value, against the REIT's own record, with pictures of when its debt falls due, the rent already promised by contract, its dividend yield and the rate cycle. If the report carries a warning sentence (long-term debt moved to current, rent locked up, going-concern doubt), the card gives the warning and no cheap-or-expensive verdict. It never says a REIT is safe or that its dividend will continue: balance-sheet ratios did not tell apart the REIT that failed in 2026 from the ones that did not. REITs that hold buildings through funds cannot be measured this way and the card says so. US REITs do not disclose appraised values, so for them the card measures the dividend yield against the REIT's own 10-year record, with debt, lease income already contracted, and the US rate cycle; a recent dividend cut or dividends above operating cash give a warning instead of a verdict.
+
+You can also just say `buffett village` plus a name. An ETF or a REIT gets its card straight away. A preferred share, holding company or asset-rich stock follows the same order as any company (is it good, is it cheap, is it time), and its own card appears at the price step. Asking for `holding analysis LG` by name gives the card alone.
 
 ## What's inside
 
 | Skill | Role |
 |---|---|
-| [`village`](skills/village/SKILL.md) | The one door. Walks through the five questions for a company, and builds a single card for ETFs, Korean preferred shares, holding companies and asset-rich stocks ([ETF](skills/village/references/etf.md) · [preferred](skills/village/references/preferred.md) · [holding](skills/village/references/holding.md) · [asset](skills/village/references/asset.md)) |
+| [`village`](skills/village/SKILL.md) | The one door. Walks through the five questions for a company, and builds a single card for ETFs, REITs (Korea and US), Korean preferred shares, holding companies and asset-rich stocks ([ETF](skills/village/references/etf.md) · [REIT](skills/village/references/reit.md) · [preferred](skills/village/references/preferred.md) · [holding](skills/village/references/holding.md) · [asset](skills/village/references/asset.md)) |
 | [`qualitative-analysis`](skills/qualitative-analysis/SKILL.md) | What kind of company it is, whether its edge will last, whether management can be trusted |
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |

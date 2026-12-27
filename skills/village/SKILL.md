@@ -1,6 +1,6 @@
 ---
 name: village
-description: "버핏 빌리지: 주식이나 ETF 이름 하나를 가치투자 순서대로 분석할 때 쓴다. '버핏 빌리지 회사이름', 'buffett village Coca-Cola'처럼 이름만 적어도 실행한다. 회사는 전체·질적·양적·매수매도 중 하나를 고르게 하고, ETF는 바로 카드 한 장을 만든다. 우선주·지주사·자산주는 같은 순서로 보되 가격 단계에서 그 종류의 카드를 함께 만든다. 'ETF분석'·'우선주분석'·'지주사분석'·'자산주분석'이라고 하면 그 카드만 만든다. Buffett Village: analyze one stock or ETF step by step the value-investing way, in English or Korean."
+description: "버핏 빌리지: 주식이나 ETF 이름 하나를 가치투자 순서대로 분석할 때 쓴다. '버핏 빌리지 회사이름', 'buffett village Coca-Cola'처럼 이름만 적어도 실행한다. 회사는 전체·질적·양적·매수매도 중 하나를 고르게 하고, ETF와 리츠는 바로 카드 한 장을 만든다. 우선주·지주사·자산주는 같은 순서로 보되 가격 단계에서 그 종류의 카드를 함께 만든다. 'ETF분석'·'리츠분석'·'우선주분석'·'지주사분석'·'자산주분석'이라고 하면 그 카드만 만든다. Buffett Village: analyze one stock or ETF step by step the value-investing way, in English or Korean."
 ---
 # 버핏 빌리지 — 입구
 
@@ -13,6 +13,7 @@ description: "버핏 빌리지: 주식이나 ETF 이름 하나를 가치투자 �
 | 들어온 것 | 읽을 안내문 | 하는 일 |
 |---|---|---|
 | **ETF** (이름에 ETF가 있거나, 한국 ETF 코드·미국 ETF 티커. 'ETF분석'이라고 부를 때도) | `references/etf.md` | 묻지 않고 카드 한 장. `python3 cards/etf/scripts/etf.py 이름` |
+| **리츠** (이름에 '리츠'가 있는 한국 종목, 미국 리츠 티커. '리츠분석'·'REIT analysis'라고 부를 때도. 미국 티커가 리츠인지 모르면 그냥 돌린다: 아니면 `리츠가 아님`이 나오고 그때 회사 순서로 간다) | `references/reit.md` | 묻지 않고 카드 한 장. `python3 cards/reit/scripts/reit.py 이름` |
 | **'우선주분석'·'지주사분석'·'자산주분석'이라고 직접 부를 때** | `references/preferred.md` · `holding.md` · `asset.md` 중 하나 | 묻지 않고 그 카드 한 장. 앞에 "이 카드는 싼지만 봅니다. 좋은 회사인지는 보지 않았습니다"를 한 줄 붙인다 |
 | **그 밖의 모든 주식** (일반 회사, 우선주, 지주사, 자산주) | `references/company.md` | 전체·질적·양적·매수매도 중 하나를 고르게 하고 순서대로 |
 
