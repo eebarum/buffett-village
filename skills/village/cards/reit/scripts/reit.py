@@ -106,7 +106,7 @@ def build(code,facts=None):
     f=dict(autofacts(code)); f.update(facts or {})
     warn=''.join(f'<div class="wn">⚠ 보고서에 적힌 경고: {x}</div>' for x in o.get('flags',[])); tail=lambda:holdbox(f)+factbox(f)+divbox(code,px)+cycbox()+mgrbox(f)
     if o.get('none'): return n,ui.head(n,'확인 못 함','nb','최근 사업보고서를 찾지 못했습니다.','')
-    if o.get('sh') and px and not o.get('ip'): return n,ui.head(n,'잴 수 없음','nb','건물을 직접 갖지 않고 펀드나 다른 회사 지분으로 가진 리츠입니다. 장부에 건물 값이 없어 이 방법으로는 잴 수 없습니다.',warn)+tail()
+    if o.get('sh') and px and not o.get('ip') and not o.get('fund'): return n,ui.head(n,'잴 수 없음','nb','건물을 직접 갖지 않고 펀드나 다른 회사 지분으로 가진 리츠입니다. 그 지분을 시세로 적지 않았거나 읽지 못해 이 방법으로는 잴 수 없습니다.',warn)+tail()
     if not o.get('nav') or not o.get('sh') or not px: return n,ui.head(n,'확인 못 함','nb','보고서에서 건물 값이나 주식 수를 읽지 못했습니다. 틀린 숫자를 내는 대신 비워 둡니다.',warn)+tail()
     sh=o['sh']+o['psh']; mc=re.sub(r'[^\d조억]','',str(nv.get('시총') or '')); mm=re.fullmatch(r'(?:(\d+)조)?(\d+)억',mc); capn=(int(mm[1] or 0)*10000+int(mm[2]))*1e8 if mm else None
     if capn and abs(capn/(px*sh)-1)>0.05: return n,ui.head(n,'확인 못 함','nb',f'보고서를 낸 뒤 주식 수가 바뀌었습니다(보고서 {sh/1e4:,.0f}만 주, 지금 시가총액으로는 {capn/px/1e4:,.0f}만 주쯤). 한 주의 순자산을 다시 계산할 수 없어 비워 둡니다.',warn)+tail()
@@ -118,8 +118,13 @@ def build(code,facts=None):
     navps=o['nav']/sh; p=(1-px/navps)*100; cap=px*sh; R=[[m,d*100] for m,d in hj.get('mo',[])][-120:]
     if R: R[-1][1]=p
     fd=o.get('fvdates'); fdt=f'감정평가일 {fd[0][:7]} ~ {fd[1][:7]}' if fd and fd[0]!=fd[1] else f'감정평가일 {fd[0][:7]}' if fd else '감정평가일을 읽지 못함'
-    sub=f'<div class="s">한 주의 순자산 {navps:,.0f}원 · 주가 {px:,}원 · 시가총액 {eok(cap)}<br>건물 값 {eok(o["fv"])}{"(회사가 감정가와 장부 값이 거의 같다고 적음)" if "차이 없다" in o["model"] else "(감정평가. 장부에는 산 값 "+eok(o["ip"])+")" if o["model"].startswith("산") else "(장부에 시세로 적음)"} · {fdt}</div>'
-    title='건물 값보다 몇 % 싼가'; res=dict(name=n,code=code,disc=round(p,1),months=len(R))
+    sub='' if o.get('fund') else f'<div class="s">한 주의 순자산 {navps:,.0f}원 · 주가 {px:,}원 · 시가총액 {eok(cap)}<br>건물 값 {eok(o["fv"])}{"(회사가 감정가와 장부 값이 거의 같다고 적음)" if "차이 없다" in o["model"] else "(감정평가. 장부에는 산 값 "+eok(o["ip"])+")" if o["model"].startswith("산") else "(장부에 시세로 적음)"} · {fdt}</div>'
+    NOTE=globals()['NOTE']; title='건물 값보다 몇 % 싼가'; fund=o.get('fund')
+    if fund:
+        title='펀드가 매긴 값보다 몇 % 싼가'
+        NOTE='<div class="wn" style="margin-top:10px">싸다고 사라는 뜻이 아닙니다. 이 값은 펀드가 매긴 값입니다.</div>'
+        sub=f'<div class="s">한 주의 순자산 {navps:,.0f}원 · 주가 {px:,}원 · 시가총액 {eok(cap)}<br>펀드 지분 {eok(fund)}(가진 것의 {fund/o["assets"]*100:.0f}%)</div><div class="s">건물을 펀드로 가진 리츠입니다. 건물 감정가가 아니라 펀드가 매긴 값으로 쟀습니다. 이 값은 건물 시세보다 늦게 바뀔 수 있습니다.</div>'
+    res=dict(name=n,code=code,disc=round(p,1),months=len(R))
     if o.get('flags'): B=ui.head(n,'경고 있음','ob','보고서에 아래 경고가 적혀 있어, 싼지 비싼지 말하지 않습니다.',warn)+holdbox(f)+ui.cd(title,f'{p:.0f}%',sub+NOTE); res['verdict']='경고 있음'
     elif hj.get('miss'): B=ui.head(n,'확인 못 함','nb',f'전자공시가 답하지 않아 지난 보고서 {hj["miss"]}건을 받지 못했습니다. 지난 기록과 견줄 수 없어 판정을 비워 둡니다. 잠시 뒤 다시 하거나 DART_KEY를 넣으면 됩니다.',warn)+holdbox(f)+ui.cd(title,f'{p:.0f}%',sub+NOTE); res['verdict']='확인 못 함'
     elif len(R)<60: B=ui.head(n,'잴 수 없음','nb',f'기록이 {len(R)}달뿐이라 지금이 싼 편인지 견줄 과거가 없습니다.',warn)+holdbox(f)+ui.cd(title,f'{p:.0f}%',sub+NOTE); res['verdict']='잴 수 없음'
@@ -128,9 +133,9 @@ def build(code,facts=None):
         z=('바닥 근처','gb') if p>=near and p>0 else ('싼 편','gb') if pct<33 and p>0 else ('중간','nb') if pct<=67 and p>0 else ('비싼 편','ob'); res['verdict']=z[0]
         B=ui.top(n,z,pct,m/12,warn)+holdbox(f)+ui.cd(title,f'{p:.0f}%',H.hichart(R,p,near,med)+sub+f'<div class="s">넓을수록 싼 쪽. 초록 선 {near:.0f}%가 바닥 근처</div>'+NOTE)
     B+=factbox(f)
-    if o.get('liab') and o.get('assets') and o.get('fv') and o.get('ip'):
-        d=o['liab']/(o['assets']-o['ip']+o['fv'])*100
-        B+=f'<div class="cd"><h2>가진 것 100 가운데 빚이 얼마인가</h2><div class="big">{d:.0f}</div><div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0"><div style="width:{d:.0f}%;background:var(--or)"></div><div style="flex:1;background:var(--gr)"></div></div><div class="ln s" style="justify-content:space-between"><span>빚 {d:.0f}</span><span>빚을 뺀 몫 {100-d:.0f}</span></div></div>'
+    if o.get('liab') and o.get('assets') and ((o.get('fv') and o.get('ip')) or fund):
+        d=o['liab']/(o['assets'] if fund else o['assets']-o['ip']+o['fv'])*100
+        B+=f'<div class="cd"><h2>가진 것 100 가운데 빚이 얼마인가</h2><div class="big">{d:.0f}</div><div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0"><div style="width:{d:.0f}%;background:var(--or)"></div><div style="flex:1;background:var(--gr)"></div></div><div class="ln s" style="justify-content:space-between"><span>빚 {d:.0f}</span><span>빚을 뺀 몫 {100-d:.0f}</span></div>{'<div class="s">리츠가 직접 진 빚만 셌습니다. 펀드 안에서 빌린 돈은 여기에 보이지 않습니다.</div>' if fund else ''}</div>'
         if o.get('due'): mx=max(v for _,v in o['due']) or 1; bars=''.join(ui.bar(lab(k),v/mx*100,eok(v),'or' if i==0 else 'b') for i,(k,v) in enumerate(o['due'])); ttl='빚을 언제 갚아야 하나'; pre='이자와 보증금 포함. '
         else: mx=max(o.get('cl') or 0,1); bars=''.join(ui.bar(k,(v or 0)/mx*100,eok(v),q) for k,v,q in [('1년 안 갚을 빚',o.get('cl'),'or'),('그중 시장 빚',o.get('mkt'),'rd')] if v); ttl='곧 갚을 빚'; pre=''
         extra=(f' 그중 담보 없이 빌린 시장 빚 {eok(o["mkt"])}.' if o.get('mkt') else '')+(f' 환헤지로 내줄 돈 {eok(o["deriv"])}.' if o.get('deriv') else '')+f' 가진 현금 {eok(o["cash"])}.'+(f' {o["mktnote"]}.' if o.get('mktnote') else '')

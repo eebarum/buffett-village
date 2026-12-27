@@ -121,6 +121,10 @@ def read(code,a=None,b=None,label=None):
     if o['fv'] and o['ip'] and o['eq'] and o['eqp']:
         up=(o['fv']-o['ip'])*(o['eqp']/o['eq'])   # 비지배 몫은 자본 비율대로 뺀다(어림)
         o['nav']=o['eqp']+up
+    if not o['ip'] and o['assets'] and o['eqp']:   # 건물을 펀드로 가진 리츠: 펀드 지분을 펀드가 매긴 값(순자산 값)으로 적었으면 장부 자본이 곧 순자산
+        F=sum({int(m.group(1).replace(',',''))*u for m in re.finditer(r'(?:^|\| )[^|]*(?:당기손익[- ]?공정가치 ?측정 ?(?:지정 ?)?금융자산|당기손익인식금융자산|비연결종속기업 ?투자|매각예정)[^|]*\| ([\d,]{6,}) \|',f[:(f.find('부채총계')+1 or len(f)+1)-1])})
+        if F and F+o['cash']>=0.7*o['assets'] and re.search(r'순자산가치|수익증권|부동산 ?펀드|집합투자',n) and re.search(r'당기손익[- ]?공정가치|당기손익인식',n):
+            o['fund']=F; o['nav']=o['eqp']; o['model']='펀드가 매긴 값'
     cm=re.search(r'보통주 \| 발행주식총수 \| ([\d,]+)',T['cap']); pm=re.search(r'(?:우선주|종류주) \| 발행주식총수 \| ([\d,]+)',T['cap'])
     o['sh']=int(cm.group(1).replace(',','')) if cm else None; o['psh']=int(pm.group(1).replace(',','')) if pm else 0
     if not o['sh']:

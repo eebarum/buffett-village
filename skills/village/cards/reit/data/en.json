@@ -84,7 +84,6 @@
 "살 때 수수료": "Acquisition fee",
 "최대주주": "Largest shareholder",
 "보고서에 아래 경고가 적혀 있어, 싼지 비싼지 말하지 않습니다.": "The report carries the warning below, so the card does not say cheap or expensive.",
-"건물을 직접 갖지 않고 펀드나 다른 회사 지분으로 가진 리츠입니다. 장부에 건물 값이 없어 이 방법으로는 잴 수 없습니다.": "This REIT holds its buildings through funds or other companies. Its books show no building value, so this method cannot measure it.",
 "보고서에서 건물 값이나 주식 수를 읽지 못했습니다. 틀린 숫자를 내는 대신 비워 둡니다.": "Building value or share count could not be read from the report. Left blank rather than showing a wrong number.",
 "최근 사업보고서를 찾지 못했습니다.": "No recent annual report was found.",
 "이 이름의 종목을 찾지 못했습니다.": "No stock with this name was found.",
@@ -138,5 +137,10 @@
 "무엇을": "What",
 "어디에": "Where",
 "그 밖": "Other",
-"그 밖 #%": "Other {0}%"
+"그 밖 #%": "Other {0}%",
+"건물을 직접 갖지 않고 펀드나 다른 회사 지분으로 가진 리츠입니다. 그 지분을 시세로 적지 않았거나 읽지 못해 이 방법으로는 잴 수 없습니다.": "This REIT holds its buildings through funds or other companies. Those stakes are not carried at market value, or could not be read, so this method cannot measure it.",
+"펀드가 매긴 값보다 몇 % 싼가": "How far below the funds' own value",
+"건물을 펀드로 가진 리츠입니다. 건물 감정가가 아니라 펀드가 매긴 값으로 쟀습니다. 이 값은 건물 시세보다 늦게 바뀔 수 있습니다.": "This REIT holds its buildings through funds. It is measured against the value the funds report, not building appraisals. That value can lag building prices.",
+"리츠가 직접 진 빚만 셌습니다. 펀드 안에서 빌린 돈은 여기에 보이지 않습니다.": "Only the REIT's own debt is counted. Money borrowed inside the funds does not show here.",
+"싸다고 사라는 뜻이 아닙니다. 이 값은 펀드가 매긴 값입니다.": "Cheap does not mean buy. This is the value the funds report."
 }

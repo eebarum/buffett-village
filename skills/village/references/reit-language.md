@@ -29,3 +29,7 @@ In your reply give three sentences: the discount and where it sits in the record
 | 잴 수 없음 | cannot measure |
 | 확인 못 함 | not verified |
 | 국고채 10년 | 10-year Korea Treasury |
+
+## REITs that hold buildings through funds
+
+When the balance sheet has no investment property, fund stakes carried at fair value plus cash make up 70% or more of assets, and the notes say those stakes are valued at net asset value, book equity is used as net asset value. The box is titled "How far below the funds' own value". The card says the value comes from the funds, can lag building prices, and that debt inside the funds is not shown. Stakes carried at cost or by the equity method are not measured.

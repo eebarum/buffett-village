@@ -58,6 +58,7 @@ HOLD=[
 ]
 
 REIT=[
+    (r'^펀드 지분 ('+MW+r')\(가진 것의 (\d+)%\)$', lambda m: f'Fund stakes {won(m[1])} ({m[2]}% of what it owns)'),
     (r'^(오르막|정상 근처|내리막|골짜기 근처|Upslope|Near the top|Downslope|Near the valley) · (채권으로 돈 빌리기가 쉬워지는 중|쉬워지던 것이 멈추는 중|채권으로 돈 빌리기가 어려워지는 중|어려워지던 것이 멈추는 중) · 회사채와 국고채 차이 ([\d.]+)%p\. .*$', lambda m: {'오르막':'Upslope','정상 근처':'Near the top','내리막':'Downslope','골짜기 근처':'Near the valley'}.get(m[1],m[1])+' · '+{'채권으로 돈 빌리기가 쉬워지는 중':'borrowing with bonds is getting easier','쉬워지던 것이 멈추는 중':'the easing is stalling','채권으로 돈 빌리기가 어려워지는 중':'borrowing with bonds is getting harder','어려워지던 것이 멈추는 중':'the tightening is stalling'}[m[2]]+f' · corporate minus Treasury yield {m[3]}%p. It tracks high-grade bonds, so it moves later and less than what REITs face'),
     (r'^🏦 리츠 금리 (?:사이클|cycle) · (\d{4}-\d{2})$', lambda m: f'🏦 REIT rate cycle · {m[1]}'),
     (r'^한 주의 순자산 ([\d,]+)원 · 주가 ([\d,]+)원 · 시가총액 ('+MW+r')$', lambda m: f'Net assets per share ₩{m[1]} · price ₩{m[2]} · market value {won(m[3])}'),
