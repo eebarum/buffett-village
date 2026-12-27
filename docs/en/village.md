@@ -1,8 +1,8 @@
-# Buffett Village: one stock, step by step
+# One company, step by step
 
 > **Language**: answer in the user's language. If the request is not in Korean, read `references/language.md` first and use its terms, headings and data sources.
 
-**Frontmatter description**: Used to analyze one stock from start to finish in value-investing order. Runs at once when the user types only a company after the name, as in `buffett village <company>`. Asks which analysis to run first (full, qualitative, quantitative or buy/sell), then the required return unless it is the qualitative one. The full analysis goes required return → qualitative (is it a good company, which yardstick) → quantitative (is it cheap) → why is it cheap (rough patch or trap) → buy/sell (is now the time).
+**Where this sits**: the door, `skills/village/SKILL.md`, is a short table. ETFs and REITs get one card straight away (`references/etf.md`, `references/reit.md`). Every other stock, including preferred shares, holding companies and asset-rich stocks, follows this file, `references/company.md`.
 
 ## Start: ask one thing at a time
 If there is no company name, ask for it first. Then **ask only question 1 and wait. Ask question 2 after the answer arrives. If the choice is qualitative, skip question 2 and start.** Never show both questions on one screen or in one reply, and don't announce what comes next. Do no research until the needed answers are in. If a question tool with clickable options exists (such as AskUserQuestion in Claude Code), call it once per question. If not, ask in short text with numbered options, and accept a bare number as the answer.
@@ -57,6 +57,8 @@ If any management item is `evidence against`, don't stop, but carry the warning 
 
 ## 2. Is it cheap?
 The report has five parts: profitability, growth, safety, capital allocation and price. The buy and sell lines are set here. Run `quantitative-analysis` with the chosen yardstick, and test the `rc-analysis-bridge/v1` hypotheses from step 1 against reported numbers. If the numbers contradict the moat hypothesis (for example ROIC has stayed below r), go back to step 1 and choose the yardstick again. Go back only once. If they still disagree, call it `yardstick not settled` and show both methods.
+
+For a preferred share, a holding company or an asset-rich stock, read `references/kinds.md` after the report and build that kind's card as well. Put it beside the ordinary yardstick's result, and say so if the two disagree.
 
 ## 3. Why is it cheap?
 A company measured by sales is never called cheap or expensive, so skip this step and answer "no buy line, so not asked" in the five questions.

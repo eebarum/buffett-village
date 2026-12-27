@@ -59,6 +59,18 @@ To update later, run `/plugin marketplace update buffett-village`, then `/reload
 
 </details>
 
+### DART key (free, once)
+
+A key for Korea's disclosure system (DART) lets Claude read Korean filings quickly. Most things work without it.
+
+| | Without a key |
+|---|---|
+| ETFs, preferred shares, US REITs | Works. No key is used |
+| Korean REITs, holding companies | Works, but a company seen for the first time takes more than 10 minutes |
+| Asset-rich stocks | Does not work |
+
+To get one: sign up at [opendart.fss.or.kr](https://opendart.fss.or.kr), request an API key, and you receive a 40-character key by email. Tell Claude "my DART key is …" when you use it. Claude uses it only while running and does not write it into files or replies.
+
 ## Use
 
 ```
@@ -80,7 +92,7 @@ From year 11 on, companies are assumed to grow 3% a year forever. To change that
 
 - In Claude Code you can also type `/buffett:village Coca-Cola`.
 - It answers in the language you write in. The card comes in English and Korean.
-- US companies are read from SEC filings, Korean companies from DART (a free [API key](https://opendart.fss.or.kr) makes those more accurate).
+- US companies are read from SEC filings, Korean companies from DART. A free DART key makes Korean companies, holding companies, asset-rich stocks and Korean REITs much faster; see "DART key" above.
 - In Claude Code the card prints as text and opens as a picture in your browser. In the Claude app it shows in the chat.
 - It reads a lot of filings, so it uses a fair amount of your quota. One company at a time works best.
 
@@ -123,7 +135,7 @@ REIT analysis 293940
 REIT analysis O
 ```
 
-Shows how far the share price sits below net assets at appraised building value, against the REIT's own record, with pictures of when its debt falls due, the rent already promised by contract, its dividend yield and the rate cycle. If the report carries a warning sentence (long-term debt moved to current, rent locked up, going-concern doubt), the card gives the warning and no cheap-or-expensive verdict. It never says a REIT is safe or that its dividend will continue: balance-sheet ratios did not tell apart the REIT that failed in 2026 from the ones that did not. REITs that hold buildings through funds cannot be measured this way and the card says so. US REITs do not disclose appraised values, so for them the card measures the dividend yield against the REIT's own 10-year record, with debt, lease income already contracted, and the US rate cycle; a recent dividend cut or dividends above operating cash give a warning instead of a verdict.
+Shows how far the share price sits below net assets at appraised building value, against the REIT's own record, with pictures of when its debt falls due, the rent already promised by contract, its dividend yield and the rate cycle. If the report carries a warning sentence (long-term debt moved to current, rent locked up, going-concern doubt), the card gives the warning and no cheap-or-expensive verdict. It never says a REIT is safe or that its dividend will continue: balance-sheet ratios did not tell apart the REIT that failed in 2026 from the ones that did not. REITs that hold their buildings through funds are measured against the value those funds report instead of building appraisals, and the card says so. US REITs do not disclose appraised values, so for them the card measures the dividend yield against the REIT's own 10-year record, with debt, lease income already contracted, and the US rate cycle; a recent dividend cut or dividends above operating cash give a warning instead of a verdict.
 
 You can also just say `buffett village` plus a name. An ETF or a REIT gets its card straight away. A preferred share, holding company or asset-rich stock follows the same order as any company (is it good, is it cheap, is it time), and its own card appears at the price step. Asking for `holding analysis LG` by name gives the card alone.
 

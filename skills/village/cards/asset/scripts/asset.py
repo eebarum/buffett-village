@@ -83,7 +83,9 @@ def build(q):
                 if sc: f=find(sc); break
         except Exception: pass
     if not f: return None,f'{q} → 찾지 못함'
-    c,n,mk=f; H.CODE[n]=c; H.OWN[0]=c; own=chart(c,mk); pref=chart(c[:5]+'5',mk)
+    c,n,mk=f; H.CODE[n]=c; H.OWN[0]=c
+    if '리츠' in n and ' ' not in n.strip(): return n,ui.head(n,'잴 수 없음','nb','리츠입니다. 건물 값에 견줘 재는 리츠분석으로 보세요.')
+    own=chart(c,mk); pref=chart(c[:5]+'5',mk)
     if not own: return n,ui.head(n,'확인 못 함','nb','가격 기록을 받지 못했습니다.')
     y1=dt.date.today().year-1; Y={}
     for y in range(y1,y1-11,-1):

@@ -8,12 +8,12 @@ Shows one ETF on one card. **Cheap does not mean buy.** It only shows where the 
 
 ## Run
 ```
-python3 scripts/etf.py 069500 "TIGER 미국S&P500"      # several at once become tabs → etf_work/card.html
-python3 scripts/etf.py 229200 --out card.html --work workdir
-python3 scripts/etf.py SPY SCHD TLT --lang en          # US tickers; English card
+python3 skills/village/cards/etf/scripts/etf.py 069500 "TIGER 미국S&P500"      # several at once become tabs → etf_work/card.html
+python3 skills/village/cards/etf/scripts/etf.py 229200 --out card.html --work workdir
+python3 skills/village/cards/etf/scripts/etf.py SPY SCHD TLT --lang en          # US tickers; English card
 ```
 - Korean codes and US tickers can be mixed.
-- `--lang en` translates the finished card phrase by phrase from `data/en.json`. A phrase missing from the table stays in Korean (`python3 scripts/lang.py card.html` lists them). When a sentence is added to the cycle data, add its English to `data/en.json` too.
+- `--lang en` translates the finished card phrase by phrase from `skills/village/cards/etf/data/en.json`. A phrase missing from the table stays in Korean (`python3 skills/village/cards/etf/scripts/lang.py card.html` lists them). When a sentence is added to the cycle data, add its English to `skills/village/cards/etf/data/en.json` too.
 - Fetched data is kept in the work folder and reused. A Korean basket seen for the first time takes 4–7 minutes, a large US basket 4–5 minutes, the rest under a minute.
 - Set `SEC_CONTACT` (a contact string) when reading SEC filings. `ECOS_KEY` (Bank of Korea) is optional.
 - Open the card and check for overlap or cut-off text before showing it.
@@ -22,7 +22,7 @@ python3 scripts/etf.py SPY SCHD TLT --lang en          # US tickers; English car
 | Kind | Measured by | Data |
 |---|---|---|
 | US index (S&P 500, Nasdaq-100) | 10-year P/E + reverse DCF | Danjuan, Yahoo |
-| Korean index or sector (KOSPI 200, KOSDAQ 150, KRX sectors) | 10-year P/B published by the exchange | data/krx_pbr.json |
+| Korean index or sector (KOSPI 200, KOSDAQ 150, KRX sectors) | 10-year P/B published by the exchange | skills/village/cards/etf/data/krx_pbr.json |
 | Korean basket (no official record) | P/B from adding up each holding (estimate) | DART, Naver |
 | US basket | P/B from adding up each holding (estimate) | SEC |
 | China, Hong Kong, India index | 10-year index P/B | Danjuan |
@@ -44,11 +44,11 @@ Verdict: the share of months in the last 10 years that were cheaper than now. Un
 7. **Official sources first.** Where none exists, a public source is used and named on the card.
 
 ## Numbers Claude reads and fills in
-Numbers that cannot be fetched automatically go into `data/originals.json` and `data/signals.json` **with a date and a source**. Past their date they drop off the card by themselves.
+Numbers that cannot be fetched automatically go into `skills/village/cards/etf/data/originals.json` and `skills/village/cards/etf/data/signals.json` **with a date and a source**. Past their date they drop off the card by themselves.
 - DRAM contract price, lithium carbonate price, S&P 500 earnings growth: updated from each monthly or quarterly release. When stale, a similar Bank of Korea or FRED series sets the stage and the card says a substitute was used.
 - Shipbuilding (Clarksons newbuilding index) and defense (order backlog): hand-written cycles. They disappear after 100 days.
 - Signals judged from news (`signals.json`): disappear after 45 days.
-- Exchange index P/B (`data/krx_pbr.json`): append new months from the KOSIS table of Korea Exchange index P/E and P/B. More than 5 months stale → `not verified`.
+- Exchange index P/B (`skills/village/cards/etf/data/krx_pbr.json`): append new months from the KOSIS table of Korea Exchange index P/E and P/B. More than 5 months stale → `not verified`.
 Never guess a number. If it cannot be found, leave it.
 
 ## Total cost
@@ -70,7 +70,7 @@ Any ETF on the Nasdaq symbol file (about 5,900) gets a card. Kinds and card layo
 - Berkshire Hathaway reports share counts by class only, so its count is interpolated between the 2015 figure and today's.
 
 ## After a change
-`python3 scripts/test.py` rebuilds the ETFs in `tests/list.txt` and compares kind, verdict and headline number with `tests/golden.json`. Use `--save` only when a difference is a correct change.
+`python3 skills/village/cards/etf/scripts/test.py` rebuilds the ETFs in `skills/village/cards/etf/tests/list.txt` and compares kind, verdict and headline number with `skills/village/cards/etf/tests/golden.json`. Use `--save` only when a difference is a correct change.
 
 ## Not yet possible
 ETFs listed outside Korea and the US, baskets of more than 520 companies (whole small-cap indexes), world, developed-market and Vietnam indexes, Korea-listed active funds with more than 70 companies, and trading costs of US-listed funds.

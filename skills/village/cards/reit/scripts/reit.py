@@ -102,7 +102,10 @@ def autofacts(code):   # 보고서가 표로 적은 경우에만 임대율을 �
     if not names or len(names)!=len(occ): return {}
     return dict(buildings=[[nm,float(oc),tn] for nm,(tn,oc) in zip(names,occ)],tenants=' · '.join(dict.fromkeys(t.split(',')[0].replace(' 등','').strip() for t,_ in occ[:8])))
 def build(code,facts=None):
-    o=rd.read(code); nv=H.naver(code); n=nv.get('name') or code; px=int(re.sub(r'[^\d]','',str(nv.get('전일') or '0')) or 0)
+    nv=H.naver(code); n=nv.get('name') or code
+    if nv.get('name') and ' ' in n.strip(): return n,ui.head(n,'리츠가 아님','nb','리츠를 담은 ETF로 보입니다. ETF분석으로 보세요.','')
+    if nv.get('name') and '리츠' not in n: return n,ui.head(n,'리츠가 아님','nb','이름에 리츠가 없는 종목입니다. 일반 회사 순서로 보세요.','')
+    o=rd.read(code); px=int(re.sub(r'[^\d]','',str(nv.get('전일') or '0')) or 0)
     f=dict(autofacts(code)); f.update(facts or {})
     warn=''.join(f'<div class="wn">⚠ 보고서에 적힌 경고: {x}</div>' for x in o.get('flags',[])); tail=lambda:holdbox(f)+factbox(f)+divbox(code,px)+cycbox()+mgrbox(f)
     if o.get('none'): return n,ui.head(n,'확인 못 함','nb','최근 사업보고서를 찾지 못했습니다.','')
@@ -152,10 +155,11 @@ def code_of(q):
     return 'US:'+q.upper() if re.fullmatch(r'[A-Za-z][A-Za-z.\-]{0,5}',q) else None
 if __name__=='__main__':
     if not Q: sys.exit(__doc__)
+    if not os.environ.get('DART_KEY') and any(not re.fullmatch(r'[A-Za-z][A-Za-z.\-]{0,5}',q) for q in Q): print('전자공시 키(DART_KEY)가 없어 사이트를 천천히 읽습니다. 처음 보는 회사는 몇 분에서 십여 분 걸립니다.',file=sys.stderr,flush=True)
     MK=dict(H=H,NX=NX,SUBT=SUBT,holdbox=holdbox); pages=[]; foot=FOOT
     for q in Q:
         c=code_of(q)
-        if not c: pages.append((q[:10],ui.head(q,'확인 못 함','nb','이 이름의 종목을 찾지 못했습니다.',''))); continue
+        if not c: print(f'{q} | 확인 못 함 | 이 이름의 종목을 찾지 못했습니다'); pages.append((q[:10],ui.head(q,'확인 못 함','nb','이 이름의 종목을 찾지 못했습니다.',''))); continue
         if c.startswith('US:'):
             if SNIPS: print(us.snips(c[3:])); continue
             try: n,B,r=us.build(c[3:],MK,json.load(open(FACTS,encoding='utf-8')) if FACTS and len(Q)==1 else None)

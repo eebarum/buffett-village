@@ -16,7 +16,7 @@ def mdd(L):
         if v/m-1<w: w=v/m-1; r=t
     return w,r
 if __name__=='__main__':
-    A,B=[(lambda q:([x for x in q[0] if x[0]<='2026-12-23'],q[1],q[2]))(yahoo(c+'.KS')) for c in sys.argv[1:3]]; a=max(A[0][0][0],B[0][0][0]); X,Y=tr(A[0],A[1],a),tr(B[0],B[1],a); D=[x for t,x in A[1] if t>a]; p0=dict(A[0])[X[0][0]]
+    A,B=[yahoo(c+'.KS') for c in sys.argv[1:3]]; a=max(A[0][0][0],B[0][0][0]); X,Y=tr(A[0],A[1],a),tr(B[0],B[1],a); D=[x for t,x in A[1] if t>a]; p0=dict(A[0])[X[0][0]]
     print(sys.argv[1],'시작',X[0][0],p0,'끝',X[-1][0],A[0][-1][1],'분배',len(D),round(sum(D)),'분할',A[2],B[2]); print('합쳐서',round((X[-1][1]-1)*100,1),'가격만',round((X[-1][2]-1)*100,1),'| 지수 합쳐서',round((Y[-1][1]-1)*100,1),'가격만',round((Y[-1][2]-1)*100,1)); print('최대 하락',mdd(X),mdd(Y)); print([ (t,x) for t,x in A[1]][-14:])
     y={}; 
     for n,L in (('cc',X),('ix',Y)):
@@ -24,4 +24,4 @@ if __name__=='__main__':
         for t,v,_ in L: q[t[:4]]=v
         prev=1
         for k in sorted(q): y.setdefault(k,{})[n]=round((q[k]/prev-1)*100,1); prev=q[k]
-    print(y); json.dump(dict(cc=X,ix=Y,div=D,dv=A[1],p23=dict(A[0]).get('2026-12-23'),p=A[0][-1][1],year=y),open(f'cc_{sys.argv[1]}.json','w'))
+    print(y); json.dump(dict(cc=X,ix=Y,div=D,dv=A[1],p=A[0][-1][1],year=y),open(f'cc_{sys.argv[1]}.json','w'))

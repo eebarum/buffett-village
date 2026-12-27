@@ -39,7 +39,7 @@ def ac(q):
     try: return [i for i in (json.loads(sh('https://ac.stock.naver.com/ac?target=stock&q='+urllib.parse.quote(q))) or {}).get('items',[]) if i.get('nationCode')=='KOR' and re.fullmatch(r'\w{6}',i['code'])]
     except Exception: return []
 def find(q):
-    it=ac(q); m=[i for i in it if i['code']==q.upper() or sq(i['name'])==sq(q)] or [i for i in it if i['code'][-1]=='0']
+    it=ac(q); m=[i for i in it if i['code']==q.upper() or sq(i['name'])==sq(q)] or ([] if re.fullmatch(r'[A-Za-z.\-]{1,5}',q) else [i for i in it if i['code'][-1]=='0'])   # 글자만 다섯 자 이하(미국 티커 모양)는 이름이 똑같을 때만 맞춘다('O'가 OCI홀딩스에 걸리던 문제)
     return (m[0]['code'],m[0]['name'],m[0].get('typeCode','')) if m else None
 def naver(c): return cache(f'nv_{c}.json',.5,lambda:(lambda j:dict(name=j['stockName'],**{i['key']:i['value'] for i in j['totalInfos']}))(json.loads(sh(f'https://m.stock.naver.com/api/stock/{c}/integration'))))
 def won(s):
@@ -240,7 +240,9 @@ def ubox(rows,rep_):   # 비상장 회사의 총자산과 순이익(공시 그�
 def build(q):
     f=find(q)
     if not f: return None,f'{q} → 찾지 못함'
-    c,n,mk=f; CODE[n]=c; own=chart(c,mk); pref=chart(c[:5]+'5',mk)
+    c,n,mk=f; CODE[n]=c
+    if '리츠' in n and ' ' not in n.strip(): return n,ui.head(n,'잴 수 없음','nb','리츠입니다. 건물 값에 견줘 재는 리츠분석으로 보세요.')
+    own=chart(c,mk); pref=chart(c[:5]+'5',mk)
     if not own: return n,ui.head(n,'확인 못 함','nb','가격 기록을 받지 못했습니다.')
     y1=dt.date.today().year-1; Y={}
     for y in range(y1,y1-11,-1):
@@ -249,6 +251,11 @@ def build(q):
             try: a=annual(c,y,scrape=True)
             except Exception: pass
         if a.get('inv') and a.get('equity') and a.get('issued') and a['issued'][0]: Y[y]=a
+        if len(Y)==1 and y in Y:   # 지주사가 아닌 회사는 10년치를 읽기 전에 먼저 걸러 낸다
+            try:
+                n0=nav(c,Y[y],None,own,pref,last=True); i0=sum(r[1] for r in n0['rows']) if n0 else 0
+                if n0 and n0['nav']>0 and i0<n0['nav']*.5 and i0<n0['cap']*.5: return n,ui.head(n,'잴 수 없음','nb',f'다른 회사 지분이 가진 것의 {i0/max(n0["nav"],1)*100:.0f}%뿐입니다. 지주사라기보다 직접 사업을 하는 회사라, 이 자로는 잴 수 없습니다. 매수매도분석으로 보세요.')
+            except Exception: pass
         elif y==y1 and not a.get('inv'):
             a0=annual(c,y-1)
             if not (a0.get('inv') and a0.get('equity')): break
@@ -300,6 +307,7 @@ def build(q):
 CODE={}
 FOOT='가진 것(순자산가치) = 지주사 혼자의 장부(별도 재무상태표) 자본 + 상장 자회사 지분을 주가로 다시 매긴 차이. 우선주가 있으면 시가총액에 더했습니다. 과거는 월말 값이고, 그해 지분은 바로 앞 해 사업보고서의 것을 썼습니다. 바닥 근처 선 = 10년 중 가장 넓었던 할인율 ÷ 1.1. 세금과 지주사 운영 비용은 빼지 않았습니다.<br>출처: 지분·장부 값·주식 수·배당 전자공시(DART) 사업보고서, 주가 Yahoo, 자회사 시가총액 네이버'
 if __name__=='__main__':
+    if not os.environ.get('DART_KEY'): print('전자공시 키(DART_KEY)가 없어 사이트를 천천히 읽습니다. 처음 보는 회사는 몇 분에서 십여 분 걸립니다.',file=sys.stderr,flush=True)
     if LANG=='en':
         import lang; lang.RESOLVE=lambda x:f'{x} ({CODE[x]})' if x in CODE else None
     PG=[]

@@ -79,6 +79,8 @@ def usd(x):
     m=re.match(r'([\d,]+\.?\d*)(조|억|만) 달러',x); v=float(m[1].replace(',',''))*{'조':1e12,'억':1e8,'만':1e4}[m[2]]
     return f'${v/1e12:,.2f}tn' if v>=1e12 else f'${v/1e9:,.1f}bn' if v>=1e9 else f'${v/1e6:,.0f}m'
 USREIT=[
+    (r'^⚠ 마지막 사업보고서 뒤 큰 인수·합병을 마쳤다고 공시했습니다\((\d{4}-\d\d-\d\d)\)\. 시가총액·빚·임대료 칸은 그 전 숫자입니다$', lambda m: f'⚠ It reported completing a large acquisition or merger after its last annual report ({m[1]}). The market cap, debt and rent figures are from before that'),
+    (r'^⚠ 마지막 사업보고서 뒤 주식 수가 (\d+)% 바뀌었습니다\(합병이나 증자\)\. 빚·임대료 칸은 그 전 숫자입니다$', lambda m: f'⚠ The share count has changed {m[1]}% since the last annual report (a merger or a share issue). The debt and rent boxes show the earlier figures'),
     (r'^('+USD+r')$', lambda m: usd(m[1])),
     (r'^주가 ([\d,.]+)달러(?: · 시가총액 ('+USD+r'))?$', lambda m: f'Price ${m[1]}'+(f' · market value {usd(m[2])}' if m[2] else '')),
     (r'^지난 12달 배당 ([\d.]+)달러 ÷ 주가\. 한 번짜리 특별배당은 뺐습니다$', lambda m: f'Dividends of ${m[1]} over the past 12 months ÷ price. One-off special dividends are left out'),

@@ -347,6 +347,7 @@ USLEV=re.compile(r'\b-?\d(\.\d+)?X\b|UltraPro|Ultra(?![- ]?Short (Term|Dur|Bond|
 USOPT=re.compile(r'Covered Call|Buy-?Write|Premium Income|Premium Yield|Option Income|Options? Strategy|YieldMax|0DTE|Buffer|Defined Outcome|Target Income|Autocallable|Hedged Equity|Collar|Put ?Write|Income Strategy|Enhanced Income|High Income|Weekly ?Pay|YieldBOOST|Tail Risk|Downside Convexity|Structured Outcome|Defined (Protection|Income|Wealth)|Barrier|Floor\d*\b|Accelerat',re.I)
 def uskind(t,n,a):
     cls,cat,ix=a.get('cls',''),a.get('cat',''),a.get('index','')
+    if cls=='Currency' and not USLEV.search(n) and not re.search('Leveraged|Inverse',cat) and not re.search(r'Bitcoin|\bEther(eum)?\b|Crypto|Solana|XRP|Digital Asset',n+' '+cat,re.I): return '통화'   # 달러 지수 ETF는 분류가 'Trading--'이라 레버리지로 잘못 잡혔다
     if USLEV.search(n) or re.search('Leveraged|Inverse|Trading--',cat): return '레버리지·인버스'
     if USOPT.search(n) or re.search('Derivative Income|Defined Outcome|Options|Equity Hedged',cat): return '커버드콜'
     if re.search('Long-Short|Market Neutral|Event Driven|Multistrategy|Managed Futures',cat) or re.search(r'Managed Futures|Long[-/ ]Short|Market Neutral|Absolute Return|Merger Arbitrage',n): return '혼합'
@@ -361,7 +362,7 @@ def uskind(t,n,a):
     if re.search(r'Real Estate',cat) or (not cat and re.search(r'Real Estate|REIT',n)): return '리츠'
     if re.fullmatch(r'S&P 500( Index)?',ix.strip()) or t in('SPY','IVV','VOO','SPLG','SPYM') or re.fullmatch(r'(?:[\w.&\-]+ ){1,3}(?:Core |Portfolio )?S&P 500(?: Index)?(?: ETF)?(?: Trust)?',n.replace('&amp;','&')): return '미국 지수'
     if re.fullmatch(r'NASDAQ[- ]100( Index)?',ix.strip(),re.I) or t in('QQQ','QQQM') or re.fullmatch(r'(?:[\w.&\-]+ ){1,3}Nasdaq[- ]100(?: Index)?(?: ETF)?',n,re.I): return '미국 지수'
-    if re.search(r'Dividend|Equity Income|Shareholder Yield',n): return '배당'
+    if re.search(r'Dividend|\bDiv\b|Equity Income|Shareholder Yield',n): return '배당'   # 'Vanguard Div Appreciation'처럼 줄여 쓴 이름
     reg=a.get('region','')
     if reg and reg not in('North America','United States'): return '해외 묶음'
     if re.search(r'Japan|China|India|Korea|Germany|Europe|Emerging|International|Intl|EAFE|Global|World|ex[- ]U\.?S|Developed|Asia|Latin|Brazil|Taiwan|Mexico|Canada|\bU\.?K\.?\b|Vietnam|Frontier|ACWI|Foreign',re.sub(r'^Global X ','',n)) or re.search('Foreign|World|Global|Emerging|Europe|Japan|China|India|Pacific|Latin',cat): return '해외 묶음'
@@ -471,6 +472,7 @@ def usbuild(t):
                 p=f'b_{t}/us.json'; os.makedirs(f'b_{t}',exist_ok=True)
                 if not os.path.exists(p) or time.time()-os.path.getmtime(p)>5*86400:
                     tk=figi([h[6] for h in Hc]); json.dump([[h[0],h[1],tk.get(h[6]),h[2]] for h in Hc],open(f'b_{t}/holdings.json','w'))
+                    print(f'{t}: 담은 회사 {len(Hc)}곳의 장부를 하나씩 받습니다. 처음에는 몇 분에서 수십 분 걸립니다.',file=sys.stderr,flush=True)
                     try: subprocess.run([sys.executable,os.path.join(HERE,'us_basket.py'),t],capture_output=True,timeout=2400)
                     except subprocess.TimeoutExpired: pass
                 try:
@@ -505,7 +507,8 @@ def usbuild(t):
     return n,k,[],why,B
 FOOT='지수: 바라는 수익률 10%, 10년 뒤 성장 3%로 계산. 바닥 근처 선 = 10년 중 가장 낮았던 값 × 1.1(배당은 가장 높았던 수익률 ÷ 1.1). 과거 값은 월말 기준. 사이클은 언제가 싼지 보는 참고이고 바닥 근처 선을 바꾸지 않습니다.<br>출처: 미국 지수 PER 단주안(회계 기준 이익, 실러 교수 자료와 연말 값 대조), 한국 지수 PBR 한국거래소(국가통계포털), 중국·인도 지수 PBR 단주안, 일본 PBR 일본거래소, 재무제표 전자공시(DART)·미국 증권거래위원회(SEC), 담은 종목 와이즈리포트, 보수·기초지수·배당 네이버, 주가와 환율 Yahoo, 금리와 물가 한국은행·미국 연준(FRED), TSMC 월 매출 FinMind. 사람이 읽어 적은 숫자(D램값, 탄산리튬값, S&amp;P500 이익, 조선·방산)는 originals.json에 날짜와 출처가 있습니다.'
 def one(q):
-    c=q if q in KR else next((x['itemcode'] for x in sorted(L,key=lambda x:len(x['itemname'])) if q.replace(' ','') in x['itemname'].replace(' ','')),None)
+    tick=bool(re.fullmatch(r'[A-Za-z.]{1,5}',q))   # 글자만 다섯 자 이하는 미국 티커로 본다. 한국 ETF 이름의 일부로 맞추지 않는다('O'가 'WON 200'에 걸리던 문제)
+    c=q if q in KR else None if tick else next((x['itemcode'] for x in sorted(L,key=lambda x:len(x['itemname'])) if q.replace(' ','') in x['itemname'].replace(' ','')),None)
     if q.upper() in USL and q not in KR and re.fullmatch(r'[A-Za-z.]{1,5}',q): c=None   # 미국 티커를 그대로 쳤으면 그쪽이 먼저
     us=None if c else q.upper() if q.upper() in USL else next((t_ for t_,n_ in sorted(USL.items(),key=lambda x:len(x[1])) if len(q)>=5 and q.lower() in n_.lower()),None)
     if not c and not us: print(q,'→ 없는 ETF (한국과 미국 상장 목록에 없음)'); return None

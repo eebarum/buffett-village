@@ -33,3 +33,9 @@ In your reply give three sentences: the discount and where it sits in the record
 ## REITs that hold buildings through funds
 
 When the balance sheet has no investment property, fund stakes carried at fair value plus cash make up 70% or more of assets, and the notes say those stakes are valued at net asset value, book equity is used as net asset value. The box is titled "How far below the funds' own value". The card says the value comes from the funds, can lag building prices, and that debt inside the funds is not shown. Stakes carried at cost or by the equity method are not measured.
+
+## What the US card checks by itself
+
+- Dividend frequency comes from the last three gaps between payments, so a switch from quarterly to monthly is followed. A REIT that pays once a year is measured too. No dividend in the past year means `cannot measure`.
+- A "substantial doubt" hit is read again in the annual report. Only the company's own statement removes the verdict; a tenant's is shown as a note; boilerplate such as "no conditions raised substantial doubt" is ignored.
+- If an 8-K item 2.01 (completed acquisition) was filed after the last annual report, the market cap is dropped and the card says the debt and rent boxes predate it. The verdict stays.

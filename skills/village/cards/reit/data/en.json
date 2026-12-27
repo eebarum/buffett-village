@@ -142,5 +142,11 @@
 "펀드가 매긴 값보다 몇 % 싼가": "How far below the funds' own value",
 "건물을 펀드로 가진 리츠입니다. 건물 감정가가 아니라 펀드가 매긴 값으로 쟀습니다. 이 값은 건물 시세보다 늦게 바뀔 수 있습니다.": "This REIT holds its buildings through funds. It is measured against the value the funds report, not building appraisals. That value can lag building prices.",
 "리츠가 직접 진 빚만 셌습니다. 펀드 안에서 빌린 돈은 여기에 보이지 않습니다.": "Only the REIT's own debt is counted. Money borrowed inside the funds does not show here.",
-"싸다고 사라는 뜻이 아닙니다. 이 값은 펀드가 매긴 값입니다.": "Cheap does not mean buy. This is the value the funds report."
+"싸다고 사라는 뜻이 아닙니다. 이 값은 펀드가 매긴 값입니다.": "Cheap does not mean buy. This is the value the funds report.",
+"리츠를 담은 ETF로 보입니다. ETF분석으로 보세요.": "This looks like an ETF that holds REITs. Use the ETF card instead.",
+"이름에 리츠가 없는 종목입니다. 일반 회사 순서로 보세요.": "This is not a listed REIT. Go through the ordinary company steps.",
+"미국 증권거래위원회 회사 목록에서 이 티커를 찾지 못했습니다. ETF라면 ETF분석으로 보세요.": "This ticker is not in the SEC's company list. If it is an ETF, use the ETF card.",
+"⚠ 최근 사업보고서에 회사가 \"계속 갈 수 있는지 의문\"이라고 적었습니다": "⚠ In its latest annual report the company says there is doubt about whether it can keep going",
+"⚠ 최근 사업보고서에 세입자가 계속 갈 수 있는지 의문이라는 문구가 있습니다": "⚠ Its latest annual report says there is doubt about whether a tenant can keep going",
+"지난 한 해 동안 준 배당이 없습니다. 배당수익률로는 잴 수 없습니다.": "It paid no dividend over the past year, so dividend yield cannot measure it."
 }

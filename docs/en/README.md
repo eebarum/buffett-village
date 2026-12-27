@@ -4,11 +4,15 @@ Claude runs the Korean files in [`skills`](../../skills). These are full English
 
 | English | Korean file in use |
 |---|---|
-| [Buffett Village](village.md) | [`skills/village/SKILL.md`](../../skills/village/SKILL.md) |
+| [Buffett Village: one company, step by step](village.md) | [`skills/village/references/company.md`](../../skills/village/references/company.md). The door itself, [`skills/village/SKILL.md`](../../skills/village/SKILL.md), is a short table that sends each request to one guide |
 | [Qualitative analysis](qualitative-analysis.md) | [`skills/qualitative-analysis/SKILL.md`](../../skills/qualitative-analysis/SKILL.md) |
 | [Quantitative analysis](quantitative-analysis.md) | [`skills/quantitative-analysis/SKILL.md`](../../skills/quantitative-analysis/SKILL.md) |
 | [Buy/sell](buy-sell.md) | [`skills/buy-sell/SKILL.md`](../../skills/buy-sell/SKILL.md) |
 | [ETF analysis](etf-analysis.md) | [`skills/village/references/etf.md`](../../skills/village/references/etf.md) |
+| [REITs (Korea and US)](../../skills/village/references/reit-language.md) | [`skills/village/references/reit.md`](../../skills/village/references/reit.md) |
+| [Korean preferred shares](../../skills/village/references/preferred-language.md) | [`skills/village/references/preferred.md`](../../skills/village/references/preferred.md) |
+| [Korean holding companies](../../skills/village/references/holding-language.md) | [`skills/village/references/holding.md`](../../skills/village/references/holding.md) |
+| [Asset-rich stocks](../../skills/village/references/asset-language.md) | [`skills/village/references/asset.md`](../../skills/village/references/asset.md) |
 | [Where to look, by question](qualitative-analysis/sources.md) | [`skills/qualitative-analysis/references/sources.md`](../../skills/qualitative-analysis/references/sources.md) |
 | [Where each number comes from](quantitative-analysis/sources.md) | [`skills/quantitative-analysis/references/sources.md`](../../skills/quantitative-analysis/references/sources.md) |
 | [Industries and peers](quantitative-analysis/industries.md) | [`skills/quantitative-analysis/references/industries.md`](../../skills/quantitative-analysis/references/industries.md) |
