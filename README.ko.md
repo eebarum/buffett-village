@@ -191,4 +191,6 @@ ETF분석 069500 SPY SCHD
 
 쓰레드 [@eebarum](https://www.threads.net/@eebarum)
 
-[MIT 라이선스](LICENSE)로 공개합니다. 고칠 점은 Issues에 남겨 주세요.
+숫자나 판정이 이상하거나 쓰다가 막힌 곳이 있으면 [피드백 폼](https://forms.gle/wMiXbCTw6SY4s1C38)으로 알려 주세요. 1분이면 됩니다. 깃허브를 쓰는 분은 Issues에 남겨도 됩니다.
+
+[MIT 라이선스](LICENSE)로 공개합니다.

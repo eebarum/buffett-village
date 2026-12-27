@@ -148,5 +148,7 @@
 "미국 증권거래위원회 회사 목록에서 이 티커를 찾지 못했습니다. ETF라면 ETF분석으로 보세요.": "This ticker is not in the SEC's company list. If it is an ETF, use the ETF card.",
 "⚠ 최근 사업보고서에 회사가 \"계속 갈 수 있는지 의문\"이라고 적었습니다": "⚠ In its latest annual report the company says there is doubt about whether it can keep going",
 "⚠ 최근 사업보고서에 세입자가 계속 갈 수 있는지 의문이라는 문구가 있습니다": "⚠ Its latest annual report says there is doubt about whether a tenant can keep going",
-"지난 한 해 동안 준 배당이 없습니다. 배당수익률로는 잴 수 없습니다.": "It paid no dividend over the past year, so dividend yield cannot measure it."
+"지난 한 해 동안 준 배당이 없습니다. 배당수익률로는 잴 수 없습니다.": "It paid no dividend over the past year, so dividend yield cannot measure it.",
+"숫자가 이상하면": "If a number looks wrong,",
+"여기로 알려 주세요": "tell us here (form in Korean)"
 }

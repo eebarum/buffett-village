@@ -53,5 +53,7 @@
 "⚠ 주식 수가 #주입니다. #만 주가 안 되는 우선주는 #분마다 한 번씩만 거래가 맺어집니다.": "⚠ Only {0} shares. Preferred issues under {1}0,000 shares trade by auction once every {2} minutes.",
 "⚠ 주식 수 #주, 시가총액 #억 원입니다. 주식 수 #만 주나 시가총액 #억 원에 못 미치는 우선주는 거래소가 관리종목으로 지정하고 상장폐지할 수 있습니다.": "⚠ {0} shares, market value {1}00 million won. Preferred issues under {2}0,000 shares or {3}00 million won can be put under watch and delisted by the exchange.",
 "기록이 #달뿐이라 지금 괴리율이 넓은 편인지 견줄 과거가 없습니다.": "Only {0} months of record, so there is no past to compare today's discount with.",
-"한 주에 준 현금배당입니다. 사업보고서 (#) 기준.": "Cash dividend per share, from the annual report ({0})."
+"한 주에 준 현금배당입니다. 사업보고서 (#) 기준.": "Cash dividend per share, from the annual report ({0}).",
+"숫자가 이상하면": "If a number looks wrong,",
+"여기로 알려 주세요": "tell us here (form in Korean)"
 }

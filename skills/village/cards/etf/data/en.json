@@ -270,5 +270,7 @@
 "한화에어로스페이스, KAI, LIG, 현대로템 모두 지난해 말보다 줄었습니다.": "Hanwha Aerospace, KAI, LIG and Hyundai Rotem are all down from the end of last year.",
 "세계 여러 나라가 군대에 쓰는 돈은 아직 늘고 있습니다.": "Military spending around the world is still rising.",
 "지수: 바라는 수익률 #%, #년 뒤 성장 #%로 계산. 바닥 근처 선 = #년 중 가장 낮았던 값 × #(배당은 가장 높았던 수익률 ÷ #). 과거 값은 월말 기준. 사이클은 언제가 싼지 보는 참고이고 바닥 근처 선을 바꾸지 않습니다.": "Indexes: required return {0}%, growth of {2}% after year {1}. Near-low line = the lowest value in {3} years × {4} (for dividends, the highest yield ÷ {5}). Past values are month-end. Cycles are background on timing and do not move the near-low line.",
-"출처: 미국 지수 PER 단주안(회계 기준 이익, 실러 교수 자료와 연말 값 대조), 한국 지수 PBR 한국거래소(국가통계포털), 중국·인도 지수 PBR 단주안, 일본 PBR 일본거래소, 재무제표 전자공시(DART)·미국 증권거래위원회(SEC), 담은 종목 와이즈리포트": "Sources: US index P/E from Danjuan (reported earnings, year-end values checked against Prof. Shiller's data); Korean index P/B from Korea Exchange (KOSIS); China and India index P/B from Danjuan; Japan P/B from Japan Exchange; company accounts from DART and the SEC; Korean ETF holdings from WiseReport (Naver)."
+"출처: 미국 지수 PER 단주안(회계 기준 이익, 실러 교수 자료와 연말 값 대조), 한국 지수 PBR 한국거래소(국가통계포털), 중국·인도 지수 PBR 단주안, 일본 PBR 일본거래소, 재무제표 전자공시(DART)·미국 증권거래위원회(SEC), 담은 종목 와이즈리포트": "Sources: US index P/E from Danjuan (reported earnings, year-end values checked against Prof. Shiller's data); Korean index P/B from Korea Exchange (KOSIS); China and India index P/B from Danjuan; Japan P/B from Japan Exchange; company accounts from DART and the SEC; Korean ETF holdings from WiseReport (Naver).",
+"숫자가 이상하면": "If a number looks wrong,",
+"여기로 알려 주세요": "tell us here (form in Korean)"
 }

@@ -63,4 +63,4 @@ def page(pages,foot,title='ETF 카드'):   # pages=[(탭 이름, 카드 HTML)]
         import lang; return lang.page(_page(tabs,body,js,foot,title))
     return _page(tabs,body,js,foot,title)
 def _page(tabs,body,js,foot,title):
-    return f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body><div class="w">{tabs}{body}<div class="ft">싸다고 사라는 뜻이 아닙니다.{D(foot,"계산 방법과 출처")}</div></div>{js}</body></html>'
+    return f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body><div class="w">{tabs}{body}<div class="ft">싸다고 사라는 뜻이 아닙니다.{D(foot,"계산 방법과 출처")}<div style="margin-top:10px">숫자가 이상하면 <a href="https://forms.gle/wMiXbCTw6SY4s1C38" target="_blank" rel="noopener">여기로 알려 주세요</a></div></div></div>{js}</body></html>'

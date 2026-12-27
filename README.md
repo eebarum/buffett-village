@@ -187,6 +187,8 @@ None of these authors has reviewed or endorsed this project.
 
 Bareum Lee (이바름), a value investor in Korea who isn't a developer. X [@eebarum](https://x.com/eebarum) · Threads [@eebarum](https://www.threads.net/@eebarum)
 
-Released under the [MIT License](LICENSE). Suggestions are welcome in Issues, in English or Korean.
+If a number or verdict looks wrong, or you get stuck, open an Issue (English or Korean) or use the [feedback form](https://forms.gle/wMiXbCTw6SY4s1C38) (in Korean).
+
+Released under the [MIT License](LICENSE).
 
 Not affiliated with, or endorsed by, Warren Buffett or Berkshire Hathaway.

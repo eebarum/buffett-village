@@ -56,5 +56,7 @@
 "자회사 자체가 싼지": "Whether the subsidiaries themselves are cheap",
 "사업보고서에서 다른 회사 지분(타법인출자 현황)을 읽지 못했습니다. 지주사가 아니거나 보고서 모양이 다릅니다.": "Could not read the holdings table in the annual report. Either this is not a holding company or the report has a different layout.",
 "가진 것(순자산가치) = 지주사 혼자의 장부(별도 재무상태표) 자본 + 상장 자회사 지분을 주가로 다시 매긴 차이. 우선주가 있으면 시가총액에 더했습니다. 과거는 월말 값이고, 그해 지분은 바로 앞 해 사업보고서의 것을 썼습니다. 바닥 근처 선 = #년 중 가장 넓었던 할인율 ÷ #. 세금과 지주사 운영 비용은 빼지 않았습니다.": "What it owns (net asset value) = the holding company's own equity (stand-alone balance sheet) + the gap from re-pricing listed subsidiaries at market price. Preferred shares, if any, are added to market value. Past values are month-end, using the holdings in the previous year's annual report. Near-the-widest line = widest discount in {0} years ÷ {1}. Taxes and holding-company running costs are not deducted.",
-"리츠입니다. 건물 값에 견줘 재는 리츠분석으로 보세요.": "This is a REIT. Use the REIT card, which measures it against building value."
+"리츠입니다. 건물 값에 견줘 재는 리츠분석으로 보세요.": "This is a REIT. Use the REIT card, which measures it against building value.",
+"숫자가 이상하면": "If a number looks wrong,",
+"여기로 알려 주세요": "tell us here (form in Korean)"
 }
