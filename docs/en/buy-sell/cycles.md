@@ -4,7 +4,7 @@ The cycle shows where an industry stands in the sequence that supply and profit 
 Four common stages: **Near the bottom → Rising → Near the top → Falling**. The stage is set by **one headline number** per industry. The other signals only check whether that stage looks right. That way the standard doesn't move from one analysis to the next.
 
 ## How to set the stage
-1. Find the industry's headline number in the table and collect at least the last 24 months (8 quarters for quarterly numbers). Use 10 years if available.
+1. Find the industry's headline number in the table and collect **10 years** (40 quarters for quarterly numbers). If that isn't available, take what there is and say where it starts. With under 24 months (8 quarters), call the stage "provisional". A short record leaves out the real peak and trough, so a small bounce at a low level gets misread as a top. Don't mix first releases with revised values.
 2. Work out the change as the table says and average the last three readings. Where the table says "year on year", compare with the same month a year earlier; otherwise compare with the previous month. For numbers the government already publishes as growth rates, look at whether the rate itself is rising or falling.
 
 | The three-reading average is | and the size is | Stage |
@@ -14,10 +14,11 @@ Four common stages: **Near the bottom → Rising → Near the top → Falling**.
 | falling | growing or steady | Falling |
 | falling | shrinking | Near the bottom |
 
-3. Move the stage only after the same reading twice in a row. Never skip two stages at once. Treat very small changes as sideways and keep the stage.
-4. Mark each signal `on / off / not verified`. Even if most signals disagree, the headline number sets the stage; say that "the signals are mixed".
-5. **Supply clock**: note separately whether coming supply is building up or drying up. If price is Rising or Near the top while supply builds, "a top may be approaching". If price is Falling or Near the bottom while supply shrinks, "a bottom may be approaching". Supply shows the direction early but is often wrong about timing.
-6. For industries with a **cost line**, say whether the current value is above or below industry cost. When it stays below cost for long, some companies start cutting output.
+3. Move the stage only after the same reading twice in a row. Never skip two stages at once, except that a fresh sharp drop from Near the bottom goes back to Falling. **Sideways** keeps the stage and doesn't count towards the two readings: a three-reading average within ±3% year on year, or within ±1% month on month (±2% for volatile series such as gas, lithium and freight rates).
+4. **State the position too**: how far the current value is below the highest and above the lowest of the last 5 years (for numbers published as growth rates, where it sits in the last 10 years). If it is more than 30% below the high, don't call it Near the top. If a rise has lost steam, write "Rising (pausing)". If it is moving sideways after a big fall, write "Near the bottom (sideways at a low level)". Leave out a one-off high, such as pandemic freight rates, and say why.
+5. Mark each signal `on / off / not verified`. Even if most signals disagree, the headline number sets the stage; say that "the signals are mixed", then recheck that the record is long enough and up to date.
+6. **Supply clock**: note separately whether coming supply is building up or drying up. If price is Rising or Near the top while supply builds, "a top may be approaching". If price is Falling or Near the bottom while supply shrinks, "a bottom may be approaching". Supply shows the direction early but is often wrong about timing.
+7. For industries with a **cost line**, say whether the current value is above or below industry cost. When it stays below cost for long, some companies start cutting output.
 
 Write `not verified` for numbers you can't find, and never invent them. Without the headline number, don't set a stage.
 
