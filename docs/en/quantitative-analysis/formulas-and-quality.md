@@ -9,7 +9,8 @@
 - If right-of-use assets are in IC, NOPAT must include leases too. To exclude leases, adjust both numerator and denominator, never one alone.
 - ROIC−WACC only with a justified WACC for the same period and currency. Don't use a personal required return.
 - 5-year ROIIC = (NOPAT_Y5 − NOPAT_Y0) ÷ (IC_Y5 − IC_Y0) × 100. Y0 and Y5 are exactly five years apart, using annual flows and year-end capital. If ΔIC ≤ 0, don't read it as a return on added capital. One window doesn't prove a trend.
-- ROTE (if asked): net income attributable to owners ÷ average (equity attributable to owners − attributable goodwill − attributable intangibles). Not the same as return on NTOC.
+- ROTE (default for companies measured by P/TBV, on request for reverse DCF companies): net income attributable to owners ÷ average (equity attributable to owners − attributable goodwill − attributable intangibles). For financials also subtract hybrid capital securities. Not the same as return on NTOC. `scripts/rote.py` gives the 10-year median and the last 12 months. Buybacks and spin-offs shrink tangible book and lift it mechanically, so check whether profit really grew.
+- What your money earns at today's price = ROTE ÷ today's P/TBV. Show the 10-year median and the last 12 months side by side. A wide gap means the figure assumes a recovery. Reference only: it never sets the buy line or the label.
 
 ## 2. Owner earnings
 Net income attributable to owners + attributable D&A (including right-of-use depreciation, once) + verified net non-cash adjustments − **all cash capex**, tangible and intangible − increase in operating working capital − actual lease principal repaid ± verified cash adjustments.

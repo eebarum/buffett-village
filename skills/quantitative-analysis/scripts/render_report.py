@@ -8,6 +8,7 @@ report.json:
 {"name":"회사", "code":"000000.KS", "lang":"ko", "sub":"2026-01-02 종가 10,000원 · 시가총액 1조 원 · 2025년 3분기 보고서까지", "headline":"한 줄 결론",
  "judge":{"r":0.12, "financial":false,
    "ret":0.17,                            최근 ROIC. 금융사는 ROE
+   "ret_mid":0.15, "ret_years":10,        ROIC의 10년 가운데 값과 햇수. 역DCF 회사에서 참고로 보여 준다. P/TBV로 보는 회사는 ret과 ret_mid 대신 rote를 넣는다
    "eps_g10":0.095, "eps_g5":0.06, "rev_g5":0.169, "inflation":0.03,   주당순이익 성장률, 매출 5년 성장률(처음 해 → 마지막 해). 못 구하면 null
    "cover":126, "no_interest":false, "losses":0, "borrow":0.03,   이자보상배율, 10년 중 적자 횟수, 빌린 돈 비율 = 이자 내는 빚(리스 포함) ÷ (그 빚 + 자본)
    "cover_worst":40, "cover_floor":4, "borrow_worst":0.10,   지금을 뺀 지난 10년 중 가장 낮았던 이자보상배율, 그 해에 넘어야 할 선(기본 4), 가장 높았던 빌린 돈 비율
@@ -16,7 +17,8 @@ report.json:
    "keep":{"from":2020,"to":2025,"kept":100,"mcap":[300,435],"ni":[30,45],"unit":"억 원"},   자본배분 그림. capital_allocation.py가 찍어 주는 keep을 그대로 넣고 unit만 적는다. dollar, inc와 안 맞으면 멈춘다
    "loss_years":[2020], "span":[2016,2025],   안전성 그림의 10년 적자 칸. 적자였던 해와 살펴본 첫 해·마지막 해
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
-   "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null
+   "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "ret_mid":0.18, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null. P/TBV로 보는 회사는 ret과 ret_mid(같은 10년의 가운데 값) 모두 ROTE로 잰다. "peers":[["회사", 10년 ROTE, 최근 ROTE, 지금 배수], ...]를 넣으면 가격 칸에 견주는 표가 나온다
+ "rote":"rote.json",                         P/TBV 회사만. rote.py가 저장한 파일(같은 폴더). 수익성의 대표 숫자이자 판정 숫자가 되고, 가격 칸에 "지금 사면 1년에 몇 %"가 나온다. 역DCF 회사면 무시한다
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
  "lines":"lines.json",                       price_lines.py가 저장한 파일(report.json과 같은 폴더). 마지막 칸의 세로 자와 가격 판정에 쓴다. 이것을 넣으면 judge의 price와 buy_line은 이 파일 값으로 바뀐다
  "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."],
@@ -42,6 +44,24 @@ GOOD, MIX, WEAK, NA = ("좋음", "Good", "g"), ("엇갈림", "Mixed", "o"), ("�
 PASS, FAIL = ("통과", "Pass", "g"), ("미달", "Below", "r")
 
 
+def rote_of(j):
+    """P/TBV 회사의 순유형자산 수익률. 없거나 역DCF 회사면 None."""
+    q = j.get("rote") or {}
+    return q if q.get("last") is not None and (j.get("lines") or {}).get("mode") == "P/TBV" else None
+
+
+def earn(j):
+    """수익성을 무엇으로 판정하나. P/TBV 회사는 업황을 타므로 10년 가운데 값, 역DCF 회사는 강점이 약해지는지 봐야 하므로 최근 값."""
+    ind, q = j.get("industry") or {}, rote_of(j)
+    book = j.get("financial") or (j.get("lines") or {}).get("mode") == "P/TBV"
+    last = q["last"] if q else j.get("ret")
+    mid = q.get("mid") if q else j.get("ret_mid") if (j.get("ret_years") or 0) >= 5 else None
+    yrs = q.get("years") if q else j.get("ret_years")
+    use = bool(book and mid is not None)
+    return dict(book=book, mid=use, a=mid if use else last, peer=ind.get("ret_mid") if use else ind.get("ret"), last=last, med=mid, years=yrs,
+                weak=bool(use and last is not None and mid > 0 and last < mid / 2))
+
+
 def judge(j):
     """칸마다 (판정, [무엇이 맞고 틀렸나]). 두 잣대로 본다: 요구수익률·물가 같은 고정된 선, 그리고 같은 업종."""
     r, inf, ind, out = j.get("r", .12), j.get("inflation", .03), j.get("industry") or {}, {}
@@ -56,9 +76,12 @@ def judge(j):
         return (WEAK, MIX, GOOD)[own + peer], why
 
     cmp_ = lambda a, b, f: None if a is None or b is None else f(a, b)
-    a = j.get("ret")
+    e = earn(j)
+    a = e["a"]
     out["profit"] = two(None if a is None else a >= r, (("요구수익률 넘음", "above your required return"), ("요구수익률에 못 미침", "below your required return"), ("수익률 확인 불가", "return not verified")),
-                        cmp_(a, ind.get("ret"), lambda x, y: x > y), (("업종보다 높음", "above the industry"), ("업종보다 낮음", "below the industry")))
+                        cmp_(a, e["peer"], lambda x, y: x > y), (("업종보다 높음", "above the industry"), ("업종보다 낮음", "below the industry")))
+    if e["weak"]:
+        out["profit"][1].append(("지금은 평소의 절반도 못 번다", "now earning less than half its usual rate", False))
     g = [x for x in (j.get("eps_g10"), j.get("eps_g5")) if x is not None]
     out["growth"] = two(None if len(g) < 2 else min(g) > inf, (("물가보다 빠름", "faster than inflation"), ("물가보다 느림", "slower than inflation"), ("성장률 확인 불가", "growth not verified")),
                         cmp_(j.get("rev_g5"), ind.get("rev_g5"), lambda x, y: x > y), (("매출은 업종보다 빠름", "sales growing faster than the industry"), ("매출은 업종보다 느림", "sales growing slower than the industry")))
@@ -108,7 +131,7 @@ def judge(j):
         cheap, close = (max(b, low or 0), max(b * 1.1, near or 0)) if adj else (low or b, near or b * 1.1)
         if low:
             out["price"] = (("싸다", "Cheap", "g") if p <= cheap else ("싼 편", "On the low side", "o") if p <= close else ("비싸다", "Expensive", "r")), [
-                ("역대 최저 아래", "under the record low", True) if p <= low else ("성장 반영 매수선 아래", "under the growth-adjusted buy line", True) if adj and p <= b else ("바닥 근처", "near the low", None) if p <= close else ("바닥보다 위", "above the low", False)]
+                ("지금이 역대 최저", "at a record low", True) if p <= low else ("성장 반영 매수선 아래", "under the growth-adjusted buy line", True) if adj and p <= b else ("바닥 근처", "near the low", None) if p <= close else ("바닥보다 위", "above the low", False)]
             return out
         out["price"] = (("싸다", "Cheap", "g") if p <= b else ("거의 제값", "Near fair", "o") if p <= b * 1.1 else ("비싸다", "Expensive", "r")), [
             ("매수선 아래", "below the buy line", True) if p <= b else ("매수선에 거의 옴", "close to the buy line", None) if p <= b * 1.1 else ("매수선 위", "above the buy line", False)]
@@ -258,7 +281,7 @@ def where(J, en):
     if L.get("sell_line") and p >= L["sell_line"]:
         return ("above the sell line" if en else "매도선 위다"), "r"
     if k:
-        n = ((f"under the {DCF[k-1][1].lower()} line" if en else f"'{DCF[k-1][0]}' 매수선 아래다") if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "under the record low", "well under the low") if en else ("바닥 근처다", "역대 최저 아래다", "바닥 밑이다"))[k - 1]
+        n = ((f"under the {DCF[k-1][1].lower()} line" if en else f"'{DCF[k-1][0]}' 매수선 아래다") if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "at a record low", "at a record low") if en else ("바닥 근처다", "지금이 역대 최저다", "지금이 역대 최저다"))[k - 1]
         return n, "g" if dcf or k > 1 or p <= b else "o"
     if p <= b:
         return ("under the growth-adjusted buy line" if en else "성장 반영 매수선 아래다"), "g"
@@ -296,6 +319,8 @@ def ruler(J, en):
     if es:
         s += line(34, _("매도선", "Sell line"), es, p >= es, _("넘음", "above"), "var(--r)")
     names = [_(a, b) for a, b in DCF] if dcf else [_("바닥 근처", "Near the low"), _("역대 최저", "Record low"), _("바닥 밑", "Under the low")]
+    if not dcf and L.get("buy") and len(L["buy"]) > 1 and L.get("price") and L["price"] <= L["buy"][1]:
+        names[1] = _("이전 최저", "Previous low")
     same = next((k for k, x in enumerate(bg) if abs(b / x - 1) < .003), None)
     tag = _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
     for k in range(3):
@@ -354,6 +379,13 @@ def render(d):
     def big(k):
         """칸마다 가장 먼저 볼 숫자 하나. 판정에 쓴 값을 그대로 보여 준다."""
         lab = val = None
+        q = rote_of(J)
+        if k == "profit" and q:
+            mid = q.get("mid")
+            lab = _("회사 재산으로 1년에 번 비율 (순유형자산 수익률, ROTE), ", "Return on tangible book (ROTE), ") + (_(f"{q['years']}년 가운데 값", f"{q['years']}-year median") if mid is not None else _("최근 1년", "last 12 months"))
+            low = [] if mid is None else [_("최근 1년은 ", "Last 12 months: ") + pc(q["last"])]
+            low.append(_("판정과 업종 비교는 10년 가운데 값으로 해요", "The label and industry comparison use the median") if mid is not None else _("기록이 짧아 판정은 최근 1년 값으로 해요", "Short record, so the label uses the last 12 months"))
+            return f'<div class="big"><span class="s">{lab}</span><b>{pc(q["last"] if mid is None else mid)}</b></div><p class="s">{" · ".join(low)}</p>'.replace(">-", ">−")
         if k == "profit" and J.get("ret") is not None:
             lab, val = _("주주 돈으로 1년에 번 비율 (ROE)", "Return on shareholders' money (ROE)") if J.get("financial") else _("장사에 넣은 돈으로 1년에 번 비율 (ROIC)", "Return on money in the business (ROIC)"), pc(J["ret"])
         elif k == "growth" and None not in (J.get("eps_g10"), J.get("eps_g5")):  # 판정은 둘 중 느린 쪽으로 한다
@@ -374,7 +406,25 @@ def render(d):
             if Q.get("mode") == "P/TBV" and not Q.get("adjusted"):  # 세 선만 쓰는 회사는 역대 최저와 견준다
                 g = J["price"] / Q["buy"][1] - 1
             lab, val = _("역대 최저 가격과 견주면", "Compared with the record low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 가장 가까운 매수선까지", "From today's price to the nearest buy line") if Q.get("mode") == "역DCF" else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
-        return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' if val else ""
+        more = _(f"{J['ret_years']}년 가운데 값은 {pc(J['ret_mid'])}. 판정은 최근 값으로 해요", f"{J['ret_years']}-year median: {pc(J['ret_mid'])}. The label uses the latest figure") if k == "profit" and val and J.get("ret_mid") is not None and (J.get("ret_years") or 0) >= 5 else ""
+        return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' + (f'<p class="s">{more}</p>' if more else "") if val else ""
+
+    def yours():
+        """가격 칸: 지금 배수를 주고 사면 내 돈으로 1년에 몇 %인가(ROTE ÷ 배수). 참고 숫자이고 매수선과 판정에는 쓰지 않는다."""
+        q, x = rote_of(J), (J.get("lines") or {}).get("now_x")
+        if not q or not x or x <= 0:
+            return ""
+        rows = ([(_("평소만큼 벌 때", "In a usual year"), q["mid"] / x, "g")] if q.get("mid") is not None else []) + [(_("최근 1년 이익", "Last 12 months"), q["last"] / x, "b")]
+        top = max([v for _n, v, _c in rows] + [.001])
+        p2 = lambda v: pc(v).replace("-", "−")
+        out = f'<h3>{_("지금 가격에 사면 내 돈으로 1년에", "What your money earns a year at today’s price")}</h3><div class="hbs">' + "".join(f'<div class="hb"><span>{n}</span><i><u style="width:{max(2, max(0, v) / top * 100):.0f}%;background:var(--{c})"></u></i><b>{p2(v)}</b></div>' for n, v, c in rows) + "</div>"
+        ps = [p for p in ind.get("peers") or [] if p[3] and p[3] > 0]
+        if ps and q.get("mid") is not None:
+            tab = [[d["name"], q["mid"], q["last"], x]] + ps
+            tab.sort(key=lambda p: -(p[1] or 0) / p[3])
+            mult = lambda v: f"{v:.2f}" + _("배", "x")
+            out += block({"t": "table", "head": ["", "ROTE", _("배수", "Multiple"), _("평소", "Usual"), _("최근", "Latest")], "rows": [[p[0], pc(p[1]), mult(p[3]), p2(p[1] / p[3]), p2(p[2] / p[3])] for p in tab], "num": True}, en)
+        return out + f'<p class="s">{_("ROTE ÷ 지금 배수. 같은 업종끼리 견주는 참고 숫자이고 매수선과 판정에는 쓰지 않아요.", "ROTE ÷ today’s multiple. For comparing companies in the same industry only. It never moves the buy line or the label.")}</p>'
 
     def room():
         """주주환원 여력: 지켜야 할 자본비율 위로 남은 돈."""
@@ -391,7 +441,10 @@ def render(d):
     def compare(k):
         """이 회사, 업종, 바라는 선을 막대로 견준다."""
         me, Q = _("이 회사", "This company"), J.get("capital") or {}
-        rows = {"profit": [(me, J.get("ret"), "b"), (_("업종", "Industry"), ind.get("ret"), "m"), (_("내가 바라는 선", "My required return"), J.get("r", .12), "dot")],
+        e = earn(J)
+        y = _(f" {e['years']}년", f", {e['years']}y") if e["mid"] else ""
+        now = [(_("이 회사 최근", "This company, now"), e["last"], "b")] if e["mid"] else []
+        rows = {"profit": [(me + y, e["a"], "b"), (_("업종", "Industry") + y, e["peer"], "m"), *now, (_("내가 바라는 선", "My required return"), J.get("r", .12), "dot")],
                 "safety": [(me, Q.get("now"), "b"), (_("업종", "Industry"), ind.get("capital"), "m"), (_("지켜야 할 선", "Required minimum"), Q.get("floor"), "dot")] if J.get("financial") else [],
                 "growth": [(_("최근 5년", "Last 5 years"), J.get("eps_g5"), "b"), (_("10년", "10 years"), J.get("eps_g10"), "b"), (_("물가", "Inflation"), J.get("inflation", .03), "dot")]}.get(k, [])
         rows = [x for x in rows if x[1] is not None]
@@ -458,14 +511,14 @@ def render(d):
     o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><div class="hd"><b>{name(n)}</b>{chip(n[0])}</div><p class="s">{tx(secs[n[0]].get("summary", ""))}</p></a>' for n in NAMES) + "</div></section>"
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
-        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{safe() + room() if n[0] == "safety" else kept() if n[0] == "capital" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}{yours() if n[0] == "price" else ""}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{safe() + room() if n[0] == "safety" else kept() if n[0] == "capital" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
     src = lambda n, u, t: (f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)) + (f" · {tx(t)}" if t else "")
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
     pr, pi = d["judge"].get("r", .12) * 100, d["judge"].get("inflation", .03) * 100
     fl = d["judge"].get("cover_floor", 4)
-    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC, 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 자본배분은 1달러 테스트 1과 유보이익 수익률(증분 ROE) {pr:g}%, 가격은 매수선과 그 10% 위",
-             f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC, five-year sales growth, interest cover and borrowing. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
+    rule = _(f"판정 기준: 수익성·성장성·안전성은 고정된 선과 업종, 두 잣대로 본다. 둘 다 맞으면 좋음, 하나면 엇갈림, 둘 다 아니면 약함. 고정된 선은 요구수익률 {pr:g}%, 물가 {pi:g}%(주당순이익 10년·5년 모두), 10년 중 최악의 해 이자보상배율 {fl:g}배와 10년 적자 0번이고, 지금이 그 최악의 해보다 나쁘면 미달이다. 업종은 ROIC(재산으로 재는 회사는 ROTE), 매출 5년 성장률, 이자보상배율과 빌린 돈 비율을 견준다. 재산으로 재는 회사는 수익성을 10년 가운데 값으로, 앞으로 벌 돈으로 재는 회사는 최근 값으로 판정한다. 자본배분은 1달러 테스트 1과 유보이익 수익률(증분 ROE) {pr:g}%, 가격은 매수선과 그 10% 위",
+             f"How the labels are set: profitability, growth and safety use two yardsticks, a fixed line and the industry. Both met is Good, one is Mixed, none is Weak. Fixed lines: your required return of {pr:g}%, inflation of {pi:g}% (EPS over both 10 and 5 years), interest cover of {fl:g}x in the worst of the past ten years with no loss year, and nothing worse now than in that worst year. The industry is compared on ROIC (ROTE for companies measured against tangible book), five-year sales growth, interest cover and borrowing. Profitability uses the 10-year median for companies measured against tangible book and the latest figure for those valued on future earnings. Capital allocation uses the one-dollar test and {pr:g}% on new money. Price uses the buy line and 10% above it")
     rule += _(f". 비교한 업종: {ind}", f". Industry compared: {ind}") if ind else _(". 업종은 비교하지 않음", ". No industry comparison")
     # 질적분석의 마지막 칸과 같은 모양: 결론 → 두 갈래 → 아직 모르는 것
     last = d["name"].split("(")[0].strip()
@@ -507,7 +560,7 @@ def self_test():
     assert [k(lines=P3, buy_line=90, price=x)["price"] for x in (89, 99, 105, 130)] == ["싸다", "싸다", "싼 편", "비싸다"] and k(lines=P3, buy_line=120, price=118)["price"] == "싸다"
     N3 = {**P3, "adjusted": False, "buy_line": 110}
     assert [k(lines=N3, buy_line=110, price=x)["price"] for x in (99, 105, 130)] == ["싸다", "싼 편", "비싸다"]
-    assert where(dict(lines=P3, price=99, buy_line=90), 0) == ("역대 최저 아래다", "g") and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
+    assert where(dict(lines=P3, price=99, buy_line=90), 0) == ("지금이 역대 최저다", "g") and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
     assert all(ruler(dict(lines={**P3, **x}, price=y, buy_line=z), e) for x in ({}, dict(sell_line=None), dict(mode="역DCF")) for y in (20, 95, 130, 900) for z in (90, 125) for e in (0, 1))
     assert all("성장 반영선" in ruler(dict(lines={**P3, "tbvps": 100}, price=y, buy_line=125), 0) for y in (20, 95, 130, 900))
     d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
@@ -528,6 +581,19 @@ def self_test():
     g = render({**d, "sources": [["주가", "Yahoo", "https://x.y", "2026-01-02 종가"], ["재무제표", "<b>", "javascript:1", ""]]})
     assert '<a href="https://x.y">주가: Yahoo</a> · 2026-01-02 종가' in g and "javascript" not in g and "재무제표: &lt;b&gt; · 날짜 없음" in g
     assert sources({"sources": [["주가", "", "", ""]]}) == [("주가: 출처 없음", "", "")]
+    q = dict(mid=.39, last=.28, years=10, asof="2026-09-30")
+    pt = {**d, "lines": {**P3, "price": 99, "now_x": 4}, "judge": {**j, "rote": q}}
+    a, b = render(pt), render({**pt, "lang": "en", "judge": {**pt["judge"], "financial": True, "ret": None}})
+    assert "39.0%" in a and "9.8%" in a and "7.0%" in a and "(ROIC)" not in a and "ROTE" in b and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", b, flags=re.S))
+    M = {**j, "ret": None, "rote": q, "lines": P3, "industry": {**I, "ret": .1, "ret_mid": .2, "peers": [["Peer", .2, .1, 2]]}}
+    assert judge(M)["price"] == judge({**j, "lines": P3})["price"] and k(**M)["profit"] == "좋음" and k(**{**M, "industry": {**I, "ret_mid": .5}})["profit"] == "엇갈림"
+    assert k(**{**M, "industry": I})["profit"] == "통과"   # 업종 10년 값이 없으면 1년 값과 섞지 않는다
+    assert k(**{**M, "rote": {**q, "mid": None}})["profit"] == "좋음" and judge({**M, "rote": {**q, "last": .1}})["profit"][1][-1][2] is False and judge(M)["profit"][1][-1][2] is True
+    w = render({**pt, "lang": "en", "judge": {**M, "rote": {**q, "last": .1}}}); assert "half its usual" in w and "Peer" in w and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", w, flags=re.S))
+    assert judge({**j, "rote": q, "lines": P3, "financial": True, "ret": .05, "industry": None})["profit"][0] is PASS
+    assert k(**{**j, "ret_mid": .05, "ret_years": 10})["profit"] == k()["profit"] and "가운데 값은 5.0%" in render({**d, "lines": None, "judge": {**j, "ret_mid": .05, "ret_years": 10}})
+    assert "내 돈으로 1년에" not in render({**pt, "lines": {**P3, "mode": "역DCF", "price": 99}}) and "내 돈으로 1년에" not in render(d)
+    assert "가운데 값</span>" not in render({**pt, "judge": {**j, "rote": {**q, "mid": None}}})
     print("tests pass")
 
 
@@ -546,5 +612,10 @@ if __name__ == "__main__":
             d["lines"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["lines"]), encoding="utf-8"))
             if not d["lines"].get("error"):
                 d["judge"].update(lines=d["lines"], price=d["lines"]["price"], buy_line=d["lines"]["buy_line"])
+        q = d.pop("rote", None)
+        if isinstance(q, str):
+            q = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), q), encoding="utf-8"))
+        if q:
+            d["judge"]["rote"] = q
         open(a.out, "w", encoding="utf-8").write(render(d))
         print(json.dumps({k: v[0][0] for k, v in judge(d["judge"]).items()}, ensure_ascii=False)); print(a.out)

@@ -22,11 +22,12 @@ Answer in the language the user writes in. The rules in these skills are written
 | 매수선 / 매도선 | buy line / sell line | the price the rules call cheap / expensive |
 | 지금까지 속도 · 점점 식음 · 물가만큼 (역DCF) | Record pace · Slowing down · Inflation only (reverse DCF) | three buy lines; the user decides which one to buy at |
 | 바닥 근처 / 역대 최저 / 바닥 밑 (P/TBV만) | Near the low / Record low / Under the low (P/TBV only) | the 10-year low multiple × 1.1 / 1.0 / 0.9 |
-| 역대 최저 아래 / 바닥 밑 (지금 위치) | Under the record low / Well under the low | where today's price sits |
+| 지금이 역대 최저 (지금 위치) / 이전 최저 (그 선의 이름) | At a record low / Previous low | today's multiple is lower than any in the last 10 years |
 | 성장 반영 매수선 | growth-adjusted buy line | the actual buy line for banks, insurers and brokers only |
 | 매수 N차 구간 / 매도 N차 구간 / 중간 | Buy zone N / Sell zone N / In between | |
 | 골짜기 근처 / 오르막 / 정상 근처 / 내리막 | Near the bottom / Rising / Near the top / Falling | industry cycle |
 | 1달러 테스트 | one-dollar test | did each dollar kept create more than a dollar of value? |
+| 순유형자산 수익률(ROTE) | return on tangible book (ROTE) | what $100 of tangible assets, after debts, earns in a year |
 | 증분 ROE | return on new money (incremental ROE) | what newly kept profit earns |
 | 확인됨 / 일부만 확인 / 아직 모름 / 반대 증거 있음 | Confirmed / Partly confirmed / Not known yet / Evidence against | |
 | 보임 / 안 보임 | Visible / Not visible | does the edge show up in the numbers? |
