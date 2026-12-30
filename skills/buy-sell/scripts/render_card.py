@@ -15,11 +15,12 @@ card.json:
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
  "lines":"lines.json", "signals":"signals.json",
  "rote":"rote.json",   P/TBV 회사만. 양적분석의 rote.py가 저장한 파일. 가격 칸에 참고 한 줄이 나온다. 매수선과 신호는 바뀌지 않는다
-  "cycle":{"stage":"내리막","why":"...","signals":[["이름",true,"이유","값"]],
+  "cycle":{"stage":"내리막","yoy":-12.5,"why":"...","signals":[["이름",true,"이유","값"]],
           "chart":{"label":"중국 돼지값(1kg, 위안)","rows":[["2025-01",16.6],...],"cost":11.5,"cost_label":"키우는 값","note":""},   칸을 정한 대표 숫자. 10년치(없으면 있는 만큼, 적어도 2년치), 못 구한 달은 뺀다. 5년 넘게 넣으면 평균선, 흔한 범위, 몇 % 자리인지가 저절로 그려진다. cost는 원가선이 있을 때만
-          "also":[["사료 곡물","내리막","좋음","사료값이 싸져 키우는 값이 줄어든다","옥수수 1톤 212달러(2026년 11월)"]],   같이 보는 사이클, 두 개까지. references/cycles.md의 표에 있는 것만
+          "also":[["사료 곡물","내리막","좋음","사료값이 1년 전보다 싸져 키우는 값이 줄어든다","옥수수 1톤 212달러(2026년 11월)",-12.5]],   같이 보는 사이클, 두 개까지. references/cycles.md의 표에 있는 것만
           역DCF 회사는 stage 없이 also를 세 개까지 넣고 영향이 가장 큰 것을 맨 앞에 둔다. 근거는 "lead":{"why":"...","hits":[6,9]}, 맨 앞 것의 그래프는 chart
           "next":"다음 칸으로 가려면 무엇이 바뀌어야 하나 한 줄"}}
+          산업 줄이 표에 없는 P/TBV 회사도 stage 없이 also에 공통 흐름을 세 개까지 넣는다(역DCF 회사와 같은 모양, lead와 chart도 같다).
 
 steps의 셋째·넷째 값은 결론과 색이다. 색: g 좋음, o 보통·주의, r 나쁨, b 정보, n 모름·해당 없음. signals의 켜짐은 true, false, null(확인 불가).
 
@@ -199,10 +200,27 @@ def next_title(stage, en):
     return f"What would move it to {STAGES_EN[k].lower()}" if en else f"{STAGES[k]}{'으로' if k in (1, 3) else '로'} 가려면"
 
 
+def main_tag(pct, en=False):
+    """메인 사이클의 1년 전 대비 %(cycle.yoy). 보조와 같은 3% 기준으로 좋음·나쁨·변화 없음을 붙인다. 메인은 파는 값이라 오르면 좋음."""
+    if not isinstance(pct, (int, float)):
+        return None
+    w = ("좋음", "Good", "g") if pct > 3 else ("나쁨", "Bad", "r") if pct < -3 else ("변화 없음", "No change", "n")
+    return [w[en] + " " + (f"{pct:+.1f}" if abs(pct) < 10 else f"{pct:+.0f}").replace("-", "−") + "%", w[2]]
+
+
+def main_one(stage, tag, en=False):
+    """칸(높이)과 1년 전 대비(방향)를 합친 한 줄. 골짜기 근처·정상 근처에서만 쓴다. 오르막·내리막은 칸 이름이 이미 방향이다."""
+    if not tag or tag[1] == "n":
+        return None
+    up = tag[1] == "g"
+    return {"골짜기 근처": (("낮은 자리에서 오르는 중", "Low, but rising"), ("낮은 자리에서 더 내리는 중", "Low and still falling")),
+            "정상 근처": (("높은 자리에서 아직 오르는 중", "High and still rising"), ("높은 자리에서 꺾이는 중", "High, and turning down"))}.get(stage_ko(stage).split("(")[0], ((None,) * 2,) * 2)[not up][en]
+
+
 def also(rows, en=False, most=2):
-    """같이 보는 사이클: [[이름, 칸, 좋음·나쁨·제자리, 이유, 값과 날짜], ...] 메인이 있으면 두 개, 역DCF는 세 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
-    word = {"좋음": ("좋음", "Good", "g"), "나쁨": ("나쁨", "Bad", "r"), "제자리": ("제자리", "Flat", "n")}
-    word.update(Good=word["좋음"], Bad=word["나쁨"], Flat=word["제자리"])
+    """같이 보는 사이클: [[이름, 칸, 좋음·나쁨·변화 없음, 이유, 값과 날짜, 1년 전 대비 %(숫자)], ...] 메인이 있으면 두 개, 역DCF는 세 개까지. 좋은지 나쁜지가 빠지면 멈춘다."""
+    word = {"좋음": ("좋음", "Good", "g"), "나쁨": ("나쁨", "Bad", "r"), "변화 없음": ("변화 없음", "No change", "n")}
+    word.update({"Good": word["좋음"], "Bad": word["나쁨"], "Flat": word["변화 없음"], "No change": word["변화 없음"], "제자리": word["변화 없음"]})   # 예전 낱말 '제자리'도 받는다
     out = []
     if len(rows or []) > most:
         raise SystemExit(f"cycle.also는 {most}개까지다")
@@ -211,8 +229,10 @@ def also(rows, en=False, most=2):
         if ko not in STAGES:   # 출처 없음
             out.append([name, _none(stage, en), why, "", "", "n"]); continue
         if effect not in word:
-            raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음, 나쁨, 제자리 중 하나여야 한다")
-        out.append([name, word[effect][en], why, value[0] if value else "", ko, word[effect][2]])
+            raise SystemExit(f"cycle.also {name}: 셋째 값은 좋음, 나쁨, 변화 없음 중 하나여야 한다")
+        pct = value[1] if len(value) > 1 and isinstance(value[1], (int, float)) else None   # 1년 전 대비 %. 있으면 표시 옆에 붙인다
+        tag = "" if pct is None else " " + (f"{pct:+.1f}" if abs(pct) < 10 else f"{pct:+.0f}").replace("-", "−") + "%"
+        out.append([name, word[effect][en] + tag, why, value[0] if value else "", ko, word[effect][2]])
     return out
 
 
@@ -374,13 +394,14 @@ def render(d):
     else:
         r.update(what=[], sigTxt=_("신호 확인 불가", "Signals not verified"))
     if c.get("stage") in STAGES:
-        r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycMean=c.get("why", ""),
+        r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycTag=main_tag(c.get("yoy"), en), cycOne=main_one(c["stage"], main_tag(c.get("yoy"), en), en), cycMean=c.get("why", ""),
                  sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
                  cycC=cycle_chart(c.get("chart")), subs=also(c.get("also"), en), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
-    elif dcf and c.get("also"):
+    elif c.get("also") and (dcf or not c.get("stage")):   # 역DCF 회사, 또는 산업 줄이 표에 없어 공통 흐름만 붙인 P/TBV 회사
         r.update(alone=True, subs=also(c["also"], en, 3), lead=lead_line(c, en), cycC=cycle_chart(c.get("chart")),
-                 cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "Cycles are context only. They never move the buy lines")])
+                 cycLines=([] if dcf else [_("이 회사의 산업은 아직 사이클 표에 없어요. 여러 산업에 걸치는 흐름만 붙였어요", "This company's industry has no row in the cycle table yet. Only the cross-industry cycles are shown")])
+                 + [_("사이클은 참고예요. 매수선은 바뀌지 않아요", "Cycles are context only. They never move the buy lines")])
     elif c.get("stage"):   # 출처 없음 · 확인 불가: 칸이 말없이 사라지지 않게 보여 준다
         r.update(cycNo=_("출처 없음", "No source") if c["stage"] in ("출처 없음", "No source") else str(c["stage"]), cycMean=c.get("why", ""))
     req = _(" · 요구수익률", " · required return") + f' {L["required_return"]*100:.0f}%' if L.get("required_return") else ""
@@ -429,7 +450,7 @@ def text_en(d):
         out.append("  " + " · ".join(f"{DCF[i-1][1]} {money(v, cur)} ({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · you decide where to buy")
     out.append(f'  {"Growth-adjusted buy line" if L.get("adjusted") else "Nearest buy line (record pace)" if L["mode"] == "역DCF" else "Buy line"} {money(L["buy_line"], cur)}' + (f' · Sell line {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + (" · now below the buy line" if L["buy_ok"] else " · now above the sell line" if L["sell_ok"] else f' · must fall {-L["gap_buy"]*100:.0f}% more to reach the buy line'))
-    if c and L["mode"] == "역DCF":
+    if c and (L["mode"] == "역DCF" or not c.get("stage")):
         out += [("  Matters most " if i == 0 else "  Also watch ") + f"{a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for i, a in enumerate(also(c.get("also"), True, 3))]
     elif c:
         now = stage_ko(c["stage"])
@@ -463,7 +484,7 @@ def text(d):
         out.append("  " + " · ".join(f"{DCF[i-1][0]} {money(v, cur)}({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · 어디서 살지는 직접 정한다")
     out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + ((" · 지금 이 선 아래" if L["mode"] == "역DCF" else " · 지금 매수선 아래") if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · {"이 선" if L["mode"] == "역DCF" else "매수선"}까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
-    if d.get("cycle") and L["mode"] == "역DCF":
+    if d.get("cycle") and (L["mode"] == "역DCF" or not d["cycle"].get("stage")):
         out += [("  영향이 가장 큰 사이클 " if i == 0 else "  같이 보는 사이클 ") + f"{a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for i, a in enumerate(also(d["cycle"].get("also"), False, 3))]
     elif d.get("cycle"):
         now = stage_ko(d["cycle"]["stage"])

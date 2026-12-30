@@ -17,6 +17,7 @@ Claude runs the Korean files in [`skills`](../../skills). These are full English
 | [Where each number comes from](quantitative-analysis/sources.md) | [`skills/quantitative-analysis/references/sources.md`](../../skills/quantitative-analysis/references/sources.md) |
 | [Industries and peers](quantitative-analysis/industries.md) | [`skills/quantitative-analysis/references/industries.md`](../../skills/quantitative-analysis/references/industries.md) |
 | [Industry cycles](buy-sell/cycles.md) | [`skills/buy-sell/references/cycles.md`](../../skills/buy-sell/references/cycles.md) |
+| [Choosing a price index](buy-sell/cycle-items.md) | [`skills/buy-sell/references/cycle-items.md`](../../skills/buy-sell/references/cycle-items.md) |
 
 Paths such as `references/five-forces.md` inside the rules are in the folder of the same name here, for example [`qualitative-analysis/five-forces.md`](qualitative-analysis/five-forces.md). `references/language.md` is already in English and lives in each skill. Comments in the Python scripts are still in Korean.
 
