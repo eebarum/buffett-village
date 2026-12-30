@@ -19,8 +19,6 @@ Answer in the language the user writes in. The rules in these skills are written
 | 역DCF | reverse DCF | how fast profit must grow to justify today's price |
 | 매출로 보는 회사 / 매수선 없음 / 잴 수 없음 | measured by sales / No buy line / Can't be measured | too few profitable years, so ask how fast sales must grow to earn the required return |
 | 주주이익 | owner earnings | cash left for owners after keeping the business running |
-| 인수 영향 없음 / 인수 영향 큼 / 인수 잦음 / 인수 상각비 미확인 | No acquisition effect / Large acquisition effect / Frequent acquirer / Acquisition amortization not verified | did buying other companies distort profit? |
-| 인수비 빼기 전 / 뺀 후 | before / after acquisition spending | |
 | 매수선 / 매도선 | buy line / sell line | the price the rules call cheap / expensive |
 | 지금까지 속도 · 점점 식음 · 물가만큼 (역DCF) | Record pace · Slowing down · Inflation only (reverse DCF) | three buy lines; the user decides which one to buy at |
 | 바닥 근처 / 역대 최저 / 바닥 밑 (P/TBV만) | Near the low / Record low / Under the low (P/TBV only) | the 10-year low multiple × 1.1 / 1.0 / 0.9 |
