@@ -2,6 +2,7 @@
 """주당 주주이익(그린월드 방식)을 공시에서 늘 같은 규칙으로 계산한다. price_lines.py dcf에 넣을 숫자와 카드 ①번 그래프 자료가 나온다.
   DART_KEY=… python3 owner_earnings.py KR 041830 --out oe.json [--cache data/]
   python3 owner_earnings.py US KO --out oe.json
+  python3 owner_earnings.py US PCAR --fin fin.json --out oe.json      장비를 사서 빌려주는 회사
   python3 owner_earnings.py --self-test
 
 규칙(회사마다 바꾸지 않는다):
@@ -13,6 +14,11 @@
   - 금융사(은행·보험·증권)에는 쓰지 않는다.
   - ROIC = 세후 영업이익 ÷ 장사에 묶인 돈(유형·사용권·무형자산 + 매출채권 + 재고 − 매입채무, 연초와 연말 평균), 최근 5년 평균. 적자 해는 뺀다.
   - 회사 기록 성장률 = 주당순이익 10년(처음 세 해의 가운데 값 → 마지막 세 해의 가운데 값)과 5년(5년 앞 세 해의 가운데 값 → 마지막 세 해의 가운데 값)의 평균, 10년 기록보다 높이지 않는다. 흑자가 5년이 안 되면 매출로 잰다(첫해 → 최근 12개월).
+장비를 사서 빌려주는 회사(--fin): 빌려주는 트럭·중장비의 상각비는 이익에 더해지는데 그 장비를 산 돈은 설비투자 줄에 없어 안 빠진다. 그래서 주주이익이 부푼다(파카는 첫 매수선이 약 25% 높게 나왔다).
+  빌려줄 장비를 산 돈이 설비투자의 10% 이상이면(한국은 재무상태표에 따로 적은 운용리스·렌탈 자산이 유형자산의 10% 이상이어도) 가격선을 내지 않고 멈춘다. 10%는 정해 둔 값이다.
+  그때는 공시에서 빌려주는 장비의 상각비(따로 없으면 그 장비를 가진 금융 부문의 상각비)를 10년치 찾아 fin.json에 넣는다: {"unit": 1000000, "da": {"2016": 537.2, …}}. 추정해서 채우지 않는다. 빠진 해는 상각비·설비투자를 재는 해에서 뺀다.
+  장비가 지금만큼 유지된다고 보고, 더하는 상각비와 새로 사는 돈이 서로 지워진다고 여기는 것이다. 금융이 번 순이익은 주주 몫이므로 빼지 않는다.
+돈만 빌려주는 회사(할부·대출·리스 채권이 자산의 10% 이상): 상각비 문제가 없으므로 가격선을 그대로 내고, ROIC에 금융 이익이 섞였다는 것만 알린다. 자산 10%는 사업부를 따로 공시하는 회계기준(IFRS 8, ASC 280)의 선이다.
 now: 최근 12개월 순이익률이 계산에 쓴 평소 값보다 5분의 1 넘게 낮으면, 그 이익률이 계속될 때의 첫 매수선(요구수익률 12%, --r로 바꿈)도 함께 낸다. 카드 맨 위에 한 줄로 나온다. 매수선은 바꾸지 않는다. 5분의 1은 정해 둔 값이다.
 now_capex: 최근 12개월 설비투자가 매출의 몇 %인지가 10년치의 1.5배를 넘고, 그 투자가 계속되면 주주이익이 5분의 1 넘게 줄 때, 그때의 첫 매수선도 함께 낸다. 최근 유지 투자도 같은 식(투자 − 설비÷매출 × 1년 동안 는 매출)으로 잰다. 10년을 통째로 더하면 갑자기 커진 투자가 묽어지기 때문이다. 이것도 보여 주기만 한다. 1.5배와 5분의 1은 정해 둔 값이다.
 spike: 순이익률이 평소의 2배를 넘거나 평소만큼 적자로 튄 해. 계산에는 쓰지 않고, 평소를 넘은 몫(extra)을 카드에서 다른 색으로 칠하는 데만 쓴다."""
@@ -22,6 +28,7 @@ import price_lines as pl
 
 FIN = {"KR": ("64", "65", "66"), "US": ("60", "61", "62", "63")}
 SPIKE = 2.0
+MIX = .1  # 빌려주는 장비나 대출이 크다고 보는 선
 LOW = .8  # 최근 이익률이 평소의 80% 아래면 now를 낸다
 
 
@@ -31,8 +38,20 @@ def mean(x): return sum(x) / len(x) if x else None
 def cagr(a, b, n): return (b / a) ** (1 / n) - 1 if a and b and a > 0 and b > 0 and n > 0 else None
 
 
-def build(D, r_=.12):
+def split(D, fin):
+    """빌려주는 장비의 상각비를 뺀 기록을 만든다. 숫자를 못 찾은 해는 비운다."""
+    m = {int(k): v * fin.get("unit", 1) for k, v in (fin.get("da") or {}).items() if v is not None}
+    A = [{**r, "da": None if r.get("da") is None or r["fy"] not in m else r["da"] - m[r["fy"]]} for r in D["annual"]]
+    if any(r["da"] is not None and r["da"] < 0 for r in A): raise SystemExit("빌려주는 장비의 상각비가 회사 전체보다 크다: fin.json의 단위를 확인")
+    return {**D, "annual": A}
+
+
+def build(D, r_=.12, fin=None):
     notes, warn = [], []
+    mx = D.get("mixed") or {}; lent, rented = mx.get("recv", 0) >= MIX, mx.get("rent", 0) >= MIX; stop = rented and not fin
+    if fin: D = split(D, fin); notes.append("빌려주는 장비의 상각비를 빼고 주주이익을 잼(산 돈이 설비투자에 안 들어 있어서). 실제로 남은 돈에는 그 장비를 산 돈이 안 빠져 있다")
+    elif stop: warn.append(f"빌려주는 장비가 많아 아직 못 잼(설비와 견줘 {mx['rent']:.0%}): 공시에서 그 장비의 상각비를 찾아 --fin으로 넣어야 가격선을 낸다")
+    if lent: warn.append(f"할부·대출·리스 채권이 자산의 {mx['recv']:.0%}: ROIC에 금융이 번 돈이 섞여 실제와 다를 수 있다. 가격선은 그대로 냈다" if not stop else f"할부·대출·리스 채권이 자산의 {mx['recv']:.0%}: ROIC에도 금융이 번 돈이 섞여 있다")
     A = [r for r in D["annual"] if r["rev"] and r["ni"] is not None and r.get("sh")]
     A = [r for k, r in enumerate(A) if not (k == 0 and len(A) > 1 and r["rev"] < .5 * A[1]["rev"])]  # 상장·분할 첫해처럼 몇 달치뿐인 해
     all_, W = A, A[-10:]
@@ -109,6 +128,7 @@ def build(D, r_=.12):
     if tm is not None and mid > 0 and tm < LOW * mid and c0 > 0 and roic and 0 < g < roic:
         c1 = (tm * rev + da - mt - ls) / sh
         now = {"margin": round(tm, 4), "used": round(mid, 4), "c0": round(c1, 3), "line": round(pl.value(c1, g, roic, r_, fade=.03, hold=pl.HOLD), dig) if c1 > 0 else None}
+    if stop: now = nowc = None
     rd = lambda v: None if v is None else round(v, dig) if dig else round(v)
     f4 = lambda v: None if v is None else round(v, 4)
     newer = D["quarters"] and D["quarters"][-1]["end"] > A[-1]["end"]
@@ -120,7 +140,7 @@ def build(D, r_=.12):
         "card": {"rows": [[y, rd(e[y])] for y in ys], "oe_rows": [[y, rd(v)] for y, v in oe.items()], "extra": [[y, rd(v)] for y, v in spike.items() if v > 0], "extra_label": "주황 = 평소보다 크게 튄 몫",
                  **({"ttm": {"eps": rd(t["ni"] / sh), "oe": rd(None if tl is None else tl / sh), "asof": D["quarters"][-1]["end"]}} if newer and t["ni"] is not None else {}),
                  "compare": {"net_income": [f4(g10), f4(g5)], "owner_earnings": [f4(v) for v in ends(oe)]}},
-        "cash": cash, "now": now, "now_capex": nowc, "warn": warn, "notes": notes + D["notes"], "next": None if c0 <= 0 or not roic or not 0 < g < roic else f"price_lines.py dcf --c0 {round(c0, 3)} --growth {f4(g)} --roic {f4(roic)} --r 0.12"}
+        "mixed": {**mx, "stop": stop, "lent": lent, "split": bool(fin)}, "cash": cash, "now": now, "now_capex": nowc, "warn": warn, "notes": notes + D["notes"], "next": None if stop or c0 <= 0 or not roic or not 0 < g < roic else f"price_lines.py dcf --c0 {round(c0, 3)} --growth {f4(g)} --roic {f4(roic)} --r 0.12"}
 
 
 def self_test():
@@ -144,12 +164,16 @@ def self_test():
     H["annual"][-1]["capex"] *= 2.2; w = build(H); assert w["now_capex"]["line"] < pl.value(w["c0"], w["growth"], w["roic"], fade=.03, hold=pl.HOLD) and w["now"] is None
     H = {**G, "annual": [{**x, "ni": x["rev"] * (.2 if x["fy"] < 2021 else .1)} for x in G["annual"]]}; w = build(H); assert abs(w["margin"] - .125) < 1e-9  # 꺾인 회사: 10년 .15, 5년 .10의 평균
     H = {**G, "annual": [{**x, "ni": x["rev"] * (.1 if x["fy"] < 2021 else .2)} for x in G["annual"]]}; w = build(H); assert w["margin"] == w["margin_10y"] < w["margin_5y"]  # 요즘만 좋은 회사: 10년에서 멈춤
+    M = {**G, "mixed": {"recv": 0, "rent": .5}}; L = {**G, "mixed": {"recv": .3, "rent": 0}}; o, w, l = build(G), build(M), build(L)
+    assert w["next"] is None and w["warn"] and l["next"] == o["next"] and l["c0"] == o["c0"] and l["warn"] and not o["warn"]
+    f = {"da": {str(y): 10 for y in range(2015, 2026)}}; w = build(M, fin=f); assert w["next"] and w["c0"] < o["c0"] and w["roic"] == o["roic"] and w["growth"] == o["growth"]
+    del f["da"]["2020"]; assert build(M, fin=f)["capex_years"]["n"] == 9
     print("owner_earnings tests pass")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("land", nargs="?"); ap.add_argument("tick", nargs="?"); ap.add_argument("--out", default="oe.json"); ap.add_argument("--cache", default="filings"); ap.add_argument("--r", type=float, default=.12, help="요구수익률"); ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("land", nargs="?"); ap.add_argument("tick", nargs="?"); ap.add_argument("--out", default="oe.json"); ap.add_argument("--cache", default="filings"); ap.add_argument("--r", type=float, default=.12, help="요구수익률"); ap.add_argument("--fin", help="빌려주는 장비의 상각비 파일"); ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test: return self_test()
     if (a.land or "").upper() not in ("KR", "US", "HK", "CN") or not a.tick: ap.error("KR, US, HK, CN 가운데 하나와 종목코드. 다른 나라는 공시를 보고 직접 계산한다")
@@ -157,7 +181,7 @@ def main():
     if D.get("light"): raise SystemExit("이 회사는 순유형자산만 자동으로 받는다. 주주이익은 공시를 보고 직접 넣는다")
     c = str(D["ind"]["code"] or "")
     if c.startswith(FIN.get(a.land.upper(), ("-",))) or any(w in (D["ind"].get("industry") or "") for w in ("银行", "保险", "证券", "金融")): print("주의: 금융사·지주회사 업종 코드다. 은행·보험·증권이면 이 계산을 쓰지 않는다", file=__import__("sys").stderr)
-    o = build(D, a.r); pathlib.Path(a.out).write_text(json.dumps(o, ensure_ascii=False), "utf8"); print(json.dumps(o, ensure_ascii=False, indent=1))
+    o = build(D, a.r, json.loads(pathlib.Path(a.fin).read_text("utf8")) if a.fin else None); pathlib.Path(a.out).write_text(json.dumps(o, ensure_ascii=False), "utf8"); print(json.dumps(o, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

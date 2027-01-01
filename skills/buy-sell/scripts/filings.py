@@ -102,6 +102,12 @@ def kr_line(L, cum):
     d["cfo"] = pick(L, CF, ("CashFlowsFromUsedInOperatingActivities",), (r"영업활동.*현금흐름",), no="창출")
     d["sbc"] = 0.0  # 한국은 주식보상을 빼지 않는다(대개 작고 공시 줄이 제각각이다)
     b = lambda i, n, no="$^": pick(L, BS, i, n, no=no) or 0.0
+    lend = [num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"금융업채권|할부금융|대출채권|카드(대출)?채권|리스채권", re.sub(r"\s", "", r["account_nm"])) and "부채" not in r["account_nm"]]
+    own = [num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"(운용리스|렌탈|렌트|대여)자산", re.sub(r"\s", "", r["account_nm"])) and "사용권" not in r["account_nm"]]
+    d["rent"] = sum(own) / (pick(L, BS, ("PropertyPlantAndEquipment", "PropertyPlantAndEquipmentIncludingRightofuseAssets"), (r"^유형자산$",)) or float("inf"))  # 빌려주는 장비가 유형자산의 몇 %인지
+    buy = [ab(num(r.get("thstrm_amount"))) or 0.0 for r in L if r["sj_div"] == "CF" and re.search(r"(렌탈|렌트|운용리스)(용)?자산.*(취득|증가)", re.sub(r"\s", "", r["account_nm"])) and not re.search("감소|처분|부채", r["account_nm"])]
+    if buy: d["rent"] = max(d["rent"], sum(buy) / d["capex"] if d["capex"] else 1.0)  # 렌탈회사는 장비를 유형자산에 넣고, 산 돈은 영업활동에 적는다
+    d["recv"] = sum(lend) / (pick(L, BS, ("Assets",), (r"^자산총계$",)) or float("inf"))  # 할부·대출 채권이 자산의 몇 %인지
     d["ppe"] = pick(L, BS, ("PropertyPlantAndEquipment", "PropertyPlantAndEquipmentIncludingRightofuseAssets"), (r"^유형자산$",))
     d["ic"] = None if d["ppe"] is None else (d["ppe"] + b(("RightofuseAssets", "RightofuseAssetsThatDoNotMeetDefinitionOfInvestmentProperty"), (r"^사용권자산$",)) + ia
         + b(("TradeAndOtherCurrentReceivables", "CurrentTradeReceivables", "ShortTermTradeReceivable"), (r"^매출채권",), "장기") + b(("Inventories",), (r"^재고자산$",))
@@ -200,7 +206,7 @@ def korea(code, cache, years=10, quarters=True, old=False):
     yahoo_da(sym, cache, ann, notes)
     f0 = next((r for r in ann if r["sh"] and r["eq"] is not None), None)
     before = old_korea(corp, key, cache, sp, f0 and {"fy": f0["fy"], "e": f0["eq"] - f0["ia"] - f0["hyb"], "s": f0["sh"], "t": (f0["eq"] - f0["ia"] - f0["hyb"]) / f0["sh"]}, notes) if old and f0 and f0["eq"] - f0["ia"] - f0["hyb"] > 0 else []
-    return {"old": before, "name": info.get("corp_name"), "sym": sym, "ind": {"land": "KR", "tick": code, "code": info.get("induty_code")}, "unit": "원", "annual": ann, "quarters": qs, "notes": notes, "source": "DART"}
+    return {"mixed": {"recv": round(ann[-1]["recv"], 4), "rent": round(ann[-1]["rent"], 4)}, "old": before, "name": info.get("corp_name"), "sym": sym, "ind": {"land": "KR", "tick": code, "code": info.get("induty_code")}, "unit": "원", "annual": ann, "quarters": qs, "notes": notes, "source": "DART"}
 
 
 def quarter_shares(text, near, pref=False):
@@ -600,7 +606,13 @@ def usa(tick, cache, years=15, quarters=True, old=False):
     if msr: notes.append("대출 관리권(MSR)은 무형자산에서 빼지 않고 재산으로 둠")
     if guess: notes.append(f"주식 수를 가중평균으로 어림한 해: {', '.join(sorted(guess))}")
     before = [{"fy": r["fy"], "end": r["end"], "tbvps": (r["eq"] - r["ia"] - r["hyb"]) / r["sh"]} for r in before if r["sh"]]
-    return {"old": before, "name": F.get("entityName"), "sym": tick.upper(), "ind": {"land": "US", "tick": tick.upper(), "code": sub.get("sic")}, "unit": "달러", "annual": ann, "quarters": qs, "notes": notes, "source": "SEC"}
+    # 금융이나 빌려주는 장비가 섞였나: 할부금융 채권이 자산의 몇 %인지, 빌려줄 장비를 사는 돈이 설비투자의 몇 %인지. owner_earnings.py가 쓴다
+    e, v = ann[-1]["end"], lambda *t: max(((series((k,), "USD", "i").get(ann[-1]["end"]) or (0,))[0] or 0) for k in t)
+    ast = v("Assets"); a0 = "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss"
+    recv = max(v("NotesAndLoansReceivableNetCurrent") + v("NotesAndLoansReceivableNetNoncurrent"), v("NotesReceivableNet", a0), v(a0 + "Current") + v(a0 + "Noncurrent"))
+    rent = (series(("PaymentsToAcquireEquipmentOnLease",), "USD", "y").get(e) or (0,))[0] or 0
+    mixed = {"recv": round(recv / ast, 4) if ast else 0, "rent": round(rent / ann[-1]["capex"], 4) if ann[-1]["capex"] else 0}
+    return {"mixed": mixed, "old": before, "name": F.get("entityName"), "sym": tick.upper(), "ind": {"land": "US", "tick": tick.upper(), "code": sub.get("sic")}, "unit": "달러", "annual": ann, "quarters": qs, "notes": notes, "source": "SEC"}
 
 
 def load(land, tick, cache, **k):

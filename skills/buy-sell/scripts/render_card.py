@@ -184,6 +184,14 @@ def warnings(d, en):
         a, b = f"{n['ratio']*100:.0f}%", f"{n['usual']*100:.0f}%"
         out.append((f"Capital spending over the last 12 months is {a} of sales, well above the usual {b}. " + (f"If it lasts, the first buy line would be about {line}" if line else "If it lasts, no buy line can be set")) if en else
                    (f"요즘 설비투자가 매출의 {a}로 평소 {b}보다 훨씬 많아요. " + (f"이대로 계속되면 첫 매수선은 약 {line}" if line else "이대로 계속되면 매수선을 낼 수 없어요")))
+    n = d.get("mixed") or {}
+    if n.get("stop"):  # 장비를 사서 빌려주는 회사인데 그 장비의 상각비를 아직 안 뺐다
+        out.append("This company buys equipment and rents it out. Its depreciation has not been taken out yet, so these buy lines are too high" if en else "장비를 사서 빌려주는 회사예요. 그 장비의 상각비를 아직 빼지 않아 매수선이 실제보다 높아요")
+    elif n.get("split"):
+        out.append("This company buys equipment and rents it out. Depreciation on that equipment is left out of owner earnings" if en else "장비를 사서 빌려주는 회사예요. 그 장비의 상각비는 빼고 주주이익을 쟀어요")
+    if n.get("lent"):
+        v = f"{n['recv']*100:.0f}%"
+        out.append(f"Customer loans and leases are {v} of assets. Return on capital includes what lending earns, so read it with care" if en else f"할부·대출·리스로 받을 돈이 자산의 {v}예요. ROIC에 금융이 번 돈이 섞여 있어요")
     for a in d["lines"].get("alerts") or []:
         if a["kind"] == "shrink":
             v = f'{-a["change"]*100:.0f}'
@@ -562,7 +570,7 @@ if __name__ == "__main__":
     src = pathlib.Path(args[0])
     data = json.loads(src.read_text(encoding="utf-8"))
     if isinstance(data.get("growth"), str):  # tbv.py --card 나 owner_earnings.py --out 이 저장한 파일
-        o = json.loads((src.parent / data["growth"]).read_text(encoding="utf-8")); data["growth"] = o["card"]; data["now"] = o.get("now"); data["now_capex"] = o.get("now_capex")
+        o = json.loads((src.parent / data["growth"]).read_text(encoding="utf-8")); data["growth"] = o["card"]; data["now"] = o.get("now"); data["now_capex"] = o.get("now_capex"); data["mixed"] = o.get("mixed")
         if o.get("cash") and not data.get("cash"):
             data["cash"] = o["cash"]
     for key in ("lines", "signals", "rote"):
