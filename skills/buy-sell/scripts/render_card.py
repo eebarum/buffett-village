@@ -13,6 +13,9 @@ card.json:
            "ttm":{"eps":130,"oe":95,"asof":"2026-09-30"},   역DCF 회사만. 최근 12개월 한 주당 값. 마지막 해 뒤에 TTM 막대로 붙는다(성장률에는 쓰지 않는다). 사업보고서가 가장 최신이면 뺀다
            "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
  "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
+           growth.extra2(연한 주황 몫, 사업·지분 거래로 는 재산)와 growth.marks("인수"라고 적을 연도)도 tbv.py가 넣는다
+           growth는 파일 이름으로 적는 것이 기본이다: P/TBV는 tbv.py --card 파일, 역DCF는 owner_earnings.py --out 파일. rows·oe_rows·ttm·compare·cash가 함께 들어온다.
+           "extra":[[2021,101388],...],"extra_label":"..."   막대에서 주황으로 칠할 몫(재평가로 는 재산, 평소보다 크게 튄 순이익). 위 두 파일이 스스로 넣는다
  "lines":"lines.json", "signals":"signals.json",
  "rote":"rote.json",   P/TBV 회사만. 양적분석의 rote.py가 저장한 파일. 가격 칸에 참고 한 줄이 나온다. 매수선과 신호는 바뀌지 않는다
   "cycle":{"stage":"내리막","yoy":-12.5,"why":"...","signals":[["이름",true,"이유","값"]],
@@ -41,10 +44,11 @@ MODE_EN = {"P/TBV": "measured against its tangible assets (P/TBV)", "역DCF": "m
 WON = ("원", "엔", "₩", "¥")
 # price_lines.py가 내는 안내 글의 영어판
 NOTES_EN = {
+    "성장 반영선은 참고만: 가장 쌌던 달이 성장률을 잴 수 있는 때보다 앞, '쌌던 10%' 선 사용": "Growth-adjusted line is for reference only: the cheapest month came before growth could be measured, so the 'cheapest 10%' line is used",
     "기록이 8년 미만이라 3년 평균을 쓰지 못함": "Under 8 years of records, so 3-year averages were not used",
     "같은 분기의 지난 기록이 모자라 성장률은 연말 기록으로 잼": "Not enough same-quarter history, so growth uses year-end figures",
-    "성장 반영 안 함(기록 부족 또는 성장률 2% 이하): '바닥 근처' 선 사용": "No growth adjustment (short record or growth of 2% or less): the 'near the low' line is used",
-    "자사주 보정: 매수선을 '바닥 근처' 선으로 유지": "Buyback adjustment: the buy line is kept at the 'near the low' line",
+    "성장 반영 안 함(기록 부족 또는 성장률 2% 이하): '쌌던 10%' 선 사용": "No growth adjustment (short record or growth of 2% or less): the 'cheapest 10%' line is used",
+    "자사주 보정: 매수선을 '쌌던 10%' 선으로 유지": "Buyback adjustment: the buy line is kept at the 'cheapest 10%' line",
     "ROIC가 요구수익률 이하: 성장할수록 가치가 줄어드는 회사라 역DCF가 맞는지 다시 확인": "ROIC is at or below your required return, so growth destroys value: check whether reverse DCF is the right yardstick",
     "매도 1차가 '지금까지 속도' 매수선보다 낮음: 입력값과 잣대를 다시 확인": "Sell 1 is below the record-pace buy line: recheck the inputs and the yardstick",
     "한 번뿐인 이익이 연말 줄에만 있어 성장률은 연말 기록으로 잼": "The one-off gain is on the year-end row only, so growth uses year-end figures",
@@ -60,7 +64,21 @@ def language(d):
 
 
 DCF = (("지금까지 속도", "Record pace"), ("점점 식음", "Slowing down"), ("물가만큼", "Inflation only"))   # 역DCF 세 매수선의 이름
-LOW_EN = {**{f"{a} 가격": f"{b} price" for a, b in DCF}, "바닥 근처": "Near the low", "역대 최저 아래": "At a record low", "바닥 밑": "At a record low"}
+LOW_EN = {**{f"{a} 가격": f"{b} price" for a, b in DCF}, "쌌던 10% 구간": "In its cheapest 10%", "10년 최저 아래": "Under the 10-year low", "역대 최저 아래": "Under the all-time low"}
+
+
+def low_names(L, en):
+    """세 선의 이름. 기록이 10년이 안 되면 몇 년인지 적는다. 셋째 선이 둘째와 같은지는 아래 설명에 적는다."""
+    a = L.get("low_all") or {}; n = a.get("years", 10)
+    return ["Low 10%", f"{n}-yr low", "Record low"] if en else ["쌌던 10%", f"{n}년 최저", "역대 최저"]
+
+
+def low_note(L, en):
+    a = L.get("low_all") or {}; n, f, m = a.get("years", 10), a.get("from", ""), a.get("month", "")
+    ym = lambda s: f"{s[:4]}년 {int(s[5:7])}월" if s else ""
+    if en:
+        return f"Low 10% = the multiple it was at or below in 1 month out of 10 over the last {n} years · {n}-yr low = its lowest month · Record low = the lowest since {f} (hit in {m})" + (". The two lows are the same month" if a.get("same") else "")
+    return f"쌌던 10% = 최근 {n}년을 달마다 싼 순서로 세워 10달에 1달꼴로만 있던 배수 · {n}년 최저 = 그중 가장 쌌던 달 · 역대 최저 = 기록이 시작된 {ym(f)}부터 가장 쌌던 달({ym(m)})" + (f". 가장 나빴던 때가 최근 {n}년 안이라 두 선이 같다" if a.get("same") else "")
 
 
 def zone_en(z):
@@ -154,6 +172,18 @@ def rote_note(d, en):
 def warnings(d, en):
     """카드 맨 위 경고: 직접 쓴 글, 장부 경고(price_lines.py의 alerts), 사이클 겹침 경고."""
     out = [d["warning"]] if d.get("warning") else []
+    n = d.get("now")
+    if n:  # owner_earnings.py가 낸 것: 최근 이익률이 평소보다 많이 낮을 때
+        line = None if n["line"] is None else money(n["line"], d.get("currency", ""))
+        a, b = f"{n['margin']*100:.0f}%", f"{n['used']*100:.0f}%"
+        out.append((f"Net margin over the last 12 months is {a}, below the usual {b} used for the buy lines. " + (f"If {a} lasts, the first buy line would be about {line}" if line else "If it lasts, no buy line can be set")) if en else
+                   (f"최근 이익률 {a}는 매수선 계산에 쓴 평소 {b}보다 많이 낮아요. " + (f"지금 이익률이 계속되면 첫 매수선은 약 {line}" if line else "지금 이익률이 계속되면 매수선을 낼 수 없어요")))
+    n = d.get("now_capex")
+    if n:  # 최근 설비투자가 평소보다 훨씬 많을 때
+        line = None if n["line"] is None else money(n["line"], d.get("currency", ""))
+        a, b = f"{n['ratio']*100:.0f}%", f"{n['usual']*100:.0f}%"
+        out.append((f"Capital spending over the last 12 months is {a} of sales, well above the usual {b}. " + (f"If it lasts, the first buy line would be about {line}" if line else "If it lasts, no buy line can be set")) if en else
+                   (f"요즘 설비투자가 매출의 {a}로 평소 {b}보다 훨씬 많아요. " + (f"이대로 계속되면 첫 매수선은 약 {line}" if line else "이대로 계속되면 매수선을 낼 수 없어요")))
     for a in d["lines"].get("alerts") or []:
         if a["kind"] == "shrink":
             v = f'{-a["change"]*100:.0f}'
@@ -171,6 +201,16 @@ def warnings(d, en):
     return out
 
 
+def extra_part(g, rows, en):
+    """막대 위쪽을 다른 색으로 칠할 몫: 재평가로 는 재산, 평소보다 크게 튄 순이익. 숫자는 그대로 두고 보여 주기만 한다."""
+    x, z, mk = dict((g or {}).get("extra") or []), dict((g or {}).get("extra2") or []), set((g or {}).get("marks") or [])
+    m = {"tm": [("deal" if en else "인수") if y in mk else "" for y, _ in rows]} if any(y in mk for y, _ in rows) else {}
+    if not any(x.get(y) or z.get(y) for y, _ in rows):
+        return m
+    part = lambda d: [max(0, min(d.get(y) or 0, v)) if v > 0 else 0 for y, v in rows]
+    return {**m, "tx": part(x), **({"tx2": part(z)} if any(z.values()) else {}), "txN": "Orange = one-off or revalued part; light orange = gains from selling or swapping a business or stake" if en else g.get("extra_label") or "주황 = 한 번뿐이거나 다시 매긴 몫"}
+
+
 def growth_part(g, dcf, en):
     title = "① " + ((g or {}).get("label") or (("How fast have earnings per share grown?" if dcf else "How fast has tangible book per share grown?") if en else "한 주당 순이익이 얼마나 늘었나" if dcf else "한 주당 회사 재산이 얼마나 늘었나"))
     rows = sorted([y, v] for y, v in (g or {}).get("rows", []) if v is not None)
@@ -182,7 +222,7 @@ def growth_part(g, dcf, en):
     return {"oneTitle": title, "gBig": (f"{all_*100:.1f}% a year over {n} years" if en else f"{n}년 동안 연 {all_*100:.1f}%") if all_ is not None else "Growth can't be calculated" if en else "성장률 계산 불가",
             "gSub": (f"Last 5 years: {five*100:.1f}% a year" if en else f"최근 5년은 연 {five*100:.1f}%") if five is not None and n != 5 else "",
             "gNote": (g.get("note") or ("Per share, by year" if en else "연도별 한 주당 금액")),
-            "ty": [f"{y % 100:02d}" for y, _ in rows], "tv": [round(v, digit) if digit else round(v) for _, v in rows]}
+            "ty": [f"{y % 100:02d}" for y, _ in rows], "tv": [round(v, digit) if digit else round(v) for _, v in rows], **extra_part(g, rows, en)}
 
 
 def cycle_word(on, stage, en):
@@ -215,6 +255,23 @@ def main_one(stage, tag, en=False):
     up = tag[1] == "g"
     return {"골짜기 근처": (("낮은 자리에서 오르는 중", "Low, but rising"), ("낮은 자리에서 더 내리는 중", "Low and still falling")),
             "정상 근처": (("높은 자리에서 아직 오르는 중", "High and still rising"), ("높은 자리에서 꺾이는 중", "High, and turning down"))}.get(stage_ko(stage).split("(")[0], ((None,) * 2,) * 2)[not up][en]
+
+
+def boxes(four, en=False):
+    """공급 칸과 수요 칸(cycle_pick.py의 four). 공급은 늘면 빨강·줄면 초록, 수요는 반대. 3% 안이면 변화 없음. [[제목, [[이름, 표시, 색, 달]]]]"""
+    if not four:
+        return None
+    out = []
+    for key, title, up_bad in (("sup", ("공급 · 앞으로 나올 양", "Supply"), True), ("dem", ("수요 · 사 가는 양", "Demand"), False)):
+        rows = []
+        for name, pct, at, note in four.get(key) or []:
+            if isinstance(pct, (int, float)):
+                d = 0 if abs(pct) <= 3 else 1 if pct > 0 else 2
+                rows.append([name, (("변화 없음", "Flat"), ("늘어남", "Up"), ("줄어듦", "Down"))[d][en] + " " + (f"{pct:+.1f}" if abs(pct) < 10 else f"{pct:+.0f}").replace("-", "−") + "%", "n" if not d else "r" if (d == 1) == up_bad else "g", at])
+            else:
+                rows.append([name, note or ("자료 없음", "No data")[en], "n", at])
+        out.append([title[en], rows or [[("자료 없음", "No data")[en], "", "n", ""]]])
+    return out
 
 
 def also(rows, en=False, most=2):
@@ -295,8 +352,8 @@ def render(d):
          "headSub": (_("매도선 위에 있어요", "Above the sell line") if L["sell_ok"] else _("규칙상 싸다고 보는 가격 아래예요. 사라는 뜻은 아니에요", "Below the price the rules call cheap. That is not a recommendation to buy") if L["buy_ok"]
                      else _(f'규칙상 싸다고 보는 가격까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 해요', f'It would have to fall another {-L["gap_buy"]*100:.0f}% to reach the price the rules call cheap')),
          "bg": [num(v) for v in L["buy"]], "sg": [num(v) for v in L["sell"]] if L.get("sell") else None,
-         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": [x[en] for x in DCF] if dcf else ["Near the low", "Record low", "Under the low"] if en else ["바닥 근처", "역대 최저", "바닥 밑"],
-         "adj": bool(L.get("adjusted")), "bl": _("성장 반영 매수선", "growth-adjusted buy line") if L.get("adjusted") else _("매수선", "buy line") if dcf else _("바닥 근처", "near-the-low line"), **growth_part(d.get("growth"), dcf, en)}
+         "eb": num(L["buy_line"]), "es": num(L.get("sell_line")), "steps": d.get("steps"), "bn": [x[en] for x in DCF] if dcf else low_names(L, en),
+         "adj": bool(L.get("adjusted")), "bl": _("성장 반영 매수선", "growth-adjusted buy line") if L.get("adjusted") else _("매수선", "buy line") if dcf else _("쌌던 10%", "cheapest-10% line"), **growth_part(d.get("growth"), dcf, en)}
     cp = (d.get("growth") or {}).get("compare")
     oe = dict((d.get("growth") or {}).get("oe_rows") or [])
     if dcf and oe and r.get("ty"):  # 연도별 주당 주주이익 막대: 순이익 막대와 같은 해
@@ -334,9 +391,7 @@ def render(d):
         near, low, under = L["buy"]
         p, names = L["price"], r["bn"]
         k = 3 if p <= under else 2 if p <= low else 1 if p <= near else 0
-        r["pos"] = [_("아직 세 선 위", "Above all three lines"), _("바닥 근처", "Near the low"), _("지금이 역대 최저", "At a record low"), _("지금이 역대 최저", "At a record low")][k]
-        if k > 1:
-            r["bn"] = names = [names[0], _("이전 최저", "Previous low"), names[2]]
+        r["pos"] = [_("아직 세 선 위", "Above all three lines"), _("쌌던 10% 구간", "In its cheapest 10%"), _(f"{names[1]} 아래", f"Under the {names[1]}"), _("지금이 역대 최저", "At an all-time low")][k]
         r["posOk"] = k > 0 or L["buy_ok"]
         gap = lambda v: f'{(v / p - 1) * 100:.1f}%'.replace("-", "−")
         nxt = _(f'다음 선은 {names[k]} {money(L["buy"][k], cur)}, {gap(L["buy"][k])}', f'Next line: {names[k].lower()} {money(L["buy"][k], cur)}, {gap(L["buy"][k])}') if k < 3 else _("세 선을 모두 지났어요", "It has passed all three lines")
@@ -346,7 +401,9 @@ def render(d):
             r["pos"], nxt = _("성장 반영 매수선 아래", "Under the growth-adjusted line"), _("빨리 크는 회사라 매수선이 세 선보다 위에 있어요", "A fast grower, so its line sits above the three")
         r["headSub"] = nxt + _(". 어느 선에서 살지는 스스로 정해요", ". Which line to act on is your call")
         badges.pop(0)
-    notes = [(re.sub(r"성장 반영선은 참고만: 견줄 기록이 (\d+)개월뿐\(5년 미만\), '바닥 근처' 선 사용", r"Growth-adjusted line is for reference only: just \1 months to compare (under 5 years), so the 'near the low' line is used",
+    if en and L.get("cut"):
+        c = L["cut"]; L = {**L, "notes": [f"The company changed in {c['year']} ({'merger or large share issue' if '합병' in c['why'] else 'spin-off or split-up'}) and its usual multiple went from {c['before']:.2f}x to {c['after']:.2f}x, so only the {L['months']} months since are used" + (" (short record)" if L["months"] < 60 else "")] + L["notes"][1:]}
+    notes = [(re.sub(r"성장 반영선은 참고만: 견줄 기록이 (\d+)개월뿐\(5년 미만\), '쌌던 10%' 선 사용", r"Growth-adjusted line is for reference only: just \1 months to compare (under 5 years), so the 'cheapest 10%' line is used",
               re.sub(r"기록이 5년 미만이라 있는 (\d+)년으로 성장률을 잼", r"Under 5 years of records, so growth uses the \1 years available", NOTES_EN.get(x, x))) if en else x) for x in L.get("notes", [])]
     if L.get("growth_ref"):
         notes.append(_(f'참고: 성장 반영선 {money(L["growth_ref"]["buy"], cur)}', f'Reference: growth-adjusted line {money(L["growth_ref"]["buy"], cur)}'))
@@ -355,8 +412,8 @@ def render(d):
     if dcf:
         ig = L.get("implied_growth")
         r.update(req=None if ig is None else round(ig * 100, 1), rec=round(L["record_growth"] * 100, 1), sub1=_("앞으로 벌 돈으로 계산", "measured by future earnings"))
-        notes.insert(0, _("지금까지 속도 = 지금까지 큰 속도로 10년 더 크면 맞는 가격 · 점점 식음 = 그 속도가 해마다 줄어 10년째 3%가 되면 맞는 가격 · 물가만큼 = 물가(3%)만큼만 커도 맞는 가격",
-                          "Record pace = fair if it keeps growing as it has for 10 more years · Slowing down = fair if that pace fades to 3% by year 10 · Inflation only = fair even if it only grows 3% a year"))
+        notes.insert(0, _("지금까지 속도 = 지금까지 큰 속도로 5년 더 크고 그 뒤 해마다 식어 10년째 3%가 되면 맞는 가격 · 점점 식음 = 지금부터 바로 해마다 줄어 10년째 3%가 되면 맞는 가격 · 물가만큼 = 물가(3%)만큼만 커도 맞는 가격",
+                          "Record pace = fair if it grows as it has for 5 more years, then fades to 3% by year 10 · Slowing down = fair if that pace starts fading now and reaches 3% by year 10 · Inflation only = fair even if it only grows 3% a year"))
         notes.insert(0, _("위 막대 = 이익이 10년 동안 해마다 커야 하는 속도와 지금까지 큰 속도", "Bars = yearly growth today's price needs for 10 years vs. growth so far"))
     else:
         ser = L.get("series") or []
@@ -370,7 +427,9 @@ def render(d):
                  pm=[x[0] for x in ser], pv=[x[1] for x in ser], pvTxt=_(f'달마다 회사 재산의 몇 배였나 · {L["months"]}개월', f'Price as a multiple of tangible book, {L["months"]} months'))
         notes.insert(0, _(f'회사 재산 = 빚과 무형자산을 뺀 것. 한 주당 {money(L["tbvps"], cur)} ({L["tbvps_asof"][:4]}년 {int(L["tbvps_asof"][5:7])}월 말)',
                           f'Tangible book = assets minus debts and intangibles. {money(L["tbvps"], cur)} per share as of {L["tbvps_asof"]}'))
-        notes.append(_("역대 최저 = 최근 10년 중 가장 쌌던 배수(기록이 짧으면 있는 만큼) · 바닥 근처 = 역대 최저보다 10% 위 · 바닥 밑 = 역대 최저보다 10% 아래", "Record low = the lowest multiple of the last 10 years (or of the record so far) · Near the low = 10% above it · Under the low = 10% below it"))
+        notes.append(low_note(L, en))
+        if L.get("cut"):
+            c = L["cut"]; notes.append(_(f'끊지 않고 옛 기록까지 이으면 매수선은 {" · ".join(money(x, cur) for x in c["full_buy"])}', f'With the older record included, the lines would be {" · ".join(money(x, cur) for x in c["full_buy"])}'))
         if not L.get("adjusted") and not L.get("financial"):
             notes.append(_("성장 속도는 선에 넣지 않는다. 업황을 타는 회사는 불황에 가장 느려 보이기 때문이다", "Growth is left out of the lines, because a cyclical company looks slowest in a downturn"))
         if L.get("adjusted"):
@@ -396,7 +455,7 @@ def render(d):
     if c.get("stage") in STAGES:
         r.update(cyc=c["stage"], cycHead=_("지금은 ", "Now: ") + stage, cycTag=main_tag(c.get("yoy"), en), cycOne=main_one(c["stage"], main_tag(c.get("yoy"), en), en), cycMean=c.get("why", ""),
                  sigs=[[None if x[1] is None else int(bool(x[1])), x[0], x[3] if len(x) > 3 else "", x[2], cycle_word(x[1], c["stage"], en)] for x in c.get("signals", [])],
-                 cycC=cycle_chart(c.get("chart")), subs=also(c.get("also"), en), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
+                 cycC=cycle_chart(c.get("chart")), subs=also(c.get("also"), en), boxes=boxes(c.get("four"), en), cycNext=c.get("next"), cycNextT=next_title(c["stage"], en),
                  cycLines=[_("사이클은 참고예요. 매수선은 바뀌지 않아요", "The cycle is context only. It never moves the buy line")])
     elif c.get("also") and (dcf or not c.get("stage")):   # 역DCF 회사, 또는 산업 줄이 표에 없어 공통 흐름만 붙인 P/TBV 회사
         r.update(alone=True, subs=also(c["also"], en, 3), lead=lead_line(c, en), cycC=cycle_chart(c.get("chart")),
@@ -441,7 +500,7 @@ def text_en(d):
         out.append("  " + cash_note(d["cash"], True))
     out.append(f"  Cheap {ruler(L)} Expensive")
     if L["mode"] == "P/TBV":
-        out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("Near the low", "Record low", "Under the low"), L["buy"])) + f' · now: {zone_en(L["zone"])}')
+        out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(low_names(L, True), L["buy"])) + f' · now: {zone_en(L["zone"])}')
         if L.get("buyback_line"):
             out.append("  " + buyback_note(L, cur, True))
         if rote_note(d, True):
@@ -475,14 +534,14 @@ def text(d):
         out.append("  " + cash_note(d["cash"], False))
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     if L["mode"] == "P/TBV":
-        out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(("바닥 근처", "역대 최저", "바닥 밑"), L["buy"])) + f' · 지금 위치: {"지금이 역대 최저" if L["zone"] in ("역대 최저 아래", "바닥 밑") else L["zone"]}')
+        out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(low_names(L, False), L["buy"])) + f' · 지금 위치: {"지금이 역대 최저" if L["zone"] == "역대 최저 아래" else L["zone"]}')
         if L.get("buyback_line"):
             out.append("  " + buyback_note(L, cur, False))
         if rote_note(d, False):
             out.append("  " + " · ".join(f"{a} {b:.1f}%" for a, b, _m in rote_bars(d, False)) + " · " + rote_note(d, False))
     if L["mode"] == "역DCF":
         out.append("  " + " · ".join(f"{DCF[i-1][0]} {money(v, cur)}({(v / L['price'] - 1) * 100:+.0f}%)" for i, v in enumerate(L["buy"], 1)) + " · 어디서 살지는 직접 정한다")
-    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(바닥 근처)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
+    out.append(f'  {"성장 반영 매수선" if L.get("adjusted") else "가장 가까운 매수선(지금까지 속도)" if L["mode"] == "역DCF" else "매수선(쌌던 10%)"} {money(L["buy_line"], cur)}' + (f' · 매도선 {money(L["sell_line"], cur)}' if L.get("sell_line") else "")
                + ((" · 지금 이 선 아래" if L["mode"] == "역DCF" else " · 지금 매수선 아래") if L["buy_ok"] else " · 지금 매도선 위" if L["sell_ok"] else f' · {"이 선" if L["mode"] == "역DCF" else "매수선"}까지 {-L["gap_buy"]*100:.0f}% 더 내려가야 함'))
     if d.get("cycle") and (L["mode"] == "역DCF" or not d["cycle"].get("stage")):
         out += [("  영향이 가장 큰 사이클 " if i == 0 else "  같이 보는 사이클 ") + f"{a[0]}: [{a[1]}] {a[2]}" + (f" · {a[3]}" if a[3] else "") for i, a in enumerate(also(d["cycle"].get("also"), False, 3))]
@@ -502,6 +561,10 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     src = pathlib.Path(args[0])
     data = json.loads(src.read_text(encoding="utf-8"))
+    if isinstance(data.get("growth"), str):  # tbv.py --card 나 owner_earnings.py --out 이 저장한 파일
+        o = json.loads((src.parent / data["growth"]).read_text(encoding="utf-8")); data["growth"] = o["card"]; data["now"] = o.get("now"); data["now_capex"] = o.get("now_capex")
+        if o.get("cash") and not data.get("cash"):
+            data["cash"] = o["cash"]
     for key in ("lines", "signals", "rote"):
         if isinstance(data.get(key), str):
             data[key] = json.loads((src.parent / data[key]).read_text(encoding="utf-8"))

@@ -152,7 +152,7 @@ ETF분석 069500 SPY SCHD
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | 양적분석. 수익성·성장성·안전성·자본배분·가격 다섯 칸. 매수선을 정합니다 |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | 매수매도분석. 규칙상 싼 가격과 비싼 가격, 업황, 시장 분위기를 카드 한 장으로 |
 
-업종 사이클은 정해 둔 표로 봅니다: [산업 29개, 산업마다 대표 숫자 하나와 볼 곳](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
+업종 사이클은 정해 둔 표로 봅니다: [산업 30개, 산업마다 대표 숫자 하나와 볼 곳](skills/buy-sell/references/cycles.md). 찾는 산업이 없으면 한 줄 더해서 보내 주세요(Pull Request).
 
 누가 분석해도 같은 자료에서 시작하도록 볼 곳도 정해 두었습니다: [질문마다 먼저 볼 곳](skills/qualitative-analysis/references/sources.md) · [숫자마다 받는 곳](skills/quantitative-analysis/references/sources.md) · [업종 94개와 비교할 회사 고르는 순서](skills/quantitative-analysis/references/industries.md).
 

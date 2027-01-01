@@ -148,7 +148,7 @@ You can also just say `buffett village` plus a name. An ETF or a REIT gets its c
 | [`quantitative-analysis`](skills/quantitative-analysis/SKILL.md) | Five parts: profitability, growth, safety, capital allocation, price. Sets the buy line |
 | [`buy-sell`](skills/buy-sell/SKILL.md) | The rule's cheap and expensive prices, the industry cycle and the market mood on one card |
 
-The industry cycle uses a fixed table: [29 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
+The industry cycle uses a fixed table: [30 industries, one headline number each and where to find it](docs/en/buy-sell/cycles.md). Yours is missing? Add a row and open a pull request.
 
 Where to look is fixed too, so everyone starts from the same documents: [by question](docs/en/qualitative-analysis/sources.md) · [by number](docs/en/quantitative-analysis/sources.md) · [94 industries and how to choose peers](docs/en/quantitative-analysis/industries.md).
 
