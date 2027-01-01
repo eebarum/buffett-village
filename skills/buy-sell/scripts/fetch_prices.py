@@ -10,7 +10,8 @@ ALT = {"000300.SS": "510300.SS"}  # CSI300 지수 → CSI300 ETF
 
 
 def chart(sym, rng, itv):
-    u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={itv}"
+    span = f"period1={int(time.time()) - rng * 31557600}&period2={int(time.time())}" if isinstance(rng, int) else f"range={rng}"  # 숫자면 몇 년
+    u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?{span}&interval={itv}"
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
     r = json.load(urllib.request.urlopen(req, timeout=30))["chart"]["result"][0]
     q, off = r["indicators"]["quote"][0], r["meta"].get("gmtoffset", 0)
@@ -40,14 +41,18 @@ def month_end(d):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("symbol"); ap.add_argument("--market", required=True); ap.add_argument("--out", default=".")
+    ap.add_argument("symbol"); ap.add_argument("--market", required=True); ap.add_argument("--out", default="."); ap.add_argument("--twin", help="홍콩에 늦게 상장한 회사의 본토 심볼(예: 002714.SZ). 홍콩 상장 전 월말 값을 본토 주가 × 위안 환율로 채운다")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     day = lambda s: [[str(d), h, l, c] for d, h, l, c in chart(s, "1y", "1d")]
     daily = day(a.symbol)
     last = dt.date.today()
     # 아직 끝나지 않은 이번 달은 뺀다
-    monthly = {str(month_end(d)): c for d, _, _, c in chart(a.symbol, "10y", "1mo") if month_end(d) < last}
+    monthly = {str(month_end(d)): c for d, _, _, c in chart(a.symbol, 21, "1mo") if month_end(d) < last}
+    if a.twin:
+        first = min(monthly); fx = [{str(month_end(d)): c for d, _, _, c in chart(s, 21, "1mo")} for s in ("HKD=X", "CNY=X")]
+        more = {k: c * fx[0][k] / fx[1][k] for d, _, _, c in chart(a.twin, 21, "1mo") if (k := str(month_end(d))) < first and k in fx[0] and k in fx[1]}
+        monthly = {**more, **monthly}; print(f"홍콩 상장 전 {len(more)}개월은 {a.twin} 주가로 채움. 홍콩 주식은 본토보다 싸게 거래될 때가 많아 옛 배수가 높게 잡힌다")
     market = day(a.market)
     if len(market) < 100 and a.market in ALT:  # Yahoo가 지난 값을 주지 않는 지수는 그 지수를 따라가는 ETF로 대신한다
         print(a.market, "지난 값이 없어", ALT[a.market], "로 대신함")

@@ -29,5 +29,8 @@ Paths such as `references/five-forces.md` inside the rules are in the folder of 
    python3 skills/qualitative-analysis/scripts/render_quality.py --self-test
    python3 skills/quantitative-analysis/scripts/industry.py --self-test
    python3 skills/buy-sell/scripts/sales_growth.py self-test
+   python3 skills/buy-sell/scripts/price_lines.py self-test
+   python3 skills/buy-sell/scripts/filings_world.py
+   for f in tbv owner_earnings cycle_pick cycle_stage signals render_list; do python3 skills/buy-sell/scripts/$f.py --self-test; done
    ```
 3. Don't change formulas or thresholds without saying why in the pull request.

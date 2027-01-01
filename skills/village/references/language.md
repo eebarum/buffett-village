@@ -25,8 +25,8 @@ Answer in the language the user writes in. The rules in these skills are written
 | 주주이익 | owner earnings | cash left for owners after keeping the business running |
 | 매수선 / 매도선 | buy line / sell line | the price the rules call cheap / expensive |
 | 지금까지 속도 · 점점 식음 · 물가만큼 (역DCF) | Record pace · Slowing down · Inflation only (reverse DCF) | three buy lines; the user decides which one to buy at |
-| 바닥 근처 / 역대 최저 / 바닥 밑 (P/TBV만) | Near the low / Record low / Under the low (P/TBV only) | the 10-year low multiple × 1.1 / 1.0 / 0.9 |
-| 지금이 역대 최저 (지금 위치) / 이전 최저 (그 선의 이름) | At a record low / Previous low | today's multiple is lower than any in the last 10 years |
+| 쌌던 10% / 10년 최저 / 역대 최저 (P/TBV만) | Low 10% / 10-yr low / Record low (P/TBV only) | the multiple at the cheapest-10% mark of the last 10 years / the lowest month of those 10 years / the lowest month on record, back to 2008–09 where filings allow |
+| 지금이 역대 최저 (지금 위치) | At an all-time low | today's multiple is the lowest on record |
 | 성장 반영 매수선 | growth-adjusted buy line | the actual buy line for banks, insurers and brokers only |
 | 매수 N차 구간 / 매도 N차 구간 / 중간 | Buy zone N / Sell zone N / In between | |
 | 골짜기 근처 / 오르막 / 정상 근처 / 내리막 | Near the bottom / Rising / Near the top / Falling | industry cycle |

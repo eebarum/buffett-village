@@ -125,13 +125,13 @@ def judge(j):
         out["price"] = NA, [("매수선 없음", "no buy line", None)]
     else:
         near = low = None
-        if (j.get("lines") or {}).get("mode") == "P/TBV":  # 재산으로 재는 회사는 역대 최저를 지났는지로 말한다
-            near, low, _u = j["lines"]["buy"]
+        if (j.get("lines") or {}).get("mode") == "P/TBV":  # 재산으로 재는 회사는 10년 최저를 지났는지로 말한다
+            near, low, rec = j["lines"]["buy"]
         adj = (j.get("lines") or {}).get("adjusted")  # 성장 반영선은 금융사에만 있다
         cheap, close = (max(b, low or 0), max(b * 1.1, near or 0)) if adj else (low or b, near or b * 1.1)
         if low:
             out["price"] = (("싸다", "Cheap", "g") if p <= cheap else ("싼 편", "On the low side", "o") if p <= close else ("비싸다", "Expensive", "r")), [
-                ("지금이 역대 최저", "at a record low", True) if p <= low else ("성장 반영 매수선 아래", "under the growth-adjusted buy line", True) if adj and p <= b else ("바닥 근처", "near the low", None) if p <= close else ("바닥보다 위", "above the low", False)]
+                ("지금이 역대 최저", "at an all-time low", True) if p <= rec else ("10년 최저 아래", "under the 10-year low", True) if p <= low else ("성장 반영 매수선 아래", "under the growth-adjusted buy line", True) if adj and p <= b else ("쌌던 10% 구간", "in its cheapest 10%", None) if p <= close else ("쌌던 10%보다 위", "above its cheapest 10%", False)]
             return out
         out["price"] = (("싸다", "Cheap", "g") if p <= b else ("거의 제값", "Near fair", "o") if p <= b * 1.1 else ("비싸다", "Expensive", "r")), [
             ("매수선 아래", "below the buy line", True) if p <= b else ("매수선에 거의 옴", "close to the buy line", None) if p <= b * 1.1 else ("매수선 위", "above the buy line", False)]
@@ -281,7 +281,7 @@ def where(J, en):
     if L.get("sell_line") and p >= L["sell_line"]:
         return ("above the sell line" if en else "매도선 위다"), "r"
     if k:
-        n = ((f"under the {DCF[k-1][1].lower()} line" if en else f"'{DCF[k-1][0]}' 매수선 아래다") if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("near the low", "at a record low", "at a record low") if en else ("바닥 근처다", "지금이 역대 최저다", "지금이 역대 최저다"))[k - 1]
+        n = ((f"under the {DCF[k-1][1].lower()} line" if en else f"'{DCF[k-1][0]}' 매수선 아래다") if buy else "under the buy line" if en else "매수선 아래다") if dcf else (("in its cheapest 10%", "under its 10-year low", "at an all-time low") if en else ("쌌던 10% 구간이다", "10년 최저 아래다", "지금이 역대 최저다"))[k - 1]
         return n, "g" if dcf or k > 1 or p <= b else "o"
     if p <= b:
         return ("under the growth-adjusted buy line" if en else "성장 반영 매수선 아래다"), "g"
@@ -318,9 +318,8 @@ def ruler(J, en):
     s += "".join(f'<rect x="126" y="{y}" width="12" height="{238-y}" rx="6" fill="{mix(k)}"/>' for y, k in zip(ys, (18, 38, 72)))
     if es:
         s += line(34, _("매도선", "Sell line"), es, p >= es, _("넘음", "above"), "var(--r)")
-    names = [_(a, b) for a, b in DCF] if dcf else [_("바닥 근처", "Near the low"), _("역대 최저", "Record low"), _("바닥 밑", "Under the low")]
-    if not dcf and L.get("buy") and len(L["buy"]) > 1 and L.get("price") and L["price"] <= L["buy"][1]:
-        names[1] = _("이전 최저", "Previous low")
+    yrs = (L.get("low_all") or {}).get("years", 10)  # 기록이 10년이 안 되면 몇 년인지 이름에 적는다(매수매도 카드와 같다)
+    names = [_(a, b) for a, b in DCF] if dcf else [_("쌌던 10%", "Low 10%"), _(f"{yrs}년 최저", f"{yrs}-yr low"), _("역대 최저", "Record low")]
     same = next((k for k, x in enumerate(bg) if abs(b / x - 1) < .003), None)
     tag = _("성장 반영 매수선", "growth-adjusted line") if L.get("adjusted") else ""
     for k in range(3):
@@ -403,9 +402,9 @@ def render(d):
             lab, val = _("회사 값이 늘어난 만큼은 남긴 돈의", "Value added per $1 kept"), _(f"{J['dollar']:.2f}배", f"${J['dollar']:.2f}")
         elif k == "price" and J.get("price") and J.get("buy_line"):
             g, Q = J["buy_line"] / J["price"] - 1, J.get("lines") or {}
-            if Q.get("mode") == "P/TBV" and not Q.get("adjusted"):  # 세 선만 쓰는 회사는 역대 최저와 견준다
+            if Q.get("mode") == "P/TBV" and not Q.get("adjusted"):  # 세 선만 쓰는 회사는 10년 최저와 견준다
                 g = J["price"] / Q["buy"][1] - 1
-            lab, val = _("역대 최저 가격과 견주면", "Compared with the record low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 가장 가까운 매수선까지", "From today's price to the nearest buy line") if Q.get("mode") == "역DCF" else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
+            lab, val = _("10년 최저 가격과 견주면", "Compared with the 10-year low") if Q.get("mode") == "P/TBV" and not Q.get("adjusted") else _("지금 가격에서 성장 반영 매수선까지", "From today's price to the growth-adjusted buy line") if (J.get("lines") or {}).get("adjusted") else _("지금 가격에서 가장 가까운 매수선까지", "From today's price to the nearest buy line") if Q.get("mode") == "역DCF" else _("지금 가격에서 매수선까지", "From today's price to the buy line"), f"{'+' if g > 0 else '−' if g < 0 else ''}{abs(g)*100:.1f}%"
         more = _(f"{J['ret_years']}년 가운데 값은 {pc(J['ret_mid'])}. 판정은 최근 값으로 해요", f"{J['ret_years']}-year median: {pc(J['ret_mid'])}. The label uses the latest figure") if k == "profit" and val and J.get("ret_mid") is not None and (J.get("ret_years") or 0) >= 5 else ""
         return f'<div class="big"><span class="s">{lab}</span><b>{val}</b></div>' + (f'<p class="s">{more}</p>' if more else "") if val else ""
 
@@ -560,7 +559,7 @@ def self_test():
     assert [k(lines=P3, buy_line=90, price=x)["price"] for x in (89, 99, 105, 130)] == ["싸다", "싸다", "싼 편", "비싸다"] and k(lines=P3, buy_line=120, price=118)["price"] == "싸다"
     N3 = {**P3, "adjusted": False, "buy_line": 110}
     assert [k(lines=N3, buy_line=110, price=x)["price"] for x in (99, 105, 130)] == ["싸다", "싼 편", "비싸다"]
-    assert where(dict(lines=P3, price=99, buy_line=90), 0) == ("지금이 역대 최저다", "g") and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
+    assert [where(dict(lines=P3, price=x, buy_line=90), 0) for x in (99, 89)] == [("10년 최저 아래다", "g"), ("지금이 역대 최저다", "g")] and where(dict(lines=P3, price=201, buy_line=90), 0)[1] == "r"
     assert all(ruler(dict(lines={**P3, **x}, price=y, buy_line=z), e) for x in ({}, dict(sell_line=None), dict(mode="역DCF")) for y in (20, 95, 130, 900) for z in (90, 125) for e in (0, 1))
     assert all("성장 반영선" in ruler(dict(lines={**P3, "tbvps": 100}, price=y, buy_line=125), 0) for y in (20, 95, 130, 900))
     d = dict(name="Test", headline="h", lines={**P3, "price": 99}, judge=j, sections={n[0]: s for n in NAMES})
