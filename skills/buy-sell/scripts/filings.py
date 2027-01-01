@@ -330,7 +330,7 @@ def old_book(text):
             for c in map(cell, re.findall(r"<TR.*?</TR>", t, re.S | re.I)):
                 if c and "유통주식" in c[0]:
                     v = [x for x in map(val, c[1:]) if x]; sh = max(v) if v else None
-        if "무형" not in T or "자본총계" not in T: continue
+        if "무형" not in T or "자본총계" not in T or "평균잔액" in T: continue  # 은행의 자금조달 표(평균잔액·이자율)에도 두 말이 다 나온다
         u = re.search(r"단위[:：]?(십억원|백만원|천원|억원|원)", T); k = U[u.group(1)] if u else unit
         R = {}
         for c in map(cell, re.findall(r"<TR.*?</TR>", t, re.S | re.I)):
