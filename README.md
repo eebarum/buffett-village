@@ -45,7 +45,7 @@ npx skills add eebarum/buffett-village
 
 **Want more detail? Turn on the connection (optional)**
 
-It works without this. With it, Claude downloads filings and prices itself and shows ten-year records and sell lines. On claude.ai, open **Settings → Capabilities**, turn on **Allow network egress**, set **Domain allowlist** to **All domains**, and start a new chat. Without it you get a short analysis based on a few annual reports, and no ETF or REIT cards. On company accounts only an admin can change this.
+It works without this. With it, Claude downloads filings and prices itself and shows ten-year records and sell lines. On a computer, open [**Settings → Capabilities**](https://claude.ai/settings/capabilities), turn on **Allow network egress**, set **Domain allowlist** to **All domains**, and start a new chat. Without it you get a short analysis based on a few annual reports, and no ETF or REIT cards. The option may not appear on a phone. On company accounts only an admin can change it.
 
 **Getting a new version**: on claude.ai, open **Customize → Plugins**, choose **Check for updates** in the buffett-village menu (⋯), and start a new chat. From 0.22.1 on, you are told in one line when a new version is out. If you have 0.22.0 or older, check once yourself.
 

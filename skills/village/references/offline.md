@@ -2,8 +2,17 @@
 `scripts/check_net.py`가 `BLOCKED`라고 했을 때만 읽는다. **멈추거나 "간이로 할까요?"라고 묻지 않는다. 아래 안내를 한 번 보여 주고 바로 이어 간다. 카드는 똑같이 만든다.**
 
 ## 1. 한 번만 보여 주는 안내
-> 지금 Claude가 공시와 주가 사이트에 직접 접속하지 못해요. 연차보고서를 웹으로 읽어서 진행할게요. 기록이 짧고 시간이 더 걸려요.
-> 다음부터 온전히 보려면 claude.ai의 설정(Settings) → 기능(Capabilities)에서 **Allow network egress**를 켜고 **Domain allowlist**를 **All domains**로 바꾼 뒤 새 대화에서 다시 해 보세요. 회사 계정은 관리자만 바꿀 수 있어요.
+> 지금 Claude가 공시와 주가 사이트에 직접 접속하지 못해요. 연차보고서를 웹으로 읽어서 이대로 계속할게요. 기록이 짧고 시간이 더 걸려요.
+>
+> **10년 기록까지 보려면 한 번만 켜 주세요** (컴퓨터에서)
+> 1. [설정 화면 열기](https://claude.ai/settings/capabilities)
+> 2. **Allow network egress** 켜기
+> 3. 바로 밑 **Domain allowlist**를 **All domains**로 바꾸기
+> 4. 새 대화에서 다시 하기
+>
+> 휴대폰에는 이 항목이 안 보일 수 있어요. 컴퓨터에서 한 번 켜 주세요. 회사·팀 계정은 관리자만 바꿀 수 있어요.
+
+링크는 누를 수 있게 그대로 넣는다. 안내를 보여 준 뒤 답을 기다리지 않는다.
 
 All domains가 꺼려지는 사람에게는 **Additional allowed domains**에 막힌 곳만 넣어도 된다고 알린다. 미국 `data.sec.gov` `www.sec.gov` `query1.finance.yahoo.com` `query2.finance.yahoo.com`, 한국은 여기에 `dart.fss.or.kr` `opendart.fss.or.kr`.
 
