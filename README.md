@@ -43,9 +43,11 @@ https://github.com/eebarum/buffett-village
 npx skills add eebarum/buffett-village
 ```
 
-**Want more detail? Turn on the connection (optional)**
+**On the free version of Claude**, there is nothing to set up. Claude finds and reads the company's reports one by one, so you usually see about the last six years. For a longer record, say "make it ten years". That takes more time and more of your free usage. ETF and REIT cards aren't available.
 
-It works without this. With it, Claude downloads filings and prices itself and shows ten-year records and sell lines. Paste `https://claude.ai/settings/capabilities` into your browser's address bar (on a phone, tapping it opens the app, which doesn't show this option). Under **Create and edit files**, turn on internet access (network egress), set the allowed websites to all, and start a new chat. Without it you get a short analysis based on a few annual reports, and no ETF or REIT cards. On company accounts only an admin can change it.
+**On a paid plan**, turn on one setting, once.
+
+Claude then gets ten years of numbers in one go. It is faster and also shows when the stock was cheap or expensive over those ten years. Paste `https://claude.ai/settings/capabilities` into your browser's address bar (on a phone, tapping it opens the app, which doesn't show this option). Under **Create and edit files**, turn on internet access (network egress), set the allowed websites to all, and start a new chat. On company accounts only an admin can change it.
 
 **Getting a new version**: on claude.ai, open **Customize → Plugins**, choose **Check for updates** in the buffett-village menu (⋯), and start a new chat. From 0.22.1 on, you are told in one line when a new version is out. If you have 0.22.0 or older, check once yourself.
 
