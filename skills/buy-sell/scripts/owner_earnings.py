@@ -39,6 +39,21 @@ def mean(x): return sum(x) / len(x) if x else None
 def cagr(a, b, n): return (b / a) ** (1 / n) - 1 if a and b and a > 0 and b > 0 and n > 0 else None
 
 
+def left(r):
+    """실제로 남은 돈 = 영업현금흐름 − 설비·무형자산 취득 − 리스원금 − 주식보상. 영업활동에서 이미 빠진 렌탈자산 구입비는 두 번 빼지 않는다."""
+    return None if None in (r.get("cfo"), r.get("capex")) else r["cfo"] - (r["capex"] - (r.get("rent_buy") or 0)) - (r.get("lease") or 0) - (r.get("sbc") or 0)
+
+
+def cash_left(D):
+    """순이익 100 가운데 실제로 남은 돈. P/TBV 카드(tbv.py --card)도 같은 계산을 쓴다. 자료가 3년이 안 되면 None."""
+    A = [r for r in D["annual"] if r.get("rev") and r.get("ni") is not None and left(r) is not None]
+    if len(A) < 3: return None
+    t = {k: fl.ttm(D, k) for k in ("rev", "ni", "cfo", "capex", "lease", "sbc")} if D.get("quarters") else {"rev": None}
+    if t["rev"] is None: t = {**A[-1]}
+    t["rent_buy"] = A[-1].get("rent_buy"); tl, L = left(t), A[-5:]; n = sum(r["ni"] for r in L)
+    return {"years": len(L), "per100": round(sum(left(r) for r in L) / n * 100) if n > 0 else None, "last": round(tl / t["ni"] * 100) if tl is not None and t["ni"] and t["ni"] > 0 else None}
+
+
 def split(D, fin):
     """빌려주는 장비의 상각비를 뺀 기록을 만든다. 숫자를 못 찾은 해는 비운다."""
     m = {int(k): v * fin.get("unit", 1) for k, v in (fin.get("da") or {}).items() if v is not None}
@@ -107,7 +122,6 @@ def build(D, r_=.12, fin=None):
         g = cagr(W[0]["rev"], rev, n) or 0.0; src = f"매출 {W[0]['fy']}년 → 최근 12개월 {g:.1%}"; notes.append("흑자 기록이 짧거나 끊겨 성장률을 매출로 잼")
     if g <= 0: warn.append("기록 성장률이 0% 이하: 가격을 재기 전에 걸러야 하는 회사")
     # 실제로 남은 돈
-    left = lambda r: None if None in (r.get("cfo"), r.get("capex")) else r["cfo"] - (r["capex"] - (r.get("rent_buy") or 0)) - (r["lease"] or 0) - (r["sbc"] or 0)
     L = {r["fy"]: left(r) for r in W}
     oe = {r["fy"]: L[r["fy"]] / r["sh"] for r in W if L[r["fy"]] is not None}
     last5 = [r for r in W[-5:] if L[r["fy"]] is not None]; n5 = sum(r["ni"] for r in last5)
@@ -152,7 +166,7 @@ def self_test():
     D = {"name": "가", "ind": {}, "unit": "달러", "notes": [], "quarters": [], "annual": [r(y, 1000, 100) for y in range(2015, 2026)]}
     o = build(D)
     assert abs(o["c0"] - (100 + 50 - 60 - 10) / 10) < 1e-9 and o["growth"] == 0 and abs(o["roic"] - .2) < 1e-9 and not o["spike"]
-    assert o["cash"]["per100"] == 80
+    assert o["cash"]["per100"] == 80 and cash_left(D) == o["cash"]
     D["annual"][5] = r(2020, 1000, 500); o = build(D)
     assert o["spike"] == {"2020": 40} and o["c0"] == 8 and o["growth"] == 0 and o["card"]["extra"] == [[2020, 40]]
     D["annual"][5] = r(2020, 1000, -150); assert build(D)["spike"] == {"2020": -25}

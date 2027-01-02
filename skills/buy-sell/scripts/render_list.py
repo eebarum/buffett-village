@@ -9,7 +9,7 @@ data.json = {"title","date","day","badges":[[글,"gb"초록|"ob"주황|"nb"회�
 ★ 사이클은 손으로 고르지 않는다. 종목마다 ind만 넣으면 cycle_pick.py가 메인과 보조를 골라 ④를 채운다: "ind":{"land":"KR"|"US","tick":"120110","code":업종 코드(DART induty_code 또는 SEC sic),"export"?,"usd_in"?,"main"?}. 다른 나라는 "ind":{"land":"AU","tick":"GNC","pick":{"main":줄|null,"also":[[줄,"+"|"-",이유]]}}. 한 번 고른 ind는 장부 task='사이클 선택' title='<나라>:<종목>'에 저장해 두고 읽는다. stages에는 사이클 예약이 정해 둔 칸을 넣는다(있으면 그것을 쓴다). 사이클 예약이 찾아 둔 공급·수요 숫자도 "<메인 줄> 공급"·"<메인 줄> 수요": {"yoy","asof","name"}로 넣는다. ind도 cyc도 also도 없으면 사이클 칸이 빠지고 경고가 찍힌다.
 종목 하나:
  n 이름, code 또는 codeTxt 티커, icon, unit("원"·"달러"...), mkt 비교 지수, mc 시가총액 글, p 종가, mode("dcf"면 역DCF, 없으면 P/TBV), badges, headSub 한 줄 상황, warns[경고 글]
- ① oneTitle?, gBig, gSub, gNote, ty·tv 연도와 값, ov?·cmp?·cn?·ttm? (역DCF만), tx? 막대에서 주황으로 칠할 몫(tv와 같은 길이, 없으면 0)·txN? 그 뜻 한마디, tx2? 연한 주황 몫(사업·지분 거래로 는 재산), tm? 연도 밑에 적을 말("인수", 없으면 "")
+ ① oneTitle?, gBig, gSub, gNote, cash? 순이익 100 중 남은 돈(계산기가 낸 그대로, 금융사는 뺌), ty·tv 연도와 값, ov?·cmp?·cn?·ttm? (역DCF만), tx? 막대에서 주황으로 칠할 몫(tv와 같은 길이, 없으면 0)·txN? 그 뜻 한마디, tx2? 연한 주황 몫(사업·지분 거래로 는 재산), tm? 연도 밑에 적을 말("인수", 없으면 "")
  ② bg[매수 세 선, 높은 것부터: 쌌던 10% · 10년 최저 · 역대 최저], lowYears? 기록이 10년이 안 될 때 몇 년, eb 실제 매수선(없으면 bg[0]), ebName? 실제 매수선이 세 선과 다를 때 그 이름(기본 "매수선", 금융사 성장 반영선이면 "성장 반영선"), sg[매도 세 선]|null, es 실제 매도선|null, bandNote
     P/TBV: tbv, now, med, rank, pm·pv 월말 배수. 역DCF: req 지금 가격이 요구하는 성장 %, rec 회사 기록 %
     rote? {"mid":0.40,"last":0.29,"years":10} P/TBV만. quantitative-analysis의 rote.py 결과. "지금 사면 1년에 몇 %" 막대가 저절로 나온다(매수선과 판정에는 쓰지 않는다)
@@ -74,6 +74,8 @@ def fix(r):
     r["adj"] = abs(eb / r["bg"][0] - 1) >= .003
     r["bl"] = r["adjN"] = r.get("ebName") or ("매수선" if r["adj"] or dcf else r["bn"][0])
     r["codeTxt"] = r.get("codeTxt") or r.get("code") or ""
+    if r.get("cash"):  # 순이익 100 중 실제로 남은 돈(tbv.py --card나 owner_earnings.py가 낸 cash 그대로)
+        r["gNote"] = " · ".join(x for x in (r.get("gNote"), rc.cash_note(r.pop("cash"), False, not dcf)) if x)
     for k, v in (("icon", "📊"), ("unit", ""), ("mkt", "시장"), ("headSub", ""), ("gBig", "확인 불가"), ("gSub", ""), ("gNote", ""), ("bandNote", ""), ("sigTxt", ""), ("cycMean", ""), ("cycHead", "")):
         r[k] = r.get(k) or v
     if r.get("also") and not r.get("subs"):  # 직접 분석 카드와 같은 입력: [[이름, 칸, 좋음·나쁨·변화 없음, 이유, 값과 날짜, 1년 전 대비 %]]

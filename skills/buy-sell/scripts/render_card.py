@@ -12,7 +12,7 @@ card.json:
            "oe_rows":[[2016,80],...],   역DCF 회사만. 연도별 주당 주주이익(못 구한 해는 뺀다)
            "ttm":{"eps":130,"oe":95,"asof":"2026-09-30"},   역DCF 회사만. 최근 12개월 한 주당 값. 마지막 해 뒤에 TTM 막대로 붙는다(성장률에는 쓰지 않는다). 사업보고서가 가장 최신이면 뺀다
            "compare":{"net_income":[0.10,0.08],"owner_earnings":[0.07,null]}},   compare는 역DCF 회사만. 둘 다 한 주당 [10년, 최근 5년] 성장률, 못 구하면 null. 역DCF 회사의 growth.rows에는 연도별 주당순이익을 넣는다
- "cash":{"years":5,"per100":64,"last":78},   역DCF 회사만. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
+ "cash":{"years":5,"per100":64,"last":78},   금융사는 뺀다. 순이익 100 가운데 실제로 남은 돈(최근 5년 합, 최근 1년)
            growth.extra2(연한 주황 몫, 사업·지분 거래로 는 재산)와 growth.marks("인수"라고 적을 연도)도 tbv.py가 넣는다
            growth는 파일 이름으로 적는 것이 기본이다: P/TBV는 tbv.py --card 파일, 역DCF는 owner_earnings.py --out 파일. rows·oe_rows·ttm·compare·cash가 함께 들어온다.
            "extra":[[2021,101388],...],"extra_label":"..."   막대에서 주황으로 칠할 몫(재평가로 는 재산, 평소보다 크게 튄 순이익). 위 두 파일이 스스로 넣는다
@@ -104,15 +104,15 @@ def rate(rows, years):
     return (b / a) ** (1 / years) - 1 if years > 0 and a and a > 0 and b > 0 else None
 
 
-def cash_note(c, en):
+def cash_note(c, en, book=False):
     """순이익 100 가운데 실제로 남은 돈. 최근 5년이 50 아래면 경고를 붙인다. 가격선은 바꾸지 않는다."""
     if not c or c.get("per100") is None:
         return ""
     y, a, b = c.get("years", 5), round(c["per100"]), c.get("last")
     warn = "⚠ " if a < 50 else ""
     if en:
-        return f"{warn}Of every $100 of net income, ${a} was really left over the last {y} years" + (f" (${round(b)} last year)" if b is not None else "") + (". Check whether the spending raised profit" if a < 50 or (b is not None and b < 50) else "")
-    return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f" · 최근 1년 {round(b)}원" if b is not None else "") + (". 쓴 돈으로 이익이 늘었는지 확인하세요" if a < 50 or (b is not None and b < 50) else "")
+        return f"{warn}Of every $100 of net income, ${a} was really left over the last {y} years" + (f" (${round(b)} last year)" if b is not None else "") + ((". Check whether it went into equipment, or piled up as unpaid bills and inventory" if book else ". Check whether the spending raised profit") if a < 50 or (b is not None and b < 50) else "")
+    return f"{warn}순이익 100원 중 실제로 남은 돈: 최근 {y}년 {a}원" + (f" · 최근 1년 {round(b)}원" if b is not None else "") + ((". 설비에 썼는지, 못 받은 돈이나 재고로 쌓였는지 확인하세요" if book else ". 쓴 돈으로 이익이 늘었는지 확인하세요") if a < 50 or (b is not None and b < 50) else "")
 
 
 def owner_fallback(rows, oe, cp, en):
@@ -390,8 +390,8 @@ def render(d):
             r["gBig"] = _(f"10년 동안 연 {ni[0]*100:.1f}%", f"{ni[0]*100:.1f}% a year over 10 years")
         if ni[1] is not None:
             r["gSub"] = _(f"최근 5년은 연 {ni[1]*100:.1f}%", f"Last 5 years: {ni[1]*100:.1f}% a year")
-    if dcf and cash_note(d.get("cash"), en):
-        r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en)) if x)
+    if cash_note(d.get("cash"), en):
+        r["gNote"] = " · ".join(x for x in (r.get("gNote"), cash_note(d["cash"], en, not dcf)) if x)
     near = L.get("gap_sell") is not None and L["gap_sell"] < .05
     if near and not L["buy_ok"]:  # 매도선이 코앞이면 그쪽을 제목으로
         r["big"] = _("🔴 매도선 위", "🔴 Above the sell line") if L["sell_ok"] else f'+{L["gap_sell"]*100:.1f}%'
@@ -507,8 +507,8 @@ def text_en(d):
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'market cap {d["mcap"]} · ' if d.get("mcap") else "") + MODE_EN.get(L["mode"], L["mode"]) + (" · fictional example" if d.get("sample") else "")]
     out += ["⚠ " + x for x in warnings(d, True)]
     out += [f"  {a}{'' if a.endswith('?') else ':'} " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
-    if L["mode"] == "역DCF" and cash_note(d.get("cash"), True):
-        out.append("  " + cash_note(d["cash"], True))
+    if cash_note(d.get("cash"), True):
+        out.append("  " + cash_note(d["cash"], True, L["mode"] != "역DCF"))
     out.append(f"  Cheap {ruler(L)} Expensive")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(low_names(L, True), L["buy"])) + f' · now: {zone_en(L["zone"])}')
@@ -541,8 +541,8 @@ def text(d):
     out = [f'■ {d["name"]} · {money(L["price"], cur)} · ' + (f'시가총액 {d["mcap"]} · ' if d.get("mcap") else "") + f'{MODE.get(L["mode"], L["mode"])}' + (" · 가상의 예시" if d.get("sample") else "")]
     out += ["⚠ " + x for x in warnings(d, False)]
     out += [f"  {a}: " + (f"[{x[0]}] " if x else "") + b for a, b, *x in d.get("steps", [])]
-    if L["mode"] == "역DCF" and cash_note(d.get("cash"), False):
-        out.append("  " + cash_note(d["cash"], False))
+    if cash_note(d.get("cash"), False):
+        out.append("  " + cash_note(d["cash"], False, L["mode"] != "역DCF"))
     out.append("  싸다 " + ruler(L, W) + " 비싸다")
     if L["mode"] == "P/TBV":
         out.append("  " + " · ".join(f"{n} {money(v, cur)}" for n, v in zip(low_names(L, False), L["buy"])) + f' · 지금 위치: {"지금이 역대 최저" if L["zone"] == "역대 최저 아래" else L["zone"]}')

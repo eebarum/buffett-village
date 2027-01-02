@@ -17,6 +17,7 @@
 check: 사람이 봐야 하는 것(이익이 본업보다 훨씬 큰 해, 주식 수가 갑자기 바뀐 해, 재산이 0 이하인 해). 숫자는 바꾸지 않고 알리기만 한다."""
 import argparse, json, pathlib
 import filings as fl
+import owner_earnings as oe
 
 
 def one(r):
@@ -96,8 +97,10 @@ def main():
     D = fl.load(a.land, a.tick, a.cache, old=True); rows, last, check = build(D); mine = [x for x in rows if not x.get("old")]
     pathlib.Path(a.out).write_text(json.dumps(rows, ensure_ascii=False), "utf8")
     if a.card:
+        c = str(D["ind"].get("code") or "")  # 금융사는 영업현금흐름에 예금과 대출이 섞여 뜻이 없다
+        bank = c.startswith(oe.FIN.get(a.land.upper(), ("-",))) or any(w in (D["ind"].get("industry") or "") for w in ("银行", "保险", "证券", "金融"))
         ex = [[x["fy"], x["reval"]] for x in mine if "fy" in x and x.get("reval", 0) > 0]
-        pathlib.Path(a.card).write_text(json.dumps({"card": {"rows": [[x["fy"], x["tbvps"]] for x in mine if "fy" in x][-11:], "extra": ex, "extra2": [[x["fy"], x["deal"]] for x in rows if "fy" in x and x.get("deal")], "marks": [x["fy"] for x in rows if x.get("acq")],
+        pathlib.Path(a.card).write_text(json.dumps({"cash": None if bank else oe.cash_left(D), "card": {"rows": [[x["fy"], x["tbvps"]] for x in mine if "fy" in x][-11:], "extra": ex, "extra2": [[x["fy"], x["deal"]] for x in rows if "fy" in x and x.get("deal")], "marks": [x["fy"] for x in rows if x.get("acq")],
             "extra_label": " · ".join(t for t, on in (("주황 = 땅·건물 값을 다시 매겨 는 몫", ex), ("연한 주황 = 사업이나 지분을 팔거나 바꿔 는 몫", any(x.get("deal") for x in rows))) if on)}}, ensure_ascii=False), "utf8")
     print(json.dumps({"name": D["name"], "ind": D["ind"], **({"twin": D["twin"]} if D.get("twin") else {}), "last": last, "years": [(x["fy"], x["tbvps"], x.get("reval", 0)) for x in rows if "fy" in x], "check": check, "notes": D["notes"]}, ensure_ascii=False, indent=1))
 

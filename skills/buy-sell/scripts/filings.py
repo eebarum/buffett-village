@@ -179,7 +179,7 @@ def korea(code, cache, years=10, quarters=True, old=False):
     for r in ann: r["dps"] = dps.get(r["fy"], 0.0)
     qs, empty, found = [], [], []
     def body(y, near):  # 숫자 자료에 주식 수가 비어 있으면 그 분기보고서 본문에서 찾는다. 자사주를 많이 사고 태우는 회사는 앞 연말 값과 꽤 다르다
-        f = pathlib.Path(cache) / f"qsh_{y}_{cur}.json"
+        f = pathlib.Path(cache) / f"qsh_{code}_{y}_{cur}.json"
         if f.exists(): return json.loads(f.read_text())
         try: no = [x["rcept_no"] for x in api("stockTotqySttus", f"bsns_year={y}&reprt_code={cur}") + full(y, cur) if x.get("rcept_no")][0]
         except IndexError: return None
