@@ -12,13 +12,14 @@
   - 유지 투자 = 10년 투자 합계(유형+무형) − 성장 투자. 성장 투자 = (최근 5년 유형자산 ÷ 매출 평균) × 10년 동안 는 매출. 매출이 줄었으면 성장 투자 0. 0보다 작아지지 않는다. 상각비만큼 올려 잡지 않는다.
   - 기록이 10년이 안 되면 있는 해를 다 쓰고 몇 년치인지 밝힌다. 3년이 안 되면 계산하지 않는다. 5년이 안 되면 믿음이 낮다고 알린다.
   - 금융사(은행·보험·증권)에는 쓰지 않는다.
-  - ROIC = 세후 영업이익 ÷ 장사에 묶인 돈(유형·사용권·무형자산 + 매출채권 + 재고 − 매입채무, 연초와 연말 평균), 최근 5년 평균. 적자 해는 뺀다.
+  - ROIC = 세후 영업이익 ÷ 장사에 묶인 돈(유형·사용권·무형자산 + 매출채권 + 재고 + 리스채권 − 매입채무, 연초와 연말 평균), 최근 5년 평균. 적자 해는 뺀다.
   - 회사 기록 성장률 = 주당순이익 10년(처음 세 해의 가운데 값 → 마지막 세 해의 가운데 값)과 5년(5년 앞 세 해의 가운데 값 → 마지막 세 해의 가운데 값)의 평균, 10년 기록보다 높이지 않는다. 흑자가 5년이 안 되면 매출로 잰다(첫해 → 최근 12개월).
 장비를 사서 빌려주는 회사(--fin): 빌려주는 트럭·중장비의 상각비는 이익에 더해지는데 그 장비를 산 돈은 설비투자 줄에 없어 안 빠진다. 그래서 주주이익이 부푼다(파카는 첫 매수선이 약 25% 높게 나왔다).
   빌려줄 장비를 산 돈이 설비투자의 10% 이상이면(한국은 재무상태표에 따로 적은 운용리스·렌탈 자산이 유형자산의 10% 이상이어도) 가격선을 내지 않고 멈춘다. 10%는 정해 둔 값이다.
   그때는 공시에서 빌려주는 장비의 상각비(따로 없으면 그 장비를 가진 금융 부문의 상각비)를 10년치 찾아 fin.json에 넣는다: {"unit": 1000000, "da": {"2016": 537.2, …}}. 추정해서 채우지 않는다. 빠진 해는 상각비·설비투자를 재는 해에서 뺀다.
   장비가 지금만큼 유지된다고 보고, 더하는 상각비와 새로 사는 돈이 서로 지워진다고 여기는 것이다. 금융이 번 순이익은 주주 몫이므로 빼지 않는다.
-돈만 빌려주는 회사(할부·대출·리스 채권이 자산의 10% 이상): 상각비 문제가 없으므로 가격선을 그대로 내고, ROIC에 금융 이익이 섞였다는 것만 알린다. 자산 10%는 사업부를 따로 공시하는 회계기준(IFRS 8, ASC 280)의 선이다.
+자기 제품을 렌탈로 파는 회사(코웨이 등): 계약한 해에 이익을 먼저 잡고 돈은 몇 년에 걸쳐 받는다. 아직 못 받은 리스채권을 외상값처럼 장사에 묶인 돈(ROIC)에 넣는다. 안 넣으면 크는 데 드는 돈이 빠져 매수선이 높게 나온다. 렌탈자산을 산 돈을 영업활동에 적는 회사는 그 돈도 설비투자에 더한다. 한국 공시만 자동이다.
+돈만 빌려주는 회사(할부·대출 채권이 자산의 10% 이상): 상각비 문제가 없으므로 가격선을 그대로 내고, ROIC에 금융 이익이 섞였다는 것만 알린다. 자산 10%는 사업부를 따로 공시하는 회계기준(IFRS 8, ASC 280)의 선이다.
 now: 최근 12개월 순이익률이 계산에 쓴 평소 값보다 5분의 1 넘게 낮으면, 그 이익률이 계속될 때의 첫 매수선(요구수익률 12%, --r로 바꿈)도 함께 낸다. 카드 맨 위에 한 줄로 나온다. 매수선은 바꾸지 않는다. 5분의 1은 정해 둔 값이다.
 now_capex: 최근 12개월 설비투자가 매출의 몇 %인지가 10년치의 1.5배를 넘고, 그 투자가 계속되면 주주이익이 5분의 1 넘게 줄 때, 그때의 첫 매수선도 함께 낸다. 최근 유지 투자도 같은 식(투자 − 설비÷매출 × 1년 동안 는 매출)으로 잰다. 10년을 통째로 더하면 갑자기 커진 투자가 묽어지기 때문이다. 이것도 보여 주기만 한다. 1.5배와 5분의 1은 정해 둔 값이다.
 spike: 순이익률이 평소의 2배를 넘거나 평소만큼 적자로 튄 해. 계산에는 쓰지 않고, 평소를 넘은 몫(extra)을 카드에서 다른 색으로 칠하는 데만 쓴다."""
@@ -51,7 +52,8 @@ def build(D, r_=.12, fin=None):
     mx = D.get("mixed") or {}; lent, rented = mx.get("recv", 0) >= MIX, mx.get("rent", 0) >= MIX; stop = rented and not fin
     if fin: D = split(D, fin); notes.append("빌려주는 장비의 상각비를 빼고 주주이익을 잼(산 돈이 설비투자에 안 들어 있어서). 실제로 남은 돈에는 그 장비를 산 돈이 안 빠져 있다")
     elif stop: warn.append(f"빌려주는 장비가 많아 아직 못 잼(설비와 견줘 {mx['rent']:.0%}): 공시에서 그 장비의 상각비를 찾아 --fin으로 넣어야 가격선을 낸다")
-    if lent: warn.append(f"할부·대출·리스 채권이 자산의 {mx['recv']:.0%}: ROIC에 금융이 번 돈이 섞여 실제와 다를 수 있다. 가격선은 그대로 냈다" if not stop else f"할부·대출·리스 채권이 자산의 {mx['recv']:.0%}: ROIC에도 금융이 번 돈이 섞여 있다")
+    if lent: warn.append(f"할부·대출 채권이 자산의 {mx['recv']:.0%}: ROIC에 금융이 번 돈이 섞여 실제와 다를 수 있다. 가격선은 그대로 냈다" if not stop else f"할부·대출 채권이 자산의 {mx['recv']:.0%}: ROIC에도 금융이 번 돈이 섞여 있다")
+    if mx.get("lease", 0) >= MIX: warn.append(f"렌탈로 팔고 나눠 받을 돈이 자산의 {mx['lease']:.0%}: 이익이 현금보다 먼저 잡힌다. 이 돈을 장사에 묶인 돈으로 보고 쟀다")
     A = [r for r in D["annual"] if r["rev"] and r["ni"] is not None and r.get("sh")]
     A = [r for k, r in enumerate(A) if not (k == 0 and len(A) > 1 and r["rev"] < .5 * A[1]["rev"])]  # 상장·분할 첫해처럼 몇 달치뿐인 해
     all_, W = A, A[-10:]
@@ -105,10 +107,11 @@ def build(D, r_=.12, fin=None):
         g = cagr(W[0]["rev"], rev, n) or 0.0; src = f"매출 {W[0]['fy']}년 → 최근 12개월 {g:.1%}"; notes.append("흑자 기록이 짧거나 끊겨 성장률을 매출로 잼")
     if g <= 0: warn.append("기록 성장률이 0% 이하: 가격을 재기 전에 걸러야 하는 회사")
     # 실제로 남은 돈
-    left = lambda r: None if None in (r.get("cfo"), r.get("capex")) else r["cfo"] - r["capex"] - (r["lease"] or 0) - (r["sbc"] or 0)
+    left = lambda r: None if None in (r.get("cfo"), r.get("capex")) else r["cfo"] - (r["capex"] - (r.get("rent_buy") or 0)) - (r["lease"] or 0) - (r["sbc"] or 0)
     L = {r["fy"]: left(r) for r in W}
     oe = {r["fy"]: L[r["fy"]] / r["sh"] for r in W if L[r["fy"]] is not None}
     last5 = [r for r in W[-5:] if L[r["fy"]] is not None]; n5 = sum(r["ni"] for r in last5)
+    t["rent_buy"] = A[-1].get("rent_buy")  # 영업활동에서 이미 빠진 렌탈자산 구입비를 두 번 빼지 않는다
     tl = left(t)
     cash = {"years": len(last5), "per100": round(sum(L[r["fy"]] for r in last5) / n5 * 100) if n5 > 0 else None, "last": round(tl / t["ni"] * 100) if tl is not None and t["ni"] and t["ni"] > 0 else None}
     ends = lambda d: [cagr(mean([d[y] for y in k[:3]]), mean([d[y] for y in k[-3:]]), k[-2] - k[1]) if len(k := sorted(d)) >= 6 else None, cagr(mean([d[y] for y in k[-6:-4]]), mean([d[y] for y in k[-2:]]), 4) if len(k) >= 6 else None]
@@ -168,6 +171,7 @@ def self_test():
     assert w["next"] is None and w["warn"] and l["next"] == o["next"] and l["c0"] == o["c0"] and l["warn"] and not o["warn"]
     f = {"da": {str(y): 10 for y in range(2015, 2026)}}; w = build(M, fin=f); assert w["next"] and w["c0"] < o["c0"] and w["roic"] == o["roic"] and w["growth"] == o["growth"]
     del f["da"]["2020"]; assert build(M, fin=f)["capex_years"]["n"] == 9
+    R = {**G, "annual": [{**x, "capex": x["capex"] + 7, "rent_buy": 7} for x in G["annual"]]}; assert build(R)["cash"]["per100"] == build(G)["cash"]["per100"] and build(R)["c0"] < build(G)["c0"]
     print("owner_earnings tests pass")
 
 

@@ -102,7 +102,9 @@ def kr_line(L, cum):
     d["cfo"] = pick(L, CF, ("CashFlowsFromUsedInOperatingActivities",), (r"영업활동.*현금흐름",), no="창출")
     d["sbc"] = 0.0  # 한국은 주식보상을 빼지 않는다(대개 작고 공시 줄이 제각각이다)
     b = lambda i, n, no="$^": pick(L, BS, i, n, no=no) or 0.0
-    lend = [num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"금융업채권|할부금융|대출채권|카드(대출)?채권|리스채권", re.sub(r"\s", "", r["account_nm"])) and "부채" not in r["account_nm"]]
+    lend = [num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"금융업채권|할부금융|대출채권|카드(대출)?채권", re.sub(r"\s", "", r["account_nm"])) and "부채" not in r["account_nm"]]
+    les = sum(num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"리스채권", re.sub(r"\s", "", r["account_nm"])) and not re.search("부채|금융업", r["account_nm"]))
+    d["lease_recv"] = les / (pick(L, BS, ("Assets",), (r"^자산총계$",)) or float("inf"))  # 자기 제품을 렌탈로 팔고 나눠 받을 돈
     own = [num(r.get("thstrm_amount")) or 0.0 for r in L if r["sj_div"] == "BS" and re.search(r"(운용리스|렌탈|렌트|대여)자산", re.sub(r"\s", "", r["account_nm"])) and "사용권" not in r["account_nm"]]
     d["rent"] = sum(own) / (pick(L, BS, ("PropertyPlantAndEquipment", "PropertyPlantAndEquipmentIncludingRightofuseAssets"), (r"^유형자산$",)) or float("inf"))  # 빌려주는 장비가 유형자산의 몇 %인지
     buy = [ab(num(r.get("thstrm_amount"))) or 0.0 for r in L if r["sj_div"] == "CF" and re.search(r"(렌탈|렌트|운용리스)(용)?자산.*(취득|증가)", re.sub(r"\s", "", r["account_nm"])) and not re.search("감소|처분|부채", r["account_nm"])]
@@ -111,7 +113,7 @@ def kr_line(L, cum):
     d["ppe"] = pick(L, BS, ("PropertyPlantAndEquipment", "PropertyPlantAndEquipmentIncludingRightofuseAssets"), (r"^유형자산$",))
     d["ic"] = None if d["ppe"] is None else (d["ppe"] + b(("RightofuseAssets", "RightofuseAssetsThatDoNotMeetDefinitionOfInvestmentProperty"), (r"^사용권자산$",)) + ia
         + b(("TradeAndOtherCurrentReceivables", "CurrentTradeReceivables", "ShortTermTradeReceivable"), (r"^매출채권",), "장기") + b(("Inventories",), (r"^재고자산$",))
-        - b(("TradeAndOtherCurrentPayables", "CurrentTradePayables", "TradeAndOtherCurrentPayablesToTradeSuppliers", "ShortTermTradePayables"), (r"^매입채무",), "장기"))
+        - b(("TradeAndOtherCurrentPayables", "CurrentTradePayables", "TradeAndOtherCurrentPayablesToTradeSuppliers", "ShortTermTradePayables"), (r"^매입채무",), "장기") + les)  # 렌탈로 팔고 아직 못 받은 돈도 외상값처럼 장사에 묶인 돈이다
     return d
 
 
@@ -206,7 +208,7 @@ def korea(code, cache, years=10, quarters=True, old=False):
     yahoo_da(sym, cache, ann, notes)
     f0 = next((r for r in ann if r["sh"] and r["eq"] is not None), None)
     before = old_korea(corp, key, cache, sp, f0 and {"fy": f0["fy"], "e": f0["eq"] - f0["ia"] - f0["hyb"], "s": f0["sh"], "t": (f0["eq"] - f0["ia"] - f0["hyb"]) / f0["sh"]}, notes) if old and f0 and f0["eq"] - f0["ia"] - f0["hyb"] > 0 else []
-    return {"mixed": {"recv": round(ann[-1]["recv"], 4), "rent": round(ann[-1]["rent"], 4)}, "old": before, "name": info.get("corp_name"), "sym": sym, "ind": {"land": "KR", "tick": code, "code": info.get("induty_code")}, "unit": "원", "annual": ann, "quarters": qs, "notes": notes, "source": "DART"}
+    return {"mixed": {"recv": round(ann[-1]["recv"], 4), "rent": round(ann[-1]["rent"], 4), "lease": round(ann[-1]["lease_recv"], 4)}, "old": before, "name": info.get("corp_name"), "sym": sym, "ind": {"land": "KR", "tick": code, "code": info.get("induty_code")}, "unit": "원", "annual": ann, "quarters": qs, "notes": notes, "source": "DART"}
 
 
 def quarter_shares(text, near, pref=False):
@@ -252,12 +254,27 @@ def da_tables(text):
             if len(v) == 2: rows.setdefault(n, [x * unit for x in v])
         if not rows: continue
         allin = [v for n, v in rows.items() if "감가상각" in n and "무형" in n]
-        tang = [v for n, v in rows.items() if not re.search("무형|사용권|투자부동산|리스", n)]
+        tang = [v for n, v in rows.items() if not re.search("무형|사용권|리스", n) and ("투자부동산" not in n or "유형" in n)]
         if not allin and not (tang and any("무형" in n for n in rows)): continue
         tot = [max(x) for x in zip(*allin)] if allin and not (tang and any(re.match("무형", n) for n in rows)) else [sum(x) for x in zip(*(v for n, v in rows.items() if not ("감가상각" in n and "무형" in n)))]
         J = "".join(names)
-        out.append((bool(re.search("법인세비용", J) and re.search("이자수익|이자비용|금융수익|금융비용|퇴직급여", J)), bool(re.search("급여|종업원|재고|원재료", J)), tot, [sum(x) for x in zip(*tang)] if tang and not allin else None, any("사용권" in n or "리스" in n for n in rows)))
+        out.append((bool(re.search("법인세비용", J) and re.search("이자수익|이자비용|금융수익|금융비용|퇴직급여", J)), 2 if re.search("재고|원재료|상품의", J) else 1 if re.search("급여|종업원", J) else 0, tot, [sum(x) for x in zip(*tang)] if tang and not allin else None, any("사용권" in n or "리스" in n for n in rows)))
     return out
+
+
+def rent_buys(text):
+    """렌탈자산을 산 돈을 영업활동에 적은 표에서 [당기, 전기]를 읽는다. 원 단위. 연결이 먼저 나온다"""
+    unit = 1.0
+    for m in re.finditer(r"단위\s*[:：]?\s*(?:<[^>]+>|&nbsp;|\s)*(백만\s*원|천\s*원|억\s*원|원)|<TR.*?</TR>", text, re.S | re.I):
+        if m.group(1): unit = {"백만원": 1e6, "천원": 1e3, "억원": 1e8, "원": 1.0}[re.sub(r"\s", "", m.group(1))]; continue
+        row = re.sub(r"<[^>]+>|&nbsp;|\s", "", m.group(0)); u = re.search(r"단위[:：]?(백만원|천원|억원|원)", row)
+        if u: unit = {"백만원": 1e6, "천원": 1e3, "억원": 1e8, "원": 1.0}[u.group(1)]
+        if "렌탈자산" not in row: continue
+        c = [re.sub(r"&\w+;|\s", "", re.sub(r"<[^>]+>", "", x)) for x in re.findall(r"<T[DHUE]\b.*?</T[DHUE]>", m.group(0), re.S | re.I)]
+        if not c or not re.fullmatch(r"렌탈자산의?(증가|감소\(증가\)|증가\(감소\)|취득)", c[0]): continue
+        v = [abs(num(x.strip("()△-")) or 0) * unit for x in c[1:] if re.search(r"\d", x)]
+        if v: return v[:2]
+    return None
 
 
 def report_da(corp, key, cache, ann, notes):
@@ -271,9 +288,9 @@ def report_da(corp, key, cache, ann, notes):
     for y in sorted(miss, reverse=True):
         if y in left and y in no: want.append(y); left -= {y, y - 1}
     want += [y + 1 for y in left if y + 1 in no and y + 1 not in want]
-    got = {}
+    got, buys = {}, {}
     def one(y):
-        f = pathlib.Path(cache) / f"da_{no[y]}.json"
+        f = pathlib.Path(cache) / f"da4_{no[y]}.json"
         if f.exists(): return y, json.loads(f.read_text())
         for i in range(4):
             p = subprocess.run(["curl", "-sL", "-m", "120", f"https://opendart.fss.or.kr/api/document.xml?crtfc_key={key}&rcept_no={no[y]}"], capture_output=True)
@@ -288,14 +305,18 @@ def report_da(corp, key, cache, ann, notes):
         name = next((n for n in T if "_00761" in n), None) or next((n for n in T if "_" not in n), None) or next(iter(T), None)  # 연결감사보고서 → 사업보고서 본문
         r = da_tables(T[name]) if name else []
         if not r and name: r = next((x for n in T if n != name and (x := da_tables(T[n]))), [])
+        r = [r, rent_buys(T[name]) if name else None]
         f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(r)); return y, r
     def take(ys):
         with ThreadPoolExecutor(4) as e: res = dict(e.map(one, ys))
-        for y, r in sorted(res.items(), reverse=True): read(y, r)
+        for y, r in sorted(res.items(), reverse=True):
+            if r is None: continue
+            for k, v in enumerate(r[1] or []): buys.setdefault(y - k, v)
+            read(y, r[0])
     def read(y, r):
-        c = [x for x in r or [] if x[0]] or [x for x in r or [] if x[1]] or []
+        c = [x for x in r or [] if x[0]] or [x for x in r or [] if x[1] == 2] or sorted((x for x in r or [] if x[1]), key=lambda x: -x[2][0])
         if not c: return
-        b = c[0]  # 본문에는 연결이 먼저 나온다
+        b = c[0]  # 본문에는 연결이 먼저 나온다. 비용 전체 표가 없으면 가장 큰 것(판매관리비에는 상각비가 일부만 들어 있다)
         for k in (0, 1):
             if y - k in miss and b[2][k] > 0: got.setdefault(y - k, (b[2][k], b[3][k] if b[3] and (b[4] or y - k < 2019) else None))  # 2019년부터는 사용권 상각비가 따로 나와야 설비 몫을 안다
     take(want)
@@ -308,6 +329,9 @@ def report_da(corp, key, cache, ann, notes):
             if r["rev"] and not 0 < v < .7 * r["rev"]: continue  # 단위를 잘못 읽은 표
             r["da"], ok = v, ok + [r["fy"]]
             if r["dep"] is None and got[r["fy"]][1]: r["dep"] = got[r["fy"]][1]
+    hit = [r for r in ann if r["fy"] in buys and r["capex"] is not None]
+    for r in hit: r["capex"] += buys[r["fy"]]; r["rent_buy"] = buys[r["fy"]]
+    if hit: notes.append(f"영업활동에 적힌 렌탈자산 구입비를 설비투자에 더함: {hit[0]['fy']}~{hit[-1]['fy']}년 {len(hit)}개 해")
     if ok: notes.append(f"감가상각비를 사업보고서 주석에서 찾음: {min(ok)}~{max(ok)}년 {len(ok)}개 해")
 
 

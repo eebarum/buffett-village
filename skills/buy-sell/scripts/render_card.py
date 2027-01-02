@@ -191,7 +191,10 @@ def warnings(d, en):
         out.append("This company buys equipment and rents it out. Depreciation on that equipment is left out of owner earnings" if en else "장비를 사서 빌려주는 회사예요. 그 장비의 상각비는 빼고 주주이익을 쟀어요")
     if n.get("lent"):
         v = f"{n['recv']*100:.0f}%"
-        out.append(f"Customer loans and leases are {v} of assets. Return on capital includes what lending earns, so read it with care" if en else f"할부·대출·리스로 받을 돈이 자산의 {v}예요. ROIC에 금융이 번 돈이 섞여 있어요")
+        out.append(f"Customer loans are {v} of assets. Return on capital includes what lending earns, so read it with care" if en else f"할부·대출로 받을 돈이 자산의 {v}예요. ROIC에 금융이 번 돈이 섞여 있어요")
+    if n.get("lease", 0) >= .1:
+        v = f"{n['lease']*100:.0f}%"
+        out.append(f"Money still owed on rental contracts is {v} of assets. Profit is booked before the cash arrives, so that money is counted as tied up in the business" if en else f"렌탈로 팔고 나눠 받을 돈이 자산의 {v}예요. 이익이 현금보다 먼저 잡혀서, 이 돈을 장사에 묶인 돈으로 보고 쟀어요")
     for a in d["lines"].get("alerts") or []:
         if a["kind"] == "shrink":
             v = f'{-a["change"]*100:.0f}'
