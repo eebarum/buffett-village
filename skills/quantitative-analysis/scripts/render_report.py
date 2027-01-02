@@ -19,6 +19,13 @@ report.json:
    "price":47200, "buy_line":46688,       매수선은 price_lines.py 값
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "ret_mid":0.18, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null. P/TBV로 보는 회사는 ret과 ret_mid(같은 10년의 가운데 값) 모두 ROTE로 잰다. "peers":[["회사", 10년 ROTE, 최근 ROTE, 지금 배수], ...]를 넣으면 가격 칸에 견주는 표가 나온다
  "rote":"rote.json",                         P/TBV 회사만. rote.py가 저장한 파일(같은 폴더). 수익성의 대표 숫자이자 판정 숫자가 되고, 가격 칸에 "지금 사면 1년에 몇 %"가 나온다. 역DCF 회사면 무시한다
+ "figures":"fig.json",                       figures.py가 저장한 파일(같은 폴더). judge의 수익성·성장성·안전성 숫자와 industry를 채운다. 같은 이름을 judge에 손으로 적어도 이 파일이 이긴다(null인 것만 손으로 적은 값을 쓴다)
+ "alloc":"alloc.json",                       allocation.py가 저장한 파일(같은 폴더). 자본배분 칸의 dollar·inc·keep을 채우고, 번 돈을 쓴 곳 표를 붙인다
+ "check":"check.json",                       quarter_check.py가 저장한 파일(같은 폴더). 최근 분기가 평소와 크게 다를 때만 수익성 칸 맨 위에 알림이 나온다
+ "drivers":"drivers.json",                   drivers.py가 저장한 파일(같은 폴더). 3년 사이 버는 힘이 크게 변했을 때만 수익성 칸에 어디가 변했는지 나온다
+ "runway":"runway.json",                     runway.py가 저장한 파일(같은 폴더). 안전성 칸에 버티는 힘(현금, 1년 안에 갚을 빚, 나쁜 해)이 나온다. 판정에는 안 쓴다
+ "emp":"emp.json",                           employees.py가 저장한 파일(같은 폴더). 수익성 칸의 자세히에 직원 한 명당 숫자가 붙는다. 판정에는 안 쓴다
+ "acq":"acq.json",                           인수가 많은 회사만. acquisition.py가 저장한 파일(같은 폴더). 수익성 칸 끝에 '인수 성적' 그림이 붙는다. show가 false면 아무것도 안 나온다. 수익성 판정은 바꾸지 않는다
  "sections":{"profit":{"summary":"한눈에 보기 한 줄","answer":"답 한두 문장","blocks":[...]}, "growth":{}, "safety":{}, "capital":{}, "price":{}},
  "lines":"lines.json",                       price_lines.py가 저장한 파일(report.json과 같은 폴더). 마지막 칸의 세로 자와 가격 판정에 쓴다. 이것을 넣으면 judge의 price와 buy_line은 이 파일 값으로 바뀐다
  "handoff":[["어떤 자로 잴까","역DCF"]], "unknown":["..."], "method":["..."],
@@ -140,6 +147,27 @@ def judge(j):
 
 def tx(s):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(str(s)))
+
+
+def fill(d, f):
+    """figures.py의 숫자로 judge를 채운다. 바뀐 것이 있으면 [이름, 손으로 적은 값, 계산 값]으로 돌려준다."""
+    J, diff = d["judge"], []
+    for k, v in f["judge"].items():
+        if v is None and k not in ("eps_g10", "eps_g5"):
+            J.setdefault(k, None)
+            continue
+        o = J.get(k)
+        if o is not None and o != v and not (isinstance(v, (int, float)) and isinstance(o, (int, float)) and abs(o - v) <= .1 * max(abs(v), .01)):
+            diff.append([k, o, v])
+        J[k] = v
+    if f.get("industry"):
+        J["industry"] = {**(J.get("industry") or {}), **{k: v for k, v in f["industry"].items() if v is not None}}
+    if f.get("rote") and not d.get("rote") and not J.get("rote"):
+        d["rote"] = f["rote"]
+    en = d.get("lang", "ko") == "en"
+    d["unknown"] = list(d.get("unknown") or []) + [t[en] for t in f.get("tell") or []]
+    if J.get("cover") is None and not J.get("no_interest") and "cover" in (f.get("missing") or []): d["unknown"].append("Interest cover: not found in the filings" if en else "이자보상배수: 공시에서 이자를 찾지 못했어요")
+    return diff
 
 
 def sources(d, en=False):
@@ -358,12 +386,16 @@ def ruler(J, en):
     return f'<svg viewBox="0 0 384 244" style="margin:14px 0 4px">{s}</svg>'
 
 
+def merged(d):
+    """가격선 파일을 judge에 합친다. 보고서와 터미널에 찍는 판정이 같은 것을 쓰게 한다."""
+    L = d.get("lines")
+    return {**d, "judge": {**d["judge"], "lines": L, "price": L["price"], "buy_line": L["buy_line"]}} if isinstance(L, dict) and not L.get("error") else d
+
+
 def render(d):
     en = d.get("lang", "ko") == "en"
     _ = lambda ko, e: e if en else ko
-    if isinstance(d.get("lines"), dict) and not d["lines"].get("error"):
-        L = d["lines"]
-        d = {**d, "judge": {**d["judge"], "lines": L, "price": L["price"], "buy_line": L["buy_line"]}}
+    d = merged(d)
     v, secs = judge(d["judge"]), d["sections"]
     miss = [k for k, *_n in NAMES if not (secs.get(k) or {}).get("answer")]
     if miss:
@@ -506,11 +538,18 @@ def render(d):
                 + step(_("순이익(1년에 번 돈)이 얼마나 늘었나", "How much did yearly profit grow?"), n0, n1, f"{J['inc']*100:.0f}%", J["inc"] >= r, _(f"바라는 {r*100:g}%를 넘으면 통과", f"Above your {r*100:g}% passes"))
                 + f'<p class="s">{_("단위는 ", "In ")}{tx(u)}{_(". 순이익은 처음과 마지막 3년 평균이에요.", ". Profit is the average of the first and last three years.")}</p>')
 
+    def deals():
+        q = d.get("acq") or {}
+        if not q.get("show"):
+            return ""
+        from acquisition import card
+        return card(q, en)
+
     o = f'<section class="c"><h1>{tx(d["name"])} {_("양적분석", "in numbers")}</h1>{cuts(d.get("code", "") + " · " + d.get("sub", ""))}<p class="ans">{tx(d["headline"])}</p></section>'
     o += f'<section class="c"><h2>{_("한눈에 보기", "At a glance")}</h2><div class="ov">' + "".join(f'<a href="#{n[0]}"><div class="hd"><b>{name(n)}</b>{chip(n[0])}</div><p class="s">{tx(secs[n[0]].get("summary", ""))}</p></a>' for n in NAMES) + "</div></section>"
     for i, n in enumerate(NAMES, 1):
         s = secs[n[0]]
-        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}{yours() if n[0] == "price" else ""}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{safe() + room() if n[0] == "safety" else kept() if n[0] == "capital" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}</section>'
+        o += f'<section class="c" id="{n[0]}"><div class="hd"><h2>{i}. {name(n)}</h2>{chip(n[0])}</div><div class="s">{_(n[2], n[4])}</div>{big(n[0])}{why(n[0])}{yours() if n[0] == "price" else ""}<p class="txt">{tx(s["answer"])}</p>{compare(n[0])}{safe() + room() if n[0] == "safety" else kept() if n[0] == "capital" else ""}{"".join(block(b, en) for b in s.get("blocks", []))}{deals() if n[0] == "profit" else ""}</section>'
     src = lambda n, u, t: (f'<a href="{html.escape(u)}">{tx(n)}</a>' if re.match("https?://", u or "") else tx(n)) + (f" · {tx(t)}" if t else "")
     li = lambda xs: "<ul>" + "".join(f"<li>{tx(x)}</li>" for x in xs) + "</ul>"
     ind = (d["judge"].get("industry") or {}).get("name")
@@ -593,6 +632,11 @@ def self_test():
     assert k(**{**j, "ret_mid": .05, "ret_years": 10})["profit"] == k()["profit"] and "가운데 값은 5.0%" in render({**d, "lines": None, "judge": {**j, "ret_mid": .05, "ret_years": 10}})
     assert "내 돈으로 1년에" not in render({**pt, "lines": {**P3, "mode": "역DCF", "price": 99}}) and "내 돈으로 1년에" not in render(d)
     assert "가운데 값</span>" not in render({**pt, "judge": {**j, "rote": {**q, "mid": None}}})
+    u = dict(judge=dict(ret=.05, cover=None, eps_g5=.06)); z = fill(u, dict(judge=dict(ret=.2, cover=3, eps_g5=None, borrow=None), industry=dict(name="P", ret=.1, cover=None), rote=dict(mid=.1, last=.1)))
+    assert z == [["ret", .05, .2], ["eps_g5", .06, None]] and u["judge"]["cover"] == 3 and u["judge"]["eps_g5"] is None and u["judge"]["industry"] == dict(name="P", ret=.1) and u["rote"]["mid"] == .1
+    A = dict(show=True, r=.12, years=[2020, 2021, 2022, 2023], inc=[10.0, 11.0, 12.0, 13.0], core=None, deals=[dict(fy=2021, amount=3.0, cash=True, name="", what="", src="")], impaired=0, verdict="bad", reason=None, m3=5.0, prev=None, core3=None, core_prev=None, core_down=None, warn=["impair"], cur=["달러", "$"])
+    assert "인수 성적" in render({**d, "acq": A}) and "인수 성적" not in render({**d, "acq": dict(show=False)}) and "인수 성적" not in render(d)
+    x = render({**d, "acq": A, "lang": "en"}); assert "acquisitions" in x and not re.search("[가-힣]", re.sub(r"<style>.*?</style>", "", x, flags=re.S))
     print("tests pass")
 
 
@@ -611,10 +655,52 @@ if __name__ == "__main__":
             d["lines"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["lines"]), encoding="utf-8"))
             if not d["lines"].get("error"):
                 d["judge"].update(lines=d["lines"], price=d["lines"]["price"], buy_line=d["lines"]["buy_line"])
+        if isinstance(d.get("figures"), str):
+            f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["figures"]), encoding="utf-8"))
+            for k, o, v in fill(d, f):
+                print(f"알림: {k}는 손으로 적은 {o} 대신 계산기 값 {v}를 썼다", file=sys.stderr)
+            if f.get("missing"):
+                print("알림: 공시에서 못 읽은 숫자 " + ", ".join(f["missing"]), file=sys.stderr)
         q = d.pop("rote", None)
         if isinstance(q, str):
             q = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), q), encoding="utf-8"))
         if q:
             d["judge"]["rote"] = q
-        open(a.out, "w", encoding="utf-8").write(render(d))
-        print(json.dumps({k: v[0][0] for k, v in judge(d["judge"]).items()}, ensure_ascii=False)); print(a.out)
+            if q.get("industry") and not (d["judge"].get("industry") or {}).get("ret_mid"): d["judge"]["industry"] = {**{k: v for k, v in q["industry"].items() if k != "peers"}, **(d["judge"].get("industry") or {})}
+        if isinstance(d.get("alloc"), str):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import allocation
+            f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["alloc"]), encoding="utf-8")); j, b = allocation.for_report(f, d.get("lang", "ko") == "en")
+            for k in ("dollar", "inc"):
+                o, v = d["judge"].get(k), j[k]
+                if o is not None and (v is None or abs(o - v) > .1 * max(abs(v), .01)):
+                    print(f"알림: {k}는 손으로 적은 {o} 대신 계산기 값 {v}를 썼다", file=sys.stderr)
+            d["judge"].update(j)
+            if d["sections"].get("capital"): d["sections"]["capital"]["blocks"] = b + (d["sections"]["capital"].get("blocks") or [])
+            if f.get("missing"): print("알림: 자본배분에서 못 읽은 숫자 " + ", ".join(f["missing"]), file=sys.stderr)
+        if isinstance(d.get("check"), str):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import quarter_check
+            f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["check"]), encoding="utf-8")); en = d.get("lang", "ko") == "en"
+            if d["sections"].get("profit"): d["sections"]["profit"]["blocks"] = quarter_check.blocks(f, en) + (d["sections"]["profit"].get("blocks") or [])
+            for x in f["alerts"]:
+                d["sources"] = list(d.get("sources") or []) + [[("Unusual quarter" if en else "이상한 분기 이유")] + list(y) for y in ((x.get("why") or {}).get("src") or [])]
+                if not x.get("why"): print(f"알림: 이상한 분기의 이유({x['key']})가 비어 있다. 분기보고서와 인터넷에서 찾아 --why로 넣는다", file=sys.stderr)
+        for k, sec in (("drivers", "profit"), ("runway", "safety")):
+            if isinstance(d.get(k), str) and d["sections"].get(sec):
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import drivers, runway
+                f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d[k]), encoding="utf-8")); en = d.get("lang", "ko") == "en"
+                b = drivers.blocks(f, (d["judge"].get("lines") or {}).get("mode") == "P/TBV", en) if k == "drivers" else runway.blocks(f, en)
+                old = d["sections"][sec].get("blocks") or []; at = sum(x.get("t") == "box" for x in old[:3]) if k == "drivers" else 0
+                d["sections"][sec]["blocks"] = old[:at] + b + old[at:]
+        if isinstance(d.get("emp"), str):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import employees
+            f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["emp"]), encoding="utf-8"))
+            if d["sections"].get("profit"): d["sections"]["profit"]["blocks"] = (d["sections"]["profit"].get("blocks") or []) + employees.blocks(f, d.get("lang", "ko") == "en")
+        if isinstance(d.get("acq"), str):
+            d["acq"] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), d["acq"]), encoding="utf-8"))
+        page = render(d)
+        open(a.out, "w", encoding="utf-8").write(page)
+        print(json.dumps({k: v[0][0] for k, v in judge(merged(d)["judge"]).items()}, ensure_ascii=False)); print(a.out)

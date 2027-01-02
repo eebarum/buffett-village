@@ -34,7 +34,7 @@ Date and price, latest ROE and 10-year trend, NOPAT, ROIC and return on net tang
 ## Required analysis
 ### 1. ROE, ROIC, net tangible operating capital, ROIIC
 - ROE (10 years): annual net income attributable to owners ÷ average of opening and closing equity attributable to owners.
-- **For companies measured by P/TBV, ROTE is the headline number.** ROTE (return on tangible book) = net income attributable to owners ÷ average of opening and closing tangible book. Run `python3 scripts/rote.py rote_in.json --out rote.json` for ten years (eleven year-ends) and the last 12 months, and put the file name in `rote` in report.json. The price is measured against tangible book, so earning power uses the same base. **ROTE also drives the label and the industry comparison, and ROE and ROIC are left out of these reports.** Two numbers side by side only confuse. If heavy borrowing is what lifts ROTE, the Safety part (interest cover, debt) shows it. Industry values (`industry.ret`, `ret_mid`) must be ROTE too. Companies valued by reverse DCF keep ROE and ROIC.
+- **For companies measured by P/TBV, ROTE is the headline number.** ROTE (return on tangible book) = net income attributable to owners ÷ average of opening and closing tangible book. `python3 scripts/rote.py US WFC --peers JPM,BAC --out rote.json` reads the filings and gives ten years, the last 12 months and the peers (US, Korea, Hong Kong and mainland China, including banks, insurers and brokers; for other countries fill in `rote_in.json`; for non-financial companies `figures.py` already gives the same number). Put the file name in `rote` in report.json. The price is measured against tangible book, so earning power uses the same base. **ROTE also drives the label and the industry comparison, and ROE and ROIC are left out of these reports.** Two numbers side by side only confuse. If heavy borrowing is what lifts ROTE, the Safety part (interest cover, debt) shows it. Industry values (`industry.ret`, `ret_mid`) must be ROTE too. Companies valued by reverse DCF keep ROE and ROIC.
 - NOPAT (operating profit after tax), ROIC, return on net tangible operating capital: use the same treatment of leases and of operating and non-operating assets. Details in `references/formulas-and-quality.md`.
 - **5-year ROIIC** = [latest final annual NOPAT (Y5) − NOPAT five years earlier (Y0)] ÷ [year-end operating invested capital IC(Y5) − IC(Y0)]. It links six reported year-ends. ROIC uses average opening and closing IC.
 - If ΔIC ≤ 0 or very small, don't read ROIIC as a return on new investment. If the window is shortened, to 3 years for example, state the period honestly.
@@ -42,6 +42,8 @@ Date and price, latest ROE and 10-year trend, NOPAT, ROIC and return on net tang
 - Give ROIC−WACC only with actual inputs and reasoning for WACC. Don't use the 12% required return as WACC.
 
 ### 1-1. Why ROE or ROIC changed: DuPont
+- **`python3 scripts/drivers.py US KO --out drivers.json` makes the split** (US, Korea, Hong Kong, mainland China; not for financial companies; add `--book` for companies measured by P/TBV). Put `"drivers":"drivers.json"` in report.json. It appears in the profitability part only if the return moved by 3 points or more and by a tenth of its old value.
+- The script finds **where** it changed (margin, capital tied up, plant, acquisitions). Look up **why** in the annual report and online, and write one line. If nothing is found, say "no reason found". Below is the background and what to add.
 - **Run only if** ROE or ROIC moved **3 points or more** against three years earlier. Otherwise skip it and keep the report short.
 - **ROIC first, then ROE**:
   - ROIC = after-tax operating margin (NOPAT ÷ sales) × capital turnover (sales ÷ average operating invested capital). Invested capital is defined as in 1 and 6-1 (excluding excess cash).
@@ -53,6 +55,16 @@ Date and price, latest ROE and 10-year trend, NOPAT, ROIC and return on net tang
 - If ROE **rose only through leverage**, mark it `low-quality improvement`. Separate the effect of equity shrinking through cancelled shares.
 - **Output**: one line such as `ROE 15→10%: mainly turnover↓ (inventory, plant) 70%, margin↓ 30%`. Detailed table `year | margin | turnover | leverage | ROE | ROIC` (3 to 10 years).
 - Not used for financial companies (section 17).
+
+### 1-1-1. How its acquisitions did (serial acquirers only)
+What does the company earn in a year once the money spent on buying companies is counted? This follows Buffett's habit of separating the business's return from the buyer's return.
+- **`python3 scripts/acquisition.py US APH --out acq.json`** (KR needs the `DART_KEY` environment variable; HK and CN work too). Don't calculate by hand. It uses `filings.py` from `buy-sell`, so both skills must be installed.
+- If it says there is no card, stop there. Financial companies, other countries and companies without large deals get none.
+- If there is a card, put `"acq":"acq.json"` in report.json. If the user asked only about acquisitions, send the card alone with `--html acq.html`.
+- **Look up the names of the companies it bought** for the years the script lists, in the acquisitions note of the annual report. Put them in `deals.json` and run again with `--deals`. Leave blank what you can't find. Deals paid in shares don't appear in the cash flow statement, so put the full price in `amount`.
+- **Written-off goodwill** is added back automatically for the US and Korea. If the script warns that it couldn't be verified, find the yearly impairment in the filings and put it in `impair`, or leave the warning in place.
+- **Reading it**: compare the 3-year average return including deal costs with the required return. Don't judge by the gap between the two lines; it also widens when the business improves.
+- This is the whole company's record, so a failed deal can hide inside a large business. **The profitability label and the buy lines don't change.**
 
 ### 2. 5-year owner earnings waterfall
 Each year: `net income attributable to owners + attributable depreciation and amortization + verified net non-cash adjustments − **all cash capex, tangible and intangible** − increase in operating working capital − actual lease principal repaid ± verified cash adjustments`.
@@ -108,6 +120,11 @@ Retained earnings for a year = `attributable net income − parent's cash divide
 - Financial companies don't use 6-1. Their price is judged only by the three P/TBV lines and the growth-adjusted line.
 
 ### 7. Latest results and differences
+- **Run `python3 scripts/quarter_check.py US KO --out check.json` first** (US, Korea, Hong Kong, mainland China; not for financial companies). It flags a latest quarter whose cost of sales, selling and admin costs, operating margin or non-operating result is far from normal. Put `"check":"check.json"` in report.json.
+- **When it flags something, always look for the reason**: first the notes to the quarterly report, then a web search for company + quarter + results + the item. If a company release and an article that strips out one-offs disagree, check both and use the one that matches the filing.
+- Enter the reason and who said it with `--why why.json`. If none is found, leave it empty. Never present a guess as the reason.
+- If it is a one-off, show last-12-month ROIC without it next to the reported figure. The label and the buy lines don't change.
+- No flag doesn't mean nothing is wrong: slow changes over many quarters aren't caught.
 Latest single quarter or clearly marked year-to-date: sales, operating profit and attributable net income year on year and quarter on quarter, operating margin and change (points), CFO, CFI, CFF, capex, cash and important assets and debts. The three statements are a **short supporting table after the key summary**.
 If operating profit and net income move apart, explain it with **actual amounts** from the notes: financial results, other gains and losses, equity method, tax, non-controlling interests. If they can't be found, don't guess the cause. Never present analysts' forecasts as reported results.
 
@@ -132,6 +149,8 @@ Five years is the minimum window, ten if possible. Don't mix TTM, annual growth 
 - Separate structural from temporary causes of falling cost ratios (unit cost, utilization, price, currency, mix, less promotion, reclassification, capitalized R&D, deferred costs, one-offs). Forecasts beyond the margins of rivals or segments need concrete evidence. Never assume ratios fall forever. Check that costs add up to operating profit and that R&D isn't counted twice.
 
 ### 12-1. Productivity and pay per employee
+- **`python3 scripts/employees.py US KO --out emp.json` reads and calculates this** (US filings rarely give total pay, so only sales and operating profit per employee; Hong Kong and mainland China read annual reports, which takes a few minutes). Put `"emp":"emp.json"` in report.json. Not used for labels or buy lines. For years it lists as missing, find the number and use `--hand`.
+- The script can't verify outsourcing, acquisitions or split-offs; add those from the filings.
 - Look **only at the company's own trend**. Don't compare with other companies or industries, where units differ.
 - Ten years, or as many as the company has (state the number). Don't shorten it because one source gives only a few years.
 - Data: number of employees (permanent + fixed-term), total yearly pay and average pay from the annual report's employee table (A). In Korean filings this table is on a **stand-alone basis**, so use **stand-alone** sales and operating profit too, and don't mix them with consolidated figures. For pure holding companies whose stand-alone results mean little, write `doesn't apply`.
@@ -152,6 +171,9 @@ Five years is the minimum window, ten if possible. Don't mix TTM, annual growth 
 - Financial companies use net income attributable to owners instead of operating profit.
 
 ### 13. Cash generation and excess cash
+- **`python3 scripts/runway.py US KO --out runway.json` measures staying power** (US, Korea, Hong Kong, mainland China; not for financial companies): cash on hand − debt due within a year + the cash flow of its worst year in the last ten. Put `"runway":"runway.json"` in report.json and it appears in the safety part. Don't repeat the numbers in text. Labels and buy lines don't change.
+- If the script asks you to check "other financial assets" (Korean companies), find how much of it is time deposits in the notes and enter the cash with `--hand`. Leave out loans and security deposits.
+- If a company comes up short, look up when its debt falls due and its unused credit lines, and add one line. The script doesn't count credit lines.
 - CFO ÷ operating profit, CFO ÷ net income, FCF ÷ operating profit, and 5-year totals of CFO and FCF side by side. If operating profit ≤ 0, not meaningful. `FCF = CFO − total cash capex` is a reference and doesn't replace owner earnings.
 - Split the build-up of cash into operations, investing, borrowing, share issues and currency.
 - Available cash = cash and equivalents + verified liquid short-term investments − restricted, pledged, regulated or operationally locked amounts. Consider tax and transfer limits on overseas cash.
@@ -181,7 +203,10 @@ Judge in this order whether business growth turned into shareholder returns and,
 - **Reading**: `2 is good + 3 market cap doesn't reflect it` → a possibly good company stuck at a discount (starting or raising payouts is the catalyst) / `2 is poor` → a business problem, may be a trap even at low P/B / `P/B falling while shares are cancelled and OE per share grows` → value per share building up. No buy or sell conclusion.
 
 ### 16-1. Why is it cheap? Rough patch or trap (gate before buy-sell)
-If the price looks cheap, fill this in before looking at when to buy. Calculate with `scripts/capital_allocation.py`.
+If the price looks cheap, fill this in before looking at when to buy. **`python3 scripts/allocation.py US KO --out alloc.json` reads net income, dividends, buybacks and market value and does the calculation** (US, Korea, Hong Kong, mainland China, financial companies too). Put `"alloc":"alloc.json"` in report.json and the capital allocation part is filled in. Don't make up numbers by hand.
+- If `missing` lists a year, find that number in the filings and enter it with `--hand`. If it can't be found, give no label.
+- If `notes` asks you to check dividends, compare with the reported total. When a company hands its shares in another company to shareholders, add that amount to `dividends` with `--hand`.
+- For other countries, enter the numbers in `scripts/capital_allocation.py` yourself.
 - **Retained earnings (for this gate only)** = Σ (net income − cash dividends − net buybacks). This differs from section 3, which subtracts dividends only. Don't mix them.
 - **One-dollar test** = increase in market cap ÷ retained earnings. 1 or more passes.
 - **Incremental ROE** = increase in net income ÷ retained earnings. r or more passes. What matters is whether it is **above r**, not whether it fell from the past ROE (with r at 12%, 30% → 15% passes and 7% fails). For cyclical companies or a rough patch, use 3-year averages at both ends and also give the figure before averaging.
@@ -233,6 +258,9 @@ Assume the reader has just started investing and is seeing financial statements 
 | Capital allocation | one-dollar test and incremental ROE (use only the definition of retained earnings in 16-1). Put the `keep` printed by `capital_allocation.py` into `judge.keep` to draw money kept → market value and profit bars → result, money spent on dividends, buybacks and investment | share count, owners and insider trades |
 | Price | buy and sell lines and distance from today, for P/TBV companies what your money earns a year at today's price (ROTE ÷ today's multiple; the script draws it as bars at the top when `rote` is given, plus a table of rivals when `industry.peers` is given. **It never sets the buy line or the label, isn't held against the required return, and is compared only within the same industry**), required growth against the record, trap check (16 and 16-1 merged), 5-year range of P/E and P/TBV (reference only, not in the verdict) | table with other required returns |
 - The script decides verdicts from the `judge` numbers. Don't change them by hand. Profitability, growth and safety use two tests: a **fixed line** (required return; 3% inflation; interest coverage in the worst of the past 10 years, with no losses in 10 years) and the **industry** (ROIC, 5-year sales growth, interest coverage and share of borrowed money). Both met is `Good`, one is `Mixed`, neither is `Weak`, and what was met is shown under the verdict. Debt and current ratios differ too much by industry, so only the numbers are shown.
+- **Don't make the profitability, growth and safety numbers in `judge` by hand.** Run `python3 scripts/figures.py US KO --peers PEP,KDP --label "2 US beverage companies" --out fig.json` and put `"figures":"fig.json"` in report.json (`--book` for companies measured by P/TBV; US, Korea, Hong Kong, mainland China). Hong Kong and China figures come from a service that copies the filings, so compare with the originals before a big decision. Calculate other countries by the rules below; use section 17 for financial companies.
+  - Choose the peers first, in the order given in `references/industries.md`. Don't change them after seeing the result.
+  - Find only the numbers listed in `missing` and enter them with `--hand hand.json`. If they can't be found, leave them empty and say so under "not known yet".
 - **Profitability is judged over a different period depending on the yardstick.** Companies measured by P/TBV are cyclical and one year is mostly luck, so use the **10-year median ROTE** (`mid` in `rote.json`) and measure rivals over the **same ten years, the same way** (`industry.ret_mid`). The last 12 months appear alongside, and the script adds a warning when they fall below half the usual rate. With under five years of records, use the latest figure. Companies valued by reverse DCF are judged on the **latest figure**, because a fading edge has to show, with the 10-year median for reference. If fiscal years end at different times, line them up with the last 12 months.
 - **Safety is compared twice.** ① Its own worst year: excluding now, find the year of the past 10 with the lowest interest coverage (`cover_worst`) and the year with the highest share of borrowed money (`borrow_worst`). Check that coverage was above `cover_floor` even then, and if things are worse now than in that year, report it as a warning. This shows risk that hits the whole industry. ② The same industry: compare today's values with rivals. This shows a company that is risky within its industry. If 10 years aren't available, use what exists and say how many.
 - `cover_floor` is **4 for every industry**. If coverage fell below 4 in the worst year, write `caution`. Graham's "poorest year" standard for corporate bonds (before tax, 7 years; *The Intelligent Investor*, chapter 11) was 5 for industrials, 4 for retail and railroads and 3 for utilities; this uses the middle value and extends it to 10 years. Differences between industries are covered by comparison ②.

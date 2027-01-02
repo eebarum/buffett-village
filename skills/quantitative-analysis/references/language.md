@@ -28,6 +28,12 @@ Answer in the language the user writes in. The rules in these skills are written
 | 골짜기 근처 / 오르막 / 정상 근처 / 내리막 | Near the bottom / Rising / Near the top / Falling | industry cycle |
 | 1달러 테스트 | one-dollar test | did each dollar kept create more than a dollar of value? |
 | 순유형자산 수익률(ROTE) | return on tangible book (ROTE) | what $100 of tangible assets, after debts, earns in a year |
+| 인수 성적 / 인수 포함 수익률 / 본업 수익률 | How its acquisitions did / Return incl. deal costs / Business only | what it earns with and without the price paid for the companies it bought |
+| 번 돈을 쓴 곳 / 판정이 흔들려요 | Where the money went / This label is not steady | uses of cash, and a label that flips when the period moves by a year |
+| 직원 한 명당 | Per employee | sales, operating profit and pay divided by average headcount |
+| 버티는 힘 | Staying power | cash left after repaying debt due within a year and one more bad year |
+| 어디가 변했나 | What changed | margin or capital: which part moved the return |
+| 평소와 다른 분기 | An unusual quarter | a cost or margin far outside its own recent range |
 | 증분 ROE | return on new money (incremental ROE) | what newly kept profit earns |
 | 확인됨 / 일부만 확인 / 아직 모름 / 반대 증거 있음 | Confirmed / Partly confirmed / Not known yet / Evidence against | |
 | 보임 / 안 보임 | Visible / Not visible | does the edge show up in the numbers? |

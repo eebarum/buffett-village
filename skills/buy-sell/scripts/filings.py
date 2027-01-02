@@ -491,6 +491,11 @@ def from_reports(cik, sub, cache, ua, need):
 OLD_CIK = {"XOM": 34088, "SYY": 96021}
 
 
+def fiscal(end):
+    """결산일이 어느 해 것인가. 1월이나 2월 첫 주에 끝나면 앞해다(홈디포·로우스·타겟은 해마다 1월 말~2월 초로 날짜가 바뀐다)."""
+    return int(end[:4]) - (end[5:7] == "01" or end[5:7] == "02" and int(end[8:]) < 8)
+
+
 def usa(tick, cache, years=15, quarters=True, old=False):
     ua = os.environ.get("SEC_UA", "buffett-village research contact@example.com")
     m = json.loads(get("https://www.sec.gov/files/company_tickers.json", cache, ua))
@@ -530,6 +535,11 @@ def usa(tick, cache, years=15, quarters=True, old=False):
     fye = sorted({x["end"] for t in TAG["ni"] for x in rows(t) if x.get("form", "").startswith("10-K") and "start" in x and 350 <= days(x) <= 380})
     last_k = fye[-1]
     Y, C, I = ({k: series(v, "USD", z) for k, v in TAG.items() if (k in STOCK) == (z == "i")} for z in "yci")
+    far = lambda a, b: (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+    for a, b in list(zip(fye, fye[1:])):  # 중간 몇 해만 순이익을 '보통주 순이익' 이름표로 적은 회사(타겟 2012~2019년): 빠진 해만 그것으로 채운다
+        if far(a, b) > 380 and (add := sorted(e for e in Y["nic"] if far(a, e) > 340 and far(e, b) > 340)):
+            fye = sorted({*fye, *add}); Y["ni"].update({e: Y["nic"][e] for e in add if e not in Y["ni"]}); C["ni"].update({k: v for k, v in C["nic"].items() if a < k[0] < b and k not in C["ni"]})
+            notes.append(f"{fiscal(add[0])}~{fiscal(add[-1])}년 순이익은 보통주 순이익 줄에서 읽음")
     PY, PC = ({k: series(v, "USD/shares", z) for k, v in PS.items()} for z in "yc")
     shI, wsh = series(("CommonStockSharesOutstanding",), "shares", "i"), series(("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"), "shares", "y")
     dei = {x["end"]: (x["val"], x["filed"]) for x in ((F["facts"].get("dei") or {}).get("EntityCommonStockSharesOutstanding") or {}).get("units", {}).get("shares", [])}
@@ -551,10 +561,10 @@ def usa(tick, cache, years=15, quarters=True, old=False):
         cand = [fl("da"), fl("da2"), fl("da3"), None if fl("dep") is None else fl("dep") + (fl("am") or 0)]
         da = max((x for x in cand if x is not None), default=None)  # 일부만 적은 줄이 섞여 있어 가장 큰 것이 전체다
         cp = fl("capex_p"); ni = fl("ni"); pc = fl("nic")
-        d = {"end": end, "fy": int(end[:4]) - (1 if end[5:7] == "01" else 0), "ni_all": ni, "noix": s["ix"] is None and s["igw"] is None, "eq": eq, "ia": ia, "hyb": s["hyb"] or 0.0, "pref": 0.0, "reval": 0.0, "gw": s["gw"], "deal": max(fl("stop") or 0, .78 * (fl("sold") or 0), 0.0), "bargain": max(fl("bargain") or 0, 0.0), "rev": fl("rev"), "ni": pc if pc is not None and ni and 0 < ni - pc < abs(ni) * .5 else ni,
+        d = {"end": end, "fy": fiscal(end), "ni_all": ni, "noix": s["ix"] is None and s["igw"] is None, "eq": eq, "ia": ia, "hyb": s["hyb"] or 0.0, "pref": 0.0, "reval": 0.0, "gw": s["gw"], "deal": max(fl("stop") or 0, .78 * (fl("sold") or 0), 0.0), "bargain": max(fl("bargain") or 0, 0.0), "rev": fl("rev"), "ni": pc if pc is not None and ni and 0 < ni - pc < abs(ni) * .5 else ni,
              "op": fl("op") if fl("op") is not None else fl("pbt"), "pbt": fl("pbt"), "tax": fl("tax"), "da": da, "dep": fl("dep"), "capex_p": cp, "capex": None if cp is None else cp + (fl("capex_i") or 0),
              "lease": fl("lease") or 0.0, "cfo": fl("cfo"), "sbc": fl("sbc") or 0.0, "ppe": s["ppe"], "sh": sh, "eps": ps("eps"), "dps": ps("dps") or 0.0}
-        d["ic"] = None if s["ppe"] is None else s["ppe"] + (s["rou"] or 0) + ia + (s["ar"] or 0) + (s["inv"] or 0) - (s["ap"] or 0)
+        d["ap"] = s["ap"]; d["ic"] = None if s["ppe"] is None else s["ppe"] + (s["rou"] or 0) + ia + (s["ar"] or 0) + (s["inv"] or 0) - (s["ap"] or 0)
         return d
     ann = []
     for e in fye[-(years + 1):]:
@@ -582,6 +592,11 @@ def usa(tick, cache, years=15, quarters=True, old=False):
     if any(not r["sh"] for r in ann[-3:]):  # 버크셔처럼 A주·B주를 나눠 적는 회사: 모든 해를 원문의 '지금 종류로 바꾼 평균 주식 수'로 통일한다
         for r in al: r["sh0"], r["sh"] = r["sh"], None
     pd = series(("PreferredStockDividendsIncomeStatementImpact", "DividendsPreferredStock", "DividendsPreferredStockCash", "PreferredStockDividendsAndOtherAdjustments"), "USD", "y")
+    lent = set()
+    for r in qs:  # 분기 장부에는 외상값을 다른 줄에 섞어 적는 회사(코카콜라)가 있다. 0으로 두면 묶인 돈이 부풀어 바로 앞 연말 값을 쓴다
+        z = next((a for a in reversed(ann) if a["end"] < r["end"] and a.get("ap")), None)
+        if r.get("ap") is None and r["ic"] is not None and z: r["ic"] -= z["ap"]; lent.add(r["end"][:7])
+    if lent: notes.append("외상값(매입채무)이 분기 장부에 따로 없어 바로 앞 연말 값을 씀: " + ", ".join(sorted(lent)))
     pays = {r["fy"] for r in ann if (pd.get(r["end"]) or (0,))[0] > .01 * abs(r.get("ni") or 0) > 0}
     has = {r["fy"] for r in ann if r["hyb"]}
     noix = sum(r["noix"] for r in ann[-5:]) >= 3  # 요즘 무형자산 이름표가 없는 회사
