@@ -131,6 +131,7 @@ def run(land, tick, cache, why=None):
     land = land.upper()
     if land not in ("KR", "US", "HK", "CN"): return dict(error="한국·미국·홍콩·중국 본토만 된다")
     D = fl.load(land, tick, cache); i = D.get("ind") or {}
+    if D.get("hand"): return dict(error="손으로 옮긴 연간 장부만 있어 분기를 보지 못한다")
     if str(i.get("code") or "")[:2] in FIN.get(land, ()) or land in ("HK", "CN") and re.search("银行|保险|证券|金融|信托", str(i.get("industry") or "")): return dict(error="금융사는 원가와 영업이익의 뜻이 달라 보지 않는다")
     f = analyze(ratios(us(D, fl, tick, cache) if land == "US" else kr(D, fl, tick, cache) if land == "KR" else east(D, land, fl, cache)), why)
     return f if f.get("error") else dict(f, name=D.get("name") or tick, land=land, tick=tick)

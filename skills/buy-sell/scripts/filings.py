@@ -5,7 +5,7 @@
 기록 한 줄: {"end":"2025-12-31","fy":2025,"quarter":false, eq 지배주주 자본, ia 영업권+무형자산, hyb 신종자본증권(미국은 우선주), reval 그해 재평가로 는 자본(지배주주), deal 그해 사업·지분을 팔거나 바꿔 생긴 이익(세금 뺀 어림), gw 영업권, bargain 싸게 인수해 생긴 이익,
  rev ni op pbt tax eps, da 감가상각비 전부, dep 유형자산 감가상각비, capex 유형+무형 취득, capex_p 유형 취득, lease 리스원금, cfo, sbc 주식보상, ppe, ic 장사에 묶인 돈, sh 유통 주식 수, dps}
 주식 수·주당 숫자는 액면분할과 무상증자를 지금 기준으로 맞춘다(Yahoo 분할 기록). 못 구한 값은 None이다. 지어내지 않는다."""
-import datetime as dt, hashlib, io, json, os, pathlib, re, subprocess, time, zipfile
+import datetime as dt, hashlib, io, json, os, pathlib, re, subprocess, sys, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 Q = {"11013": "03-31", "11012": "06-30", "11014": "09-30", "11011": "12-31"}
@@ -654,7 +654,29 @@ def usa(tick, cache, years=15, quarters=True, old=False):
     return {"mixed": mixed, "old": before, "name": F.get("entityName"), "sym": tick.upper(), "ind": {"land": "US", "tick": tick.upper(), "code": sub.get("sic")}, "unit": "달러", "annual": ann, "quarters": qs, "notes": notes, "source": "SEC"}
 
 
+HAND = ("rev", "op", "pbt", "tax", "ni", "eq", "gw", "ix", "ppe", "rou", "ar", "inv", "ap", "da", "capex", "lease", "cfo", "sbc", "sh", "dps", "cogs", "int", "debt", "cash", "soon")
+
+
+def by_hand(path, land, tick):
+    """접속이 막혀 사람이 공시에서 옮겨 적은 장부(hand_US_KO.json). 형식은 village의 references/offline.md. 못 찾은 값은 적지 않는다(0이 아니라 모름)."""
+    h = json.loads(pathlib.Path(path).read_text("utf8")); u, A = h.get("unit", 1), []
+    for x in sorted(h["annual"], key=lambda x: x["fy"]):
+        bad = set(x) - set(HAND) - {"fy", "end", "eps"}
+        if bad: raise SystemExit(f"{path}: 모르는 칸 {', '.join(sorted(bad))}")
+        r = {k: None if x.get(k) is None else x[k] * (1 if k == "dps" else u) for k in HAND}
+        book = None not in (r["ppe"], r["ar"], r["inv"], r["ap"])
+        r.update(end=x.get("end") or f"{x['fy']}-12-31", fy=x["fy"], quarter=False, eps=x.get("eps"), ia=(r["gw"] or 0) + (r["ix"] or 0), hyb=0.0, pref=0.0, reval=0.0, deal=0.0, bargain=0.0, dep=None, capex_p=None, dps=r["dps"] or 0.0)
+        r["ic"] = r["ppe"] + (r["rou"] or 0) + r["ia"] + r["ar"] + r["inv"] - r["ap"] if book else None
+        if r["pbt"] is not None and r["tax"] is not None and r["ni"] is not None and abs(r["pbt"] - r["tax"] - r["ni"]) > .25 * max(abs(r["pbt"]), abs(r["ni"])): print(f"확인: {x['fy']}년 세전이익 − 세금과 순이익이 많이 다르다", file=sys.stderr)
+        if r["eps"] and r["sh"] and r["ni"] and not .8 < r["eps"] * r["sh"] / r["ni"] < 1.25: print(f"확인: {x['fy']}년 주당순이익 × 주식 수가 순이익과 안 맞는다. 단위나 액면분할을 확인", file=sys.stderr)
+        A.append(r)
+    if not A: raise SystemExit(f"{path}: annual이 비어 있다")
+    return {"hand": True, "mixed": {}, "old": [], "name": h.get("name") or tick, "sym": tick, "ind": {"land": land, "tick": tick, "code": h.get("code")}, "unit": "원" if land == "KR" else "달러", "annual": A, "quarters": [], "notes": [f"접속이 막혀 공시에서 손으로 옮긴 {A[0]['fy']}~{A[-1]['fy']}년 숫자로 잼"], "source": h.get("source") or "공시"}
+
+
 def load(land, tick, cache, **k):
+    f = pathlib.Path(cache) / f"hand_{land.upper()}_{tick}.json"
+    if f.exists(): return by_hand(f, land.upper(), tick)
     if land.upper() in ("HK", "CN"):
         import filings_hk
         return filings_hk.load(land, tick, cache, **k)

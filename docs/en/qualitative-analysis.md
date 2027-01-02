@@ -7,7 +7,7 @@
 Investigates a company's **economics, bargaining power in its industry, the source and durability of its moat, its life-cycle stage, and how value reaches ordinary shareholders**. Never skip any of 5 Forces → VCPF → 7 Moats → CLC → management and minority shareholders.
 
 ## Triggers
-- `qualitative analysis [company/ticker]`: all five modules. Start after confirming only step 0 below (can I understand it).
+- `qualitative analysis [company/ticker]`: all five modules. Write step 0 below (can I understand it) in three sentences and start without asking.
 - `qualitative analysis [company] vs competitors`: structural comparison with 2 to 4 meaningful rivals in the same sub-market.
 - `qualitative analysis [company] update`: track changes in facts and hypotheses when the text of the earlier analysis is available. If it isn't, don't invent past results.
 - `qualitative analysis [company] 7 moats only`: just the named module.
@@ -20,7 +20,7 @@ Investigates a company's **economics, bargaining power in its industry, the sour
 - Unclear information is `not known yet`. Say when filings or earlier reports can't be reached, or data is old.
 
 ## Required order
-0. **Is this a business I can understand?** Before going deep, show three sentences: ① what it sells to make money ② why customers buy from this company ③ what would make them stop. If the payer and the user differ (advertising, insurance and so on), say so in ①. Then ask once, "Does this make sense so far? Shall I go on?", and stop if the answer is no. If the user already knows the company, or asking is impossible, write the three sentences and carry on. If even the filings don't allow these sentences, say it is `a business that is hard to understand` and stop.
+0. **Is this a business I can understand?** Before going deep, show three sentences: ① what it sells to make money ② why customers buy from this company ③ what would make them stop. If the payer and the user differ (advertising, insurance and so on), say so in ①. **Don't ask "Does this make sense?" or "Shall I go on?". Carry on at once.** If even the filings don't allow these sentences, say it is `a business that is hard to understand` and stop.
 1. Confirm the legal entity, listing, ticker, scope of consolidation, publication date and as-of date. Separate product, customer, payer, user and decision maker.
 2. Latest final annual, half-year and quarterly reports, notes, governance, IR → exchanges, regulators, industry bodies → contracts, products, licenses → rivals' own documents → reliable independent sources. Give period and source for each number. **`references/sources.md` sets where to look first for each question.** For questions with a fixed answer, such as the CEO's shares and pay, write `not verified` only after opening the documents listed there. Choose rivals in the order in `references/industries.md` of `quantitative-analysis`, so both reports use the same companies.
 3. How the core segments earn (sales, subscription, royalty, fee), who really pays, and their place in the value chain. Split broad industries into sub-markets.

@@ -71,7 +71,7 @@ def run(land, tick, cache):
     D, fl = rw.load(land, tick, cache)
     if rw.fin(D, land): return dict(error="금융사에는 쓰지 않는다")
     import quarter_check as qc
-    X, _t = fg.us_extra(D, fl, tick, cache) if land == "US" else fg.kr_extra(D, fl, tick, cache) if land == "KR" else fg.east_extra(D, land, cache)
+    X, _t = fg.extra(D, fl, land, tick, cache)
     try: S = rw.periods(qc, D, fl, land, tick, cache)
     except (OSError, ValueError, KeyError, StopIteration): S = []
     f = analyze(D, X, fl, lambda e: rw.window(S, e))

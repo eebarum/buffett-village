@@ -123,7 +123,7 @@ def run(land, tick, cache, hand=None):
     if fin(D, land): return dict(error="금융사는 현금에 고객 돈이 섞여 이 방법으로 재지 않는다: 17번의 자본비율을 본다")
     import quarter_check as qc
     z = D["quarters"][-1] if D["quarters"] and D["quarters"][-1]["end"] > D["annual"][-1]["end"] else D["annual"][-1]
-    m = us(D, fl, tick, cache, z["end"]) if land == "US" else kr(D, fl, tick, cache, z["end"]) if land == "KR" else east(D, fl, cache, z)
+    m = dict(cash=z["cash"], soon=z["soon"]) if D.get("hand") else us(D, fl, tick, cache, z["end"]) if land == "US" else kr(D, fl, tick, cache, z["end"]) if land == "KR" else east(D, fl, cache, z)
     rev = fl.ttm(D, "rev") if z["quarter"] else z["rev"]
     try: y = year_cost(periods(qc, D, fl, land, tick, cache))
     except (OSError, ValueError, KeyError, StopIteration): y = None
@@ -144,7 +144,9 @@ def fin(D, land):
     return str(i.get("code") or "")[:2] in fg.FIN[land] or land in ("HK", "CN") and bool(re.search("银行|保险|证券|金融|信托", str(i.get("industry") or "")))
 
 
-def periods(qc, D, fl, land, tick, cache): return qc.us(D, fl, tick, cache) if land == "US" else qc.kr(D, fl, tick, cache) if land == "KR" else qc.east(D, land, fl, cache)
+def periods(qc, D, fl, land, tick, cache):
+    if D.get("hand"): return [(r["end"], 12, r) for r in D["annual"]]
+    return qc.us(D, fl, tick, cache) if land == "US" else qc.kr(D, fl, tick, cache) if land == "KR" else qc.east(D, land, fl, cache)
 
 
 long = lambda m: ("5년 넘게", "more than five years") if m > 60 else (f"약 {m:.0f}달", f"about {m:.0f} months")

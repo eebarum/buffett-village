@@ -34,6 +34,15 @@ day = dt.date.fromisoformat
 
 
 # ---------- 이자와 빚 ----------
+def hand_extra(D):
+    """손으로 옮긴 장부(접속이 막혔을 때)에서 이자와 빚."""
+    return {r["end"]: dict(int=r["int"], src="hand" if r["int"] else None, debt=r["debt"], lease=0, est=False, eq=None, rou=r["rou"]) for r in D["annual"]}, None
+
+
+def extra(D, fl, land, tick, cache):
+    return hand_extra(D) if D.get("hand") else us_extra(D, fl, tick, cache) if land == "US" else kr_extra(D, fl, tick, cache) if land == "KR" else east_extra(D, land, cache)
+
+
 US_INT = ("InterestPaidNet", "InterestPaid", "InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet")
 
 
@@ -212,7 +221,7 @@ def analyze(D, X, t_int, fl, rote=None):
     miss += [k for k, v in (("eps_g10", g10), ("eps_g5", g5), ("rev_g5", rv)) if v is None]
     # 안전성
     cov, bor, thin = {}, {}, []
-    full = lambda r: X[r["end"]].get("eq") if X[r["end"]].get("eq") is not None else r["eq"] + (X[r["end"]].get("nci") or 0)
+    full = lambda r: X[r["end"]].get("eq") if X[r["end"]].get("eq") is not None else (r["eq"] or 0) + (X[r["end"]].get("nci") or 0)
     def short(v, a, b):  # 낸 이자가 빚에 견줘 너무 적다
         d = [X[z["end"]]["debt"] for z in (a, b) if z and X.get(z["end"]) and X[z["end"]]["debt"] is not None]
         return bool(v and d and min(d) > 0 and v < .005 * min(d))
@@ -273,7 +282,7 @@ def one(land, tick, cache):
         if z["end"][5:7] == "02" and int(z["end"][8:]) < 8: z["fy"] = int(z["end"][:4]) - 1
     if D.get("light"): return dict(error="순유형자산만 받는 회사라 잴 수 없음")
     if str((D.get("ind") or {}).get("code") or "")[:2] in FIN[land] or land in ("HK", "CN") and re.search("银行|保险|证券|金融|信托", str((D.get("ind") or {}).get("industry") or "")): return dict(error="금융사(지주사 포함)는 이 숫자로 판정하지 않는다: 17번 금융사 모드를 쓴다", name=D.get("name"))
-    X, t = us_extra(D, fl, tick, cache) if land == "US" else kr_extra(D, fl, tick, cache) if land == "KR" else east_extra(D, land, cache)
+    X, t = extra(D, fl, land, tick, cache)
     q = D["quarters"][-1] if D["quarters"] and D["quarters"][-1]["end"] > D["annual"][-1]["end"] else None
     p = next((x for x in D["quarters"] if q and 355 <= (day(q["end"]) - day(x["end"])).days <= 375), None)
     ro = rt.analyze(rote_rows(D, q, p))
