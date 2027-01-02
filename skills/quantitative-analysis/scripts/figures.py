@@ -260,7 +260,7 @@ def analyze(D, X, t_int, fl, rote=None):
     bad = [r["fy"] for r in W if r["ni"] < 0]
     out = dict(ret=r4(ret), ret_mid=r4(mid), ret_years=len(roic), eps_g10=r4(g10), eps_g5=r4(g5), rev_g5=r4(rv), cover=None if cover is None else round(cover, 1), no_interest=bool(free), losses=len(bad), borrow=r4(borrow),
                cover_worst=round(cpast[wc], 1) if wc and (len(cpast) >= 5 or free) else None, borrow_worst=r4(bpast[wb]) if wb else None, loss_years=bad, span=[W[0]["fy"], W[-1]["fy"]])
-    return dict(judge=out, rote=rote, asof=dict(ret=asof, cover=cn, borrow=bn, cover_worst=wc, borrow_worst=wb), missing=miss, notes=notes, tell=tell,
+    return dict(judge=out, rote=rote, ttm=dict(rev=fl.ttm(D, "rev"), op=t.get("op"), end=q["end"]) if q else None, asof=dict(ret=asof, cover=cn, borrow=bn, cover_worst=wc, borrow_worst=wb), missing=miss, notes=notes, tell=tell,
                 years=[dict(fy=r["fy"], roic=r4(roic.get(r["fy"])), margin=r4(r["op"] / r["rev"]) if r["op"] is not None else None, rev=r["rev"], op=r["op"], ni=r["ni"], interest=X[r["end"]]["int"], debt=X[r["end"]]["debt"], equity=full(r), cover=None if r["fy"] not in cov else round(cov[r["fy"]], 1), borrow=r4(bor.get(r["fy"]))) for r in W])
 
 

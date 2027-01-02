@@ -20,6 +20,7 @@ report.json:
    "industry":{"name":"국내 경쟁사 3곳", "ret":0.21, "ret_mid":0.18, "rev_g5":0.18, "borrow":0.35, "cover":12}},   같은 방법으로 잰 업종 값. 없는 것은 null. P/TBV로 보는 회사는 ret과 ret_mid(같은 10년의 가운데 값) 모두 ROTE로 잰다. "peers":[["회사", 10년 ROTE, 최근 ROTE, 지금 배수], ...]를 넣으면 가격 칸에 견주는 표가 나온다
  "rote":"rote.json",                         P/TBV 회사만. rote.py가 저장한 파일(같은 폴더). 수익성의 대표 숫자이자 판정 숫자가 되고, 가격 칸에 "지금 사면 1년에 몇 %"가 나온다. 역DCF 회사면 무시한다
  "figures":"fig.json",                       figures.py가 저장한 파일(같은 폴더). judge의 수익성·성장성·안전성 숫자와 industry를 채운다. 같은 이름을 judge에 손으로 적어도 이 파일이 이긴다(null인 것만 손으로 적은 값을 쓴다)
+ "auto":"oe.json",                          owner_earnings.py가 저장한 파일(P/TBV 회사는 true). 수익성·성장성·안전성·가격의 반복되는 그래프와 표를 figures와 이 파일로 스스로 채운다. 무엇이 채워지는지는 autofill.py 맨 위. 같은 것을 blocks에 손으로 적지 않는다
  "alloc":"alloc.json",                       allocation.py가 저장한 파일(같은 폴더). 자본배분 칸의 dollar·inc·keep을 채우고, 번 돈을 쓴 곳 표를 붙인다
  "check":"check.json",                       quarter_check.py가 저장한 파일(같은 폴더). 최근 분기가 평소와 크게 다를 때만 수익성 칸 맨 위에 알림이 나온다
  "drivers":"drivers.json",                   drivers.py가 저장한 파일(같은 폴더). 3년 사이 버는 힘이 크게 변했을 때만 수익성 칸에 어디가 변했는지 나온다
@@ -694,6 +695,13 @@ if __name__ == "__main__":
                 b = drivers.blocks(f, (d["judge"].get("lines") or {}).get("mode") == "P/TBV", en) if k == "drivers" else runway.blocks(f, en)
                 old = d["sections"][sec].get("blocks") or []; at = sum(x.get("t") == "box" for x in old[:3]) if k == "drivers" else 0
                 d["sections"][sec]["blocks"] = old[:at] + b + old[at:]
+        if d.get("auto"):
+            if not isinstance(d.get("figures"), str): raise SystemExit("auto를 쓰려면 figures 파일이 있어야 한다")
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import autofill
+            rd = lambda x: json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.json)), x), encoding="utf-8"))
+            f = rd(d["figures"]); f.setdefault("rote", None); f["rote"] = f["rote"] or d["judge"].get("rote")
+            print("자동으로 채운 것: " + json.dumps(autofill.add(d, f, rd(d["auto"]) if isinstance(d["auto"], str) else None), ensure_ascii=False), file=sys.stderr)
         if isinstance(d.get("emp"), str):
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import employees

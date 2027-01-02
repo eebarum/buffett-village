@@ -63,7 +63,7 @@
 
 ## 3. 계산기를 돌린다
 모두 `--cache filings`를 붙인다.
-- 양적: `figures.py`(경쟁사는 빼고 돌린다. 업종 비교는 비워 둔다), `runway.py`, `drivers.py`, `../buy-sell/scripts/owner_earnings.py`. 분기 알림·직원·인수 성적은 건너뛴다. 현금흐름표와 연말 주가를 찾았으면 `capital_allocation.py`에 직접 넣고, 아니면 자본배분은 "잴 수 없음"으로 둔다.
+- 양적: `figures.py`(경쟁사는 빼고 돌린다. 업종 비교는 비워 둔다), `runway.py`, `drivers.py`, `../buy-sell/scripts/owner_earnings.py`. 보고서의 그래프는 `"auto":"oe.json"`으로 채운다. 분기 알림·직원·인수 성적은 건너뛴다. 현금흐름표와 연말 주가를 찾았으면 `capital_allocation.py`에 직접 넣고, 아니면 자본배분은 "잴 수 없음"으로 둔다.
 - 가격: 오늘 주가와 날짜를 웹 검색으로 찾아 `price_lines.py dcf …`에 넣는다(`owner_earnings.py`의 `next` 줄). **매수선 세 개는 이것으로 나온다.** 매도선은 10년 주가가 있어야 해서 비운다.
 - P/TBV로 보는 회사는 월별 주가 기록이 없으면 매수선을 내지 못한다. 지금 배수와 ROTE(`rote.py`에 직접 입력)까지만 보여 주고 "주가 기록을 못 받아 매수선 없음"이라고 적는다.
 - 공포·과열 신호는 주가 기록이 없으므로 `signals`를 빼면 카드에 "확인 불가"로 나온다.
