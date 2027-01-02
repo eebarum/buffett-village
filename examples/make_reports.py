@@ -6,11 +6,18 @@ import render_report
 import sys
 sys.path.insert(0, os.path.join(X.root, "skills", "qualitative-analysis", "scripts"))
 import render_quality
+import autofill, rote
 
 SH = 1.2395   # 억 주
 NI = [-400, 900, 1000, 1100, 1300, 1400, 1500, 2900, 3100, 2500]        # 억 원, 2016~2025
 OE = [-900, 300, 500, 600, 800, 800, 900, 1900, 2100, 1600]
 YS = list(range(2016, 2026))
+REV = [7200, 8600, 9100, 9400, 9300, 10800, 11900, 15200, 16400, 14700]
+OP = [-150, 1150, 1280, 1400, 1620, 1800, 1950, 3500, 3750, 3080]
+TB = {t["fy"]: t["tbvps"] * SH for t in X.tbv if not t.get("quarter")}
+ROTE = rote.analyze([{"fy": y, "ni": NI[y - 2016] if y > 2015 else None, "equity": TB[y]} for y in range(2015, 2026)])
+G10, G5 = autofill.ends(list(zip(YS, NI)))
+FIG = {"years": [{"fy": y, "rev": r, "op": o, "ni": n, "equity": TB[y], "margin": o / r} for y, r, o, n in zip(YS, REV, OP, NI)], "rote": ROTE, "judge": {"eps_g10": G10, "eps_g5": G5, "rev_g5": (REV[-1] / REV[-6]) ** .2 - 1}}
 MADE = {0: ["지어낸 숫자", "", "2026-11-27"], 1: ["made-up numbers", "", "2026-11-27"]}
 
 
@@ -66,6 +73,10 @@ def quality(en):
 
 
 def report(en):
+    d = body(en); autofill.add(d, FIG, None); return d
+
+
+def body(en):
     _ = lambda k, e: e if en else k
     k = X.gate["keep"]
     ps = [round(v / SH / 1000, 2) if en else round(v / SH) for v in NI]
@@ -75,13 +86,12 @@ def report(en):
     return {"name": _("예시해운 (가상)", "Example Shipping (fictional)"), "code": _("가상의 회사", "Fictional company"), "lang": "en" if en else "ko",
         "sub": _("2026-11-27 종가 17,346원 · 시가총액 2조 1,500억 원", "Close $17.35 on 2026-11-27 · market cap $2.15 billion"),
         "headline": _("버는 힘은 보통이지만, 배와 땅을 다 판 값보다 훨씬 싸게 팔린다.", "It earns an average return, but sells for far less than its ships and land are worth."),
-        "judge": {"r": .12, "ret": .079, "eps_g10": .081, "eps_g5": .185, "rev_g5": .09, "cover": 6.5, "cover_worst": .4, "losses": 1, "loss_years": [2016], "span": [2016, 2025], "borrow": .42, "borrow_worst": .55,
+        "judge": {"r": .12, "rote": ROTE, **FIG["judge"], "cover": 6.5, "cover_worst": .4, "losses": 1, "loss_years": [2016], "span": [2016, 2025], "borrow": .42, "borrow_worst": .55,
                   "dollar": X.gate["dollar_test"], "inc": X.gate["incremental_roe_3y_avg"], "keep": {**k, "kept": k["kept"] / (10 if en else 1), "mcap": [v / (10 if en else 1) for v in k["mcap"]], "ni": [v / (10 if en else 1) for v in k["ni"]], "unit": _("억 원", "million dollars")},
-                  "lines": L, "price": L["price"], "buy_line": L["buy_line"], "industry": {"name": _("가상의 경쟁사 3곳", "three fictional peers"), "ret": .061, "rev_g5": .07, "borrow": .48, "cover": 5}},
+                  "lines": L, "price": L["price"], "buy_line": L["buy_line"], "industry": {"name": _("가상의 경쟁사 3곳", "three fictional peers"), "ret": .061, "ret_mid": .045, "rev_g5": .07, "borrow": .48, "cover": 5}},
         "sections": {
-            "profit": s(summary=_("장사에 넣은 돈 100원으로 1년에 8원을 번다", "Earns about $8 a year on every $100 in the business"), answer=_("장사에 넣은 돈 100원으로 1년에 **8원**쯤 벌어요. 바라는 12원에는 못 미치지만 경쟁사보다는 나아요.", "Every $100 in the business earns about **$8** a year. That is below the $12 wanted, but better than its peers."), blocks=[
-                {"t": "lines", "title": _("좋은 해와 나쁜 해의 차이가 크다", "Good and bad years are far apart"), "years": YS, "series": [[_("장사 돈", "ROIC"), [-1.2, 3.9, 4.2, 4.5, 5.1, 5.3, 5.6, 9.8, 9.9, 7.9], "b"]], "rule": 12, "note": _("빨간 점선이 바라는 수익률 12%예요.", "The red dashed line is the required 12%.")}]),
-            "growth": s(summary=_("한 주당 이익이 10년 동안 해마다 8.1% 늘었다", "Earnings per share grew 8.1% a year over ten years"), answer=_("10년 동안 해마다 **8.1%** 늘었지만, 운임이 좋았던 해에 몰려 있어요.", "Up **8.1%** a year over ten years, but mostly in the years when freight rates were high."), blocks=[
+            "profit": s(summary=_("회사 재산 100원으로 보통 1년에 5원을 번다", "Usually earns about $5 a year on every $100 of tangible book"), answer=_("회사 재산 100원으로 보통 1년에 **5원**쯤 벌어요. 바라는 12원에는 못 미치지만 경쟁사보다는 나아요.", "Every $100 of tangible book usually earns about **$5** a year. That is below the $12 wanted, but better than its peers."), blocks=[]),
+            "growth": s(summary=_("한 주당 이익이 10년 동안 해마다 18% 늘었다", "Earnings per share grew 18% a year over ten years"), answer=_("10년 동안 해마다 **18%** 늘었지만, 운임이 좋았던 해에 몰려 있어요.", "Up **18%** a year over ten years, but mostly in the years when freight rates were high."), blocks=[
                 {"t": "pair", "years": YS, "eps": ps, "oe": po, "note": _("0 아래 막대는 돈이 모자란 해예요.", "Bars below zero are years short of cash.")}]),
             "safety": s(summary=_("이자의 6.5배를 번다. 10년 중 한 해는 적자였다", "Earns 6.5 times its interest, with one loss year in ten"), answer=_("지금은 이자의 **6.5배**를 벌어요. 다만 2016년 같은 해가 다시 오면 이자를 다 못 내요.", "It now earns **6.5 times** its interest. In a year like 2016, though, it couldn't cover it."), blocks=[]),
             "capital": s(summary=_("남긴 돈은 잘 벌지만 주가에는 아직 안 나타났다", "The money kept earns well, but the share price doesn't show it yet"), answer=_("새로 남긴 돈 100원이 1년에 **14원**을 벌어요. 주가는 그대로라 잠깐 눌린 것일 수 있어요.", "Every new $100 kept earns **$14** a year. The share price hasn't moved, so this may be a rough patch."), blocks=[]),

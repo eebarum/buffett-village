@@ -51,7 +51,6 @@ def build(D):
         if k and not .8 < r["sh"] / A[k - 1]["sh"] < 1.25: check.append(f"{r['fy']}년 주식 수가 {r['sh'] / A[k - 1]['sh']:.2f}배: 분할·증자·합병인지 확인")
         if r["ni"] and r["op"] is not None and r["ni"] - max(r["op"], 0) * .78 > abs(v * r["sh"]) * .05:
             check.append(f"{r['fy']}년 순이익이 본업 이익보다 주당 {rd((r['ni'] - max(r['op'], 0) * .78) / r['sh']):,}{D['unit']} 많다: 한 번뿐인 이익이면 그해 one_off에 더한다")
-    seen = set()
     for r in D["quarters"]:
         if one(r) is None: continue
         c = cum.get(r["fy"] - 1, 0) + r["reval"]

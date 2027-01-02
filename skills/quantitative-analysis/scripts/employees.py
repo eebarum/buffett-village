@@ -262,7 +262,7 @@ def run(land, tick, cache, hand=None):
 
 def say(q, en=False):
     """숫자가 말해 주는 것. 사실과 확인할 질문만 쓴다."""
-    _ = lambda k, e: e if en else k; g, R, out = q["speed"], q["rows"], []; pc = lambda v: "0%" if abs(v) < .0005 else f"{v * 100:+.1f}%".replace("-", "−"); earn = _("순이익" if q["financial"] else "영업이익", "net profit" if q["financial"] else "operating profit")
+    _ = lambda k, e: e if en else k; g, out = q["speed"], []; pc = lambda v: "0%" if abs(v) < .0005 else f"{v * 100:+.1f}%".replace("-", "−"); earn = _("순이익" if q["financial"] else "영업이익", "net profit" if q["financial"] else "operating profit")
     if None not in (g["rev"], g["n"], g["rev1"]):
         w = _("**사람을 늘린 것보다 더 컸어요.**", "**It grew faster than its headcount.**") if g["rev1"] > .03 else _("**물가를 빼면, 사람을 늘린 만큼만 컸어요.**", "**After inflation, it only grew as fast as its headcount.**") if g["rev1"] >= 0 else _("**한 명당 매출이 줄었어요.**", "**Sales per employee fell.**")
         out.append(w + _(f" 1년에 매출 {pc(g['rev'])}, 직원 {pc(g['n'])}, 한 명당 매출 {pc(g['rev1'])}예요.", f" Per year: sales {pc(g['rev'])}, headcount {pc(g['n'])}, sales per employee {pc(g['rev1'])}."))

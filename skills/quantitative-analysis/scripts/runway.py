@@ -12,7 +12,7 @@ report.json에 "runway":"runway.json"을 적으면 안전성 칸에 붙는다. *
   left   cash − soon + bad. 0 이상이면 혼자 힘으로 버틴다. 0 아래면 그만큼 새로 빌리거나 만기를 늦춰야 한다
   months 매출이 완전히 멈추면 버티는 달 = (cash − soon) ÷ 한 달 비용. 비용 = 최근 12개월 매출 − 원가 − 영업이익(판매비·관리비·연구비). 원가에 든 공장 월급은 빠져 있어 실제로는 더 짧을 수 있다. 원가를 안 적는 회사는 비운다
 못 읽은 것은 null로 두고 missing에 적는다. 사람이 공시에서 찾으면 --hand({"cash":1434e8,"soon":11e8,"why":"…"})로 넣는다."""
-import argparse, json, os, pathlib, re, sys
+import argparse, json, os, re, sys
 import figures as fg
 
 HK_CASH = ("现金及等价物", "短期存款", "短期投资", "交易性金融资产(流动)", "可供出售投资(流动)", "其他金融资产(流动)", "指定以公允价值记账之金融资产(流动)", "持有至到期投资(流动)")

@@ -2,7 +2,7 @@
 """미국 10-K를 내지 않는 회사의 순유형자산 기록. filings.load가 부른다. P/TBV 전용이고 주주이익은 재지 않는다(light).
   호주(AU GNC): 거래소(ASX)에 낸 결산 공시 원문에서 회사가 적은 '주당 순유형자산(net tangible assets per share)'을 읽는다.
   20-F 회사(US NU, IN HDFCBANK, TW 2330, JP 7203 …): SEC 숫자 자료로 옛 해를, Yahoo로 마지막 해와 최근 분기를 채운다."""
-import datetime as dt, json, re, subprocess, hashlib, pathlib
+import datetime as dt, json, re, subprocess, pathlib
 from concurrent.futures import ThreadPoolExecutor
 import filings as fl
 
@@ -60,9 +60,10 @@ def nta(text):
 
 def asx(t, cache, years, old):
     C = pathlib.Path(cache); C.mkdir(parents=True, exist_ok=True); docs, y1 = [], dt.date.today().year
-    def lst(y):
-        try: return fl.get(f"https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode={t}&timeframe=Y&year={y}" + (f"&d={dt.date.today():%Y%m}" if y >= y1 - 1 else ""), cache, html=True)
+    def lst(y, n=2):
+        try: return fl.get(f"https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode={t}&timeframe=Y&year={y}" + (f"&d={dt.date.today():%Y%m}" if y >= y1 - 1 else ""), cache, html=True, tries=n)
         except OSError: return ""
+    if not lst(y1, 1) and not lst(y1 - 1, 1): raise SystemExit(f"{t}: 호주 거래소 사이트가 지금 답하지 않는다. 회사에 공시가 없다는 뜻이 아니니 나중에 다시 돌린다")
     with ThreadPoolExecutor(4) as e: P = list(e.map(lst, range(max(2005, y1 - years - 6), y1 + 1)))
     for h in P:
         for tr in re.findall(r"<tr.*?</tr>", h, re.S):

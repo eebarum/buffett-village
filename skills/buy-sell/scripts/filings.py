@@ -16,11 +16,12 @@ def get(url, cache, ua="Mozilla/5.0", tries=4, data=None, html=False):
     f = pathlib.Path(cache) / (hashlib.md5(re.sub(r"crtfc_key=\w+", "", url + str(data)).encode()).hexdigest() + ".txt")
     if f.exists(): return f.read_text("utf8")
     for i in range(tries):
-        p = subprocess.run(["curl", "-sL", "-m", "45", "-A", ua, *(["-d", data] if data else []), url], capture_output=True)
-        s = p.stdout.decode("utf8", "replace")
-        if p.returncode == 0 and s and (html or not s.lstrip().startswith("<!DOCTYPE")) and '"status":"020"' not in s:
+        p = subprocess.run(["curl", "-sL", "-m", "45", "-w", "\n%{http_code}", "-A", ua, *(["-d", data] if data else []), url], capture_output=True)
+        s, _n, code = p.stdout.decode("utf8", "replace").rpartition("\n")
+        ok = code not in ("000", "429") and not code.startswith("5")  # 사이트가 고장 난 날의 오류 글을 저장하면 다 나은 뒤에도 못 읽는다
+        if p.returncode == 0 and ok and s and (html or not s.lstrip().startswith("<!DOCTYPE")) and '"status":"020"' not in s:
             f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, "utf8"); return s
-        time.sleep(1 + 2 * i)
+        if i < tries - 1: time.sleep(1 + 2 * i)
     raise OSError("출처 없음: " + re.sub(r"crtfc_key=\w+", "crtfc_key=…", url)[:120])
 
 

@@ -132,7 +132,7 @@ def ptbv(tbv, monthly, price, cyclical=False, financial=False, buyback=None, sin
     # 지난 해의 분기 값은 성장률에만 쓴다. 과거 배수는 연말 기준, 마지막 사업보고서 뒤로만 분기 값을 쓴다
     basis = [x for x in every if not x.get("quarter") or x["end"] > last["end"]]
     far = sorted(old + basis, key=lambda x: x["end"])
-    raw, whole = [], None
+    raw = []
     for d, c in monthly:
         e = dt.date.fromisoformat(d); k = [x for x in far if avail(x) <= e]
         if k and k[-1]["tbvps"] > 0 and (e - avail(k[-1])).days <= 375: raw.append((d[:7], c / k[-1]["tbvps"]))

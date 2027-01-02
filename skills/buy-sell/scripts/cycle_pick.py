@@ -19,7 +19,7 @@
 결과: status  ok | 보조만 | 확인 필요(코드가 넓어 사업이 갈림: wide 가운데 공시로 골라 --main) | 표에 없음(cycles.md를 읽고 고른다)
       cyc·yoy·cycHead·cycC·four·also 는 render_list.py 의 종목 자료에 그대로 넣는다.
 """
-import argparse, csv, datetime, io, json, pathlib, re, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse, csv, datetime, io, json, pathlib, re, shutil, subprocess, tempfile, time, zipfile
 import xml.etree.ElementTree as ET
 import cycle_stage as cs
 
@@ -223,12 +223,6 @@ def stage(t, name, now, given, off):
     mode = "points" if "points" in o else "rate" if "rate" in o else "ratio"
     s = cs.run(rows, yoy="yoy" in o, mode=mode, invert="invert" in o)
     return label, s["stage"], s["yoy"] if mode in ("ratio", "rate") else None, s["asof"], rows
-
-
-def raw(t, ref, now):
-    """'fred:XX' 나 'ecos:표/항목/구분' 하나를 받는다."""
-    src, i = ref.split(":", 1); t["series"].setdefault(ref, {"name": ref, "src": src, "id": i})
-    return fetch(t, ref, now)
 
 
 EU = "BE BG CZ DK DE EE IE GR ES FR HR IT CY LV LT LU HU MT NL AT PL PT RO SI SK FI SE".split()

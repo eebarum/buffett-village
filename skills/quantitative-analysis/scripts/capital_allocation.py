@@ -8,7 +8,7 @@
 mcap_start는 Y0 말, mcap_end는 마지막 해 말 시가총액.
 사용: python3 capital_allocation.py input.json --r 0.12
 """
-import argparse, json, sys
+import argparse, json
 
 
 def analyze(d, r=0.12):

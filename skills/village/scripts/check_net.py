@@ -6,7 +6,7 @@
   python3 check_net.py --self-test     VERSION이 plugin.json과 같은지(새 버전을 올리기 전에 돌린다)"""
 import concurrent.futures as cf, json, os, pathlib, subprocess, sys, tempfile
 
-VERSION = "0.23.0"  # .claude-plugin/plugin.json과 늘 같게
+VERSION = "0.23.1"  # .claude-plugin/plugin.json과 늘 같게
 REPO = "https://github.com/eebarum/buffett-village"
 
 P = {"US": ["https://data.sec.gov/submissions/CIK0000021344.json"], "KR": ["https://opendart.fss.or.kr/", "https://dart.fss.or.kr/"], "HK": ["https://datacenter.eastmoney.com/"], "CN": ["https://datacenter.eastmoney.com/"]}
@@ -39,7 +39,7 @@ def newest():
 def self_test():
     p = pathlib.Path(__file__).resolve().parents[3] / ".claude-plugin" / "plugin.json"
     assert json.loads(p.read_text("utf8"))["version"] == VERSION, "VERSION이 plugin.json과 다르다"
-    assert num("0.23.0") > num("0.22.10") > num("0.22.9"); print("tests pass")
+    assert num("0.23.1") > num("0.22.10") > num("0.22.9"); print("tests pass")
 
 
 if __name__ == "__main__":

@@ -81,7 +81,7 @@ def us_lines(D, G):
     S = {t: tag(t, False) for t in ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities", "DebtCurrent", "LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent",
          "ShortTermBorrowings", "CommercialPaper", "OtherShortTermBorrowings", "NotesPayableCurrent", "OperatingLeaseLiability", "OperatingLeaseLiabilityNoncurrent", "OperatingLeaseLiabilityCurrent", "FinanceLeaseLiability", "FinanceLeaseLiabilityNoncurrent", "FinanceLeaseLiabilityCurrent",
          "OperatingLeaseRightOfUseAsset", "ConvertibleNotesPayableNoncurrent", "SeniorNotes", "NotesPayable", "DebtLongtermAndShorttermCombinedAmount", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")}
-    A, Q = D["annual"], D["quarters"]; ends = [a["end"] for a in A]
+    A, Q = D["annual"], D["quarters"]
     def debt(e):
         g = lambda *n: next((S[t][e] for t in n if S[t].get(e) is not None), None)
         short = g("ShortTermBorrowings") if g("ShortTermBorrowings") is not None else (g("CommercialPaper") or 0) + (g("OtherShortTermBorrowings") or 0) or g("NotesPayableCurrent")
