@@ -45,7 +45,7 @@ npx skills add eebarum/buffett-village
 
 **더 자세히 보고 싶다면: 접속 켜기 (선택)**
 
-안 켜도 됩니다. 켜면 Claude가 공시와 주가를 직접 받아 10년 기록과 매도선까지 나옵니다. 컴퓨터에서 [**Settings → Capabilities**](https://claude.ai/settings/capabilities)를 열어 **Allow network egress**를 켜고 **Domain allowlist**를 **All domains**로 바꾼 뒤 새 대화를 여세요. 안 켜면 연차보고서 몇 권만 읽는 간이 분석이 되고, ETF·리츠 카드는 나오지 않습니다. 휴대폰에는 이 항목이 안 보일 수 있습니다. 회사 계정은 관리자만 바꿀 수 있습니다.
+안 켜도 됩니다. 켜면 Claude가 공시와 주가를 직접 받아 10년 기록과 매도선까지 나옵니다. `https://claude.ai/settings/capabilities`를 크롬이나 사파리 주소창에 붙여 넣고(휴대폰에서는 누르면 앱이 열립니다), **파일 생성 및 편집** 아래 **파일 생성 중 인터넷 사용**을 켠 다음 **허용된 웹사이트 → 관리**에서 **모든 웹사이트**를 고르고 새 대화를 여세요. 안 켜면 연차보고서 몇 권만 읽는 간이 분석이 되고, ETF·리츠 카드는 나오지 않습니다. 회사 계정은 관리자만 바꿀 수 있습니다.
 
 **새 버전 받기**: claude.ai의 **Customize → Plugins**에서 buffett-village 메뉴(⋯) → **Check for updates**를 누르고 새 대화를 여세요. 새 버전이 나오면 분석을 시작할 때 한 줄로 알려 줍니다. 0.22.0 이하를 쓰는 분은 알림이 없으니 한 번 직접 눌러 주세요.
 

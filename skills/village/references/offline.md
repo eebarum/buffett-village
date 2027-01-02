@@ -4,17 +4,20 @@
 ## 1. 한 번만 보여 주는 안내
 > 지금 Claude가 공시와 주가 사이트에 직접 접속하지 못해요. 연차보고서를 웹으로 읽어서 이대로 계속할게요. 기록이 짧고 시간이 더 걸려요.
 >
-> **10년 기록까지 보려면 한 번만 켜 주세요** (컴퓨터에서)
-> 1. [설정 화면 열기](https://claude.ai/settings/capabilities)
-> 2. **Allow network egress** 켜기
-> 3. 바로 밑 **Domain allowlist**를 **All domains**로 바꾸기
-> 4. 새 대화에서 다시 하기
+> **10년 기록까지 보려면 한 번만 켜 주세요**
+> 1. 아래 주소를 복사해서 크롬이나 사파리 주소창에 붙여 넣기 (휴대폰에서 링크를 누르면 앱이 열려서 이 항목이 안 보여요)
+> ```
+> https://claude.ai/settings/capabilities
+> ```
+> 2. **파일 생성 및 편집** 아래 **파일 생성 중 인터넷 사용** 켜기
+> 3. 바로 밑 **허용된 웹사이트 → 관리**에서 **모든 웹사이트** 고르기
+> 4. Claude로 돌아와 새 대화 열기
 >
-> 휴대폰에는 이 항목이 안 보일 수 있어요. 컴퓨터에서 한 번 켜 주세요. 회사·팀 계정은 관리자만 바꿀 수 있어요.
+> 컴퓨터에서는 [여기를 눌러도](https://claude.ai/settings/capabilities) 열려요. 회사·팀 계정은 관리자만 바꿀 수 있어요.
 
-링크는 누를 수 있게 그대로 넣는다. 안내를 보여 준 뒤 답을 기다리지 않는다.
+주소는 복사할 수 있게 코드 칸에 넣는다. 안내를 보여 준 뒤 답을 기다리지 않는다. 메뉴 이름은 2027년 1월 한국어 화면에서 본 것이다. 영어 화면이면 "Create and edit files" 아래의 인터넷 사용(network egress) 스위치와 허용 사이트 목록이라고 알려 준다.
 
-All domains가 꺼려지는 사람에게는 **Additional allowed domains**에 막힌 곳만 넣어도 된다고 알린다. 미국 `data.sec.gov` `www.sec.gov` `query1.finance.yahoo.com` `query2.finance.yahoo.com`, 한국은 여기에 `dart.fss.or.kr` `opendart.fss.or.kr`.
+모든 웹사이트가 꺼려지는 사람에게는 그 목록에 막힌 곳만 넣어도 된다고 알린다. 미국 `data.sec.gov` `www.sec.gov` `query1.finance.yahoo.com` `query2.finance.yahoo.com`, 한국은 여기에 `dart.fss.or.kr` `opendart.fss.or.kr`.
 
 ## 2. 숫자를 옮겨 적는다
 웹 검색과 웹 읽기로 **최근 연차보고서**를 연다(미국 10-K, 한국 사업보고서). 한 권에 손익과 현금흐름 3년, 재무상태표 2년이 나온다. 최근 것과 3년 전 것 두 권이면 6년, 세 권이면 9년이다. **적어도 두 권**을 읽고, 세 권까지 읽으면 성장률까지 나온다.
